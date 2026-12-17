@@ -1,0 +1,46 @@
+name: Tâche du projet
+description: Décrire une tâche autonome avec critères vérifiables
+title: "[Lx] Verbe d’action + résultat attendu"
+labels:
+  - transversal
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Contexte
+      description: État actuel, besoin et contraintes.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Périmètre
+      description: Approche technique, fichiers concernés et livrables.
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dépendances
+      description: Issues prérequises sous forme `Depends on #...`.
+    validations:
+      required: false
+  - type: textarea
+    id: checklist
+    attributes:
+      label: Checklist
+      description: Étapes concrètes.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Critères d’acceptation
+      description: Cases vérifiables objectivement.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Definition of Done
+      value: "- [ ] Code ou documentation poussé\n- [ ] Tests exécutés\n- [ ] Résultats documentés\n- [ ] Revue croisée effectuée"
