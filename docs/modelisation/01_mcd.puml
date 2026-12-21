@@ -1,0 +1,96 @@
+@startuml
+left to right direction
+skinparam linetype ortho
+skinparam nodesep 70
+skinparam ranksep 85
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam classFontSize 14
+skinparam classAttributeFontSize 12
+skinparam class {
+  BackgroundColor #F8F9FA
+  BorderColor #34495E
+}
+
+class "SITE" as SITE {
+  id_site : BIGINT <<PK>>
+  --
+  nom : VARCHAR
+  ville : VARCHAR
+  role : SIEGE / SITE
+}
+
+class "PERSONNE" as PERSONNE {
+  id_personne : BIGINT <<PK>>
+  --
+  courriel_normalise : VARCHAR [0..1] <<UQ>>
+  id_personne_parrain : BIGINT [0..1] <<FK reflexive>>
+}
+
+class "CLIENT_SOURCE" as CLIENT_SOURCE {
+  id_client_source : BIGINT <<PK, id_client CSV>>
+  --
+  nom_source : VARCHAR
+  prenom_source : VARCHAR
+  email_source : VARCHAR [0..1]
+  telephone_source : VARCHAR [0..1]
+  ville_source : VARCHAR [0..1]
+  date_inscription_source : TIMESTAMP [0..1]
+}
+
+class "PANIER" as PANIER {
+  id_panier : BIGINT <<PK, id_panier CSV>>
+  --
+  libelle : VARCHAR
+  categorie : VARCHAR
+  debut : TIMESTAMP
+  duree_minutes : INTEGER
+  capacite : INTEGER
+  prix_unitaire : NUMERIC(12,2)
+}
+
+class "GROUPE" as GROUPE {
+  id_groupe : BIGINT <<PK, id_groupe CSV>>
+}
+
+class "COMMANDE" as COMMANDE {
+  id_commande : BIGINT <<PK, id_commande CSV>>
+  --
+  date_commande : TIMESTAMP
+  nb_places : INTEGER
+  montant : NUMERIC(12,2)
+  statut : CONFIRMEE / ANNULEE
+}
+
+SITE "1" -- "0..*" CLIENT_SOURCE : site d'origine <
+PERSONNE <|-- CLIENT_SOURCE 
+SITE "1" -- "0..*" PANIER : propose >
+CLIENT_SOURCE "1" -- "0..*" COMMANDE : passe >
+PANIER "1" -- "0..*" COMMANDE : concerne >
+GROUPE "0..1" -- "0..*" COMMANDE : regroupe >
+PERSONNE "0..1" <-- "0..*" PERSONNE : parrainage\n(parrain <- filleul) >
+
+note right of COMMANDE
+  Association porteuse entre un client source
+  et un panier. Chaque commande a exactement
+  un client source et un panier.
+end note
+
+note bottom of PERSONNE
+  Parrainage facultatif, sans fait historique prérempli.
+  Les lignes source partageant un courriel normalisé
+  désignent une même personne. Sans courriel, aucune fusion.
+end note
+
+note bottom of GROUPE
+  Un groupe peut engager plusieurs sites via les paniers
+  de ses commandes. Les sites sont dérivés, non dupliqués.
+  Son traitement est atomique.
+end note
+
+legend bottom
+  Cardinalité écrite près d'une entité :
+  nombre d'instances de cette entité pour une instance
+  de l'entité opposée dans l'association.
+endlegend
+@enduml
