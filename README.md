@@ -89,7 +89,7 @@ des usages NoSQL. Livrables : **performance de L5, L6 et L7**.
 - [ ] **26/12 :** Fournir sa partie du rapport et les captures de ses expériences.
 
 
-Les responsabilités sont des rôles suggérés, pas des silos. Toute modification critique doit être relue par une autre personne.
+
 
 ## Règle de travail commune
 
