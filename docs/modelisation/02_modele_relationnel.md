@@ -36,7 +36,7 @@ Les limites observées dans les CSV ne sont pas automatiquement des limites mét
 
 Pour R03, la normalisation retenue est `lower(trim(email))`. Une chaîne vide après nettoyage est traitée comme absente (`NULL`). La ligne source reste conservée même quand son courriel est partagé avec d'autres lignes : seule son association à `PERSONNE` est mutualisée.
 
-Pour R12, seules les commandes `CONFIRMEE` consomment la capacité ; une commande `ANNULEE` ne la consomme pas. Une transaction de réservation verrouille les paniers concernés, vérifie les capacités puis écrit toutes les commandes du groupe. Si une seule ligne échoue, toute la transaction est annulée. En multi-panier, les verrous sont pris dans un ordre stable pour réduire les interblocages.
+Pour R12, seules les commandes `CONFIRMEE` consomment la capacité ; une commande `ANNULEE` ne la consomme pas. Le trigger verrouille chaque panier avant de contrôler la somme. Pour une réservation multi-panier, l'appelant doit préverrouiller les paniers par identifiant croissant, puis écrire toutes les commandes dans la même transaction. Si une seule ligne échoue, l'appelant annule toute l'opération ; cet ordre de verrouillage réduit les interblocages.
 
 ## 3. Cardinalités du MCD
 
@@ -56,7 +56,7 @@ Le diagramme conceptuel est [01_mcd.puml](./01_mcd.puml).
 
 ## 4. Modèle relationnel cible
 
-Types indicatifs, à traduire vers le SGBD retenu : identifiants `BIGINT`, libellés/catégories `VARCHAR`, dates métier `TIMESTAMP`, courriels `VARCHAR`, quantités/capacités/durées `INTEGER`, montants `NUMERIC(12,2)`. Les attributs source de profil sont conservés sans imposer une valeur non documentée ; le courriel est nullable.
+Le SGBD retenu pour le DDL est Oracle. Le modèle logique ci-dessous emploie des types génériques ; leur traduction Oracle est `NUMBER(19,0)` pour les identifiants source, `VARCHAR2(... CHAR)` pour les textes, `TIMESTAMP` pour les dates, `NUMBER` avec un `CHECK` d'intégralité pour les quantités/capacités/durées, et `NUMBER(12,2)` pour les montants. Les attributs source de profil sont conservés sans imposer une valeur non documentée ; le courriel est nullable.
 
 Notation : `PK` clé primaire, `FK` clé étrangère, `UQ` unicité, `NN` obligatoire, `CK` contrôle local.
 
@@ -70,14 +70,14 @@ SITE(
 
 PERSONNE(
   id_personne BIGINT PK_PERSONNE,
-  courriel_normalise VARCHAR NULL UQ_PERSONNE_EMAIL_NORM,
-  id_personne_parrain BIGINT NULL FK_PERSONNE_PARRAIN -> PERSONNE.id_personne
+  courriel_normalise VARCHAR NULL UQ_PERS_EMAIL_NORM,
+  id_personne_parrain BIGINT NULL FK_PERS_PARRAIN -> PERSONNE.id_personne
 )
 
 CLIENT_SOURCE(
   id_client_source BIGINT PK_CLIENT_SOURCE,  -- id_client du CSV
-  id_site_origine BIGINT NN FK_CLIENT_SITE -> SITE.id_site,
-  id_personne BIGINT NN FK_CLIENT_PERSONNE -> PERSONNE.id_personne,
+  id_site_origine BIGINT NN FK_CS_SITE -> SITE.id_site,
+  id_personne BIGINT NN FK_CS_PERSONNE -> PERSONNE.id_personne,
   nom_source VARCHAR NULL,
   prenom_source VARCHAR NULL,
   email_source VARCHAR NULL,
@@ -92,8 +92,8 @@ PANIER(
   libelle VARCHAR NN,
   categorie VARCHAR NN,
   debut TIMESTAMP NN,
-  duree_minutes INTEGER NN CK_PANIER_DUREE_POSITIVE,
-  capacite INTEGER NN CK_PANIER_CAPACITE_POSITIVE,
+  duree_minutes INTEGER NN CK_PANIER_DUREE_POS,
+  capacite INTEGER NN CK_PANIER_CAPACITE_POS,
   prix_unitaire NUMERIC(12,2) NN
 )
 
@@ -103,13 +103,13 @@ GROUPE(
 
 COMMANDE(
   id_commande BIGINT PK_COMMANDE,            -- id_commande du CSV
-  id_client_source BIGINT NN FK_COMMANDE_CLIENT -> CLIENT_SOURCE.id_client_source,
-  id_panier BIGINT NN FK_COMMANDE_PANIER -> PANIER.id_panier,
-  id_groupe BIGINT NULL FK_COMMANDE_GROUPE -> GROUPE.id_groupe,
+  id_client_source BIGINT NN FK_CMD_CLIENT -> CLIENT_SOURCE.id_client_source,
+  id_panier BIGINT NN FK_CMD_PANIER -> PANIER.id_panier,
+  id_groupe BIGINT NULL FK_CMD_GROUPE -> GROUPE.id_groupe,
   date_commande TIMESTAMP NN,
-  nb_places INTEGER NN CK_COMMANDE_NB_PLACES_POSITIF,
-  montant NUMERIC(12,2) NN CK_COMMANDE_MONTANT_NON_NEGATIF,
-  statut VARCHAR NN CK_COMMANDE_STATUT
+  nb_places INTEGER NN CK_CMD_QTY_POS,
+  montant NUMERIC(12,2) NN CK_CMD_AMOUNT_NONNEG,
+  statut VARCHAR NN CK_CMD_STATUS
 )
 ```
 
@@ -120,18 +120,22 @@ Le modèle garde les identifiants source comme clés primaires parce qu'ils sont
 | Nom proposé | Relation | Contrôle |
 |---|---|---|
 | `PK_SITE`, `PK_PERSONNE`, `PK_CLIENT_SOURCE`, `PK_PANIER`, `PK_GROUPE`, `PK_COMMANDE` | Relations correspondantes | Identifiant de chaque ligne. |
-| `UQ_PERSONNE_EMAIL_NORM` | `PERSONNE` | Unicité de `courriel_normalise` lorsqu'il est non nul ; les valeurs nulles restent multiples. |
-| `FK_PERSONNE_PARRAIN` | `PERSONNE` | Parrain existant ; ajouter `CK_PERSONNE_PARRAIN_DIFF` pour interdire l'auto-parrainage. |
-| `FK_CLIENT_SITE`, `FK_CLIENT_PERSONNE` | `CLIENT_SOURCE` | Site d'origine et personne existants. |
+| `UQ_PERS_EMAIL_NORM` | `PERSONNE` | Unicité de `courriel_normalise` lorsqu'il est non nul ; Oracle autorise plusieurs valeurs nulles. |
+| `FK_PERS_PARRAIN`, `CK_PERS_PARRAIN_DIFF` | `PERSONNE` | Parrain existant et auto-parrainage interdit. |
+| `FK_CS_SITE`, `FK_CS_PERSONNE` | `CLIENT_SOURCE` | Site d'origine et personne existants. |
 | `FK_PANIER_SITE` | `PANIER` | Site existant. |
-| `FK_COMMANDE_CLIENT`, `FK_COMMANDE_PANIER`, `FK_COMMANDE_GROUPE` | `COMMANDE` | Client source, panier et groupe existants. |
+| `FK_CMD_CLIENT`, `FK_CMD_PANIER`, `FK_CMD_GROUPE` | `COMMANDE` | Client source, panier et groupe existants. |
 | `CK_SITE_ROLE` | `SITE` | Rôle du domaine retenu (`SIEGE`, `SITE`). |
-| `CK_PANIER_CAPACITE_POSITIVE`, `CK_PANIER_DUREE_POSITIVE` | `PANIER` | Capacité et durée strictement positives. |
-| `CK_COMMANDE_NB_PLACES_POSITIF` | `COMMANDE` | `nb_places >= 1`. |
-| `CK_COMMANDE_MONTANT_NON_NEGATIF` | `COMMANDE` | `montant >= 0`. |
-| `CK_COMMANDE_STATUT` | `COMMANDE` | Statut dans (`CONFIRMEE`, `ANNULEE`). |
+| `CK_PERS_EMAIL_NORM` | `PERSONNE` | Courriel déjà nettoyé et en minuscules. |
+| `CK_PANIER_CAPACITE_POS`, `CK_PANIER_DUREE_POS` | `PANIER` | Capacité et durée positives et entières. |
+| `CK_CMD_QTY_POS` | `COMMANDE` | `nb_places` positif et entier. |
+| `CK_CMD_AMOUNT_NONNEG` | `COMMANDE` | `montant >= 0`. |
+| `CK_CMD_STATUS` | `COMMANDE` | Statut dans (`CONFIRMEE`, `ANNULEE`). |
+| `NN_*` | Colonnes obligatoires | Contraintes `NOT NULL` nommées dans le DDL. |
 
-Les règles R08 et R12 ne peuvent pas être garanties par un `CHECK` portant sur une seule ligne : elles dépendent respectivement d'une autre table et d'un agrégat de commandes. Elles nécessitent un trigger ou une procédure transactionnelle, avec verrouillage des paniers pour R12. Le contrôle de R03 implique aussi une résolution déterministe à l'ingestion : le `UNIQUE` empêche deux personnes d'avoir le même courriel normalisé, mais ne fusionne pas automatiquement les lignes source.
+Les règles R08 et R12 ne peuvent pas être garanties par un `CHECK` portant sur une seule ligne. Le DDL Oracle utilise `TRG_CMD_R08` pour comparer la date à celle du panier et `TRG_CMD_CAPACITE`, un trigger composé, pour contrôler après chaque instruction la somme des places confirmées. Le trigger verrouille le panier avant le contrôle afin de sérialiser les réservations concurrentes. `TRG_PANIER_GARDE` empêche ensuite de modifier le début ou la capacité d'un panier de façon à invalider des commandes existantes.
+
+L'atomicité d'une réservation de groupe reste une responsabilité de la transaction appelante : si une ligne échoue, elle doit annuler toute l'opération avec `ROLLBACK` (ou `ROLLBACK TO SAVEPOINT`). Le DDL ne prétend pas rendre plusieurs instructions SQL indépendantes automatiquement atomiques. Le contrôle de R03 implique également une résolution déterministe à l'ingestion : `UQ_PERS_EMAIL_NORM` empêche deux personnes d'avoir le même courriel normalisé, mais ne fusionne pas automatiquement les lignes source.
 
 ## 5. Normalisation de la 1NF à la 3NF
 
@@ -184,14 +188,33 @@ Les relations obtenues sont en 3NF sous les dépendances indiquées : les attrib
 | Cas | Résultat attendu | Preuve / mécanisme |
 |---|---|---|
 | Insérer une commande avec client, panier, montant et quantité valides, date au plus égale au début, et capacité disponible. | Acceptée. | Confirmation de la ligne créée. |
-| Insérer une commande avec un client source ou un panier inexistant. | Refusée. | Violation de `FK_COMMANDE_CLIENT` ou `FK_COMMANDE_PANIER`. |
-| Insérer une quantité nulle ou négative. | Refusée. | `CK_COMMANDE_NB_PLACES_POSITIF`. |
-| Insérer un montant négatif. | Refusée. | `CK_COMMANDE_MONTANT_NON_NEGATIF`. |
-| Insérer un statut hors domaine. | Refusée. | `CK_COMMANDE_STATUT`. |
-| Insérer une commande datée après le début du panier. | Refusée. | Trigger/procédure contrôlant R08. |
+| Insérer une commande avec un client source ou un panier inexistant. | Refusée. | Violation de `FK_CMD_CLIENT` ou `FK_CMD_PANIER`. |
+| Insérer une quantité nulle, négative ou fractionnaire. | Refusée. | `CK_CMD_QTY_POS`. |
+| Insérer un montant négatif. | Refusée. | `CK_CMD_AMOUNT_NONNEG`. |
+| Insérer un statut hors domaine. | Refusée. | `CK_CMD_STATUS`. |
+| Insérer une commande datée après le début du panier. | Refusée. | `TRG_CMD_R08`. |
 | Ajouter une réservation qui ferait dépasser la capacité confirmée du panier. | Refusée sans sur-réservation. | Transaction sérialisée et contrôle de la somme des `nb_places` confirmées. |
-| Soumettre un groupe multi-sites dont un panier manque de capacité. | Toutes les commandes du groupe sont annulées ; aucune réservation partielle ne reste. | État avant/après et rollback de la transaction complète. |
+| Soumettre un groupe multi-sites dont un panier manque de capacité. | Opération refusée ; après rollback de la transaction, aucune réservation partielle ne reste. | `TRG_CMD_CAPACITE` et rollback de la transaction complète. |
 | Importer deux clients source avec le même courriel normalisé non nul. | Deux lignes source conservées, associées à la même personne. | Correspondance source-personne. |
 | Importer deux clients source sans courriel. | Deux personnes distinctes ; aucune fusion. | Deux identifiants `id_personne` distincts. |
 
-Ces résultats sont les attentes de test du modèle ; les scripts DDL, triggers/procédures et l'exécution des tests seront propres au SGBD choisi.
+## 7. DDL Oracle et validation sur schéma vide
+
+Le script [01_schema_oracle.sql](../../sql/01_schema/01_schema_oracle.sql) crée les six tables, leurs contraintes nommées et les trois triggers interlignes. Il ne contient pas de `DROP` : l'exécuter dans un schéma Oracle vide. Le propriétaire du schéma doit avoir `CREATE SESSION`, `CREATE TABLE`, `CREATE SEQUENCE`, `CREATE TRIGGER` et un quota sur son tablespace. Les rôles source `siège` et `site` doivent être normalisés à `SIEGE` et `SITE` lors du chargement.
+
+Les scripts de preuve sont [oracle_verify_schema.sql](../../tests/validation/oracle_verify_schema.sql), qui vérifie six tables, 40 contraintes actives, trois triggers valides et zéro ligne, et [oracle_constraints_test.sql](../../tests/validation/oracle_constraints_test.sql), qui exécute des cas d'acceptation/refus puis annule les données synthétiques.
+
+Depuis la racine du dépôt, connecté en SQL*Plus au propriétaire du schéma vide :
+
+```sql
+@sql/01_schema/01_schema_oracle.sql
+@tests/validation/oracle_verify_schema.sql
+@tests/validation/oracle_constraints_test.sql
+```
+
+Validation exécutée dans un schéma neuf sur Oracle AI Database 26ai Free 23.26.4.0.0 :
+
+- DDL : six tables et trois triggers créés sans erreur.
+- Vérification du schéma : `ACCEPTE: 6 tables, 40 contraintes nommees et 3 triggers valides; 0 ligne.`
+- Tests : commandes valides acceptées ; 17 cas invalides refusés avec le CHECK, UNIQUE, FK ou trigger attendu. Le test de réservation groupée confirme qu'après le refus d'une ligne, le `ROLLBACK TO SAVEPOINT` ne laisse aucune commande partielle.
+- Vérification finale : les six tables sont de nouveau vides après le `ROLLBACK` des données synthétiques.
