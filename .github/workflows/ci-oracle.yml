@@ -1,0 +1,79 @@
+name: Oracle CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  oracle-schema:
+    name: Create and validate Oracle schema
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Start Oracle Free
+        run: |
+          docker run --detach \
+            --name oracle-ci \
+            --memory 4g \
+            --shm-size 1g \
+            --env ORACLE_PASSWORD="OracleCI_26a!" \
+            gvenzl/oracle-free:23-slim-faststart
+
+      - name: Wait for Oracle
+        run: |
+          for attempt in {1..120}; do
+            if docker logs oracle-ci 2>&1 | grep -q "DATABASE IS READY TO USE"; then
+              echo "Oracle is ready."
+              exit 0
+            fi
+
+            if [ "$(docker inspect --format '{{.State.Running}}' oracle-ci)" != "true" ]; then
+              docker logs oracle-ci
+              exit 1
+            fi
+
+            sleep 5
+          done
+
+          docker logs --tail 100 oracle-ci
+          echo "Oracle did not become ready in time."
+          exit 1
+
+      - name: Create empty test schema
+        run: |
+          docker exec -i oracle-ci bash -lc 'sqlplus -s / as sysdba' <<'SQL'
+          ALTER SESSION SET CONTAINER=FREEPDB1;
+          CREATE USER COOP_CI IDENTIFIED BY "OracleCI_26a!";
+          GRANT CREATE SESSION, CREATE TABLE, CREATE SEQUENCE, CREATE TRIGGER TO COOP_CI;
+          ALTER USER COOP_CI QUOTA UNLIMITED ON USERS;
+          EXIT;
+          SQL
+
+      - name: Copy SQL scripts
+        run: |
+          docker cp sql/01_schema/01_schema_oracle.sql oracle-ci:/tmp/01_schema_oracle.sql
+          docker cp tests/validation/oracle_verify_schema.sql oracle-ci:/tmp/oracle_verify_schema.sql
+          docker cp tests/validation/oracle_constraints_test.sql oracle-ci:/tmp/oracle_constraints_test.sql
+
+      - name: Create schema and run validation
+        run: |
+          docker exec -i oracle-ci bash -lc 'sqlplus -s / as sysdba' <<'SQL'
+          CONNECT COOP_CI/"OracleCI_26a!"@localhost:1521/FREEPDB1
+          @/tmp/01_schema_oracle.sql
+          @/tmp/oracle_verify_schema.sql
+          @/tmp/oracle_constraints_test.sql
+          @/tmp/oracle_verify_schema.sql
+          EXIT
+          SQL
+
+      - name: Remove temporary Oracle container
+        if: always()
+        run: docker rm -f oracle-ci || true
