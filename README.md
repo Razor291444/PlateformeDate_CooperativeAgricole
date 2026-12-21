@@ -30,10 +30,64 @@ Le 24 décembre est réservé à l’intégration, le 25 au rapport et aux preuv
 
 ## Organisation proposée
 
-- **Membre A — Architecture SQL :** modélisation, normalisation et ADR.
-- **Membre B — Ingestion et qualité :** CSV, chargement, C1-C9, documentation et rapport.
-- **Membre C — Fiabilité et sécurité :** transactions, triggers, droits SQL et intégration.
-- **Membre D — Distribution et performance :** plans, distribution, MongoDB, NoSQL et captures.
+### Membre A — Ruben : Architecture SQL
+
+Responsable de la modélisation, de la normalisation et de la coordination
+des deux ADR. Livrables : **L1, L3 et coordination de L8**.
+
+- [ ] **22/12 — A1 :** Formaliser au moins 12 règles de gestion numérotées et vérifiables.
+- [ ] **22/12 — A2 :** Réaliser le modèle conceptuel avec les entités, associations, cardinalités et relations particulières imposées.
+- [ ] **23/12 — A3 :** Produire le modèle relationnel et le dictionnaire des données, avec la correspondance entre clients sources et personnes distinctes.
+- [ ] **23/12 — A4 :** Écrire le DDL et les contraintes nommées ; vérifier leur création sur une base vide.
+- [ ] **24/12 — A5 :** Construire le fichier à plat avec Yasmine et documenter les dépendances ainsi que la décomposition en 3NF ou BCNF.
+- [ ] **26/12 — A6 :** Proposer une dénormalisation et documenter avec Amine le gain mesuré et le coût de maintenance.
+- [ ] **26/12 — A7 :** Finaliser les deux ADR : commandes groupées avec Ahmed ; distribution ou NoSQL avec Amine.
+- [ ] **26/12 :** Fournir sa partie du rapport, ses schémas et ses preuves.
+
+### Membre B — Yasmine : Ingestion et qualité
+
+Responsable des CSV, du chargement, des contrôles C1 à C9 et de
+l’assemblage du rapport. Livrable principal : **L2**.
+
+- [ ] **22/12 — B1 :** Examiner les quatre CSV : colonnes, volumes, formats, valeurs manquantes et doublons.
+- [ ] **22/12 — B2 :** Produire l’audit des anomalies : références inexistantes, montants négatifs, dates incohérentes et doublons de personnes.
+- [ ] **24/12 — B3 :** Réaliser le chargement reproductible en staging, puis les transformations.
+- [ ] **24/12 — B4 :** Conserver les rejets, leurs motifs, les corrections, les correspondances d’identifiants et le journal de chargement.
+- [ ] **25/12 — B5 :** Vérifier les neuf contrôles C1 à C9 et fournir les valeurs obtenues avec neuf captures.
+- [ ] **25/12 — B6 :** Produire les dix requêtes métier avec les techniques imposées, leurs résultats et leurs interprétations.
+- [ ] **24/12 :** Préparer avec Amine les exports nécessaires aux moteurs NoSQL.
+- [ ] **27/12 — B7 :** Finaliser la procédure d’import et assembler les contributions dans un rapport homogène.
+
+### Membre C — Ahmed : Fiabilité et sécurité
+
+Responsable des transactions, des triggers, des droits SQL et de
+l’intégration. Livrables : **L4 et sécurité de L5**.
+
+- [ ] **24/12 — C1 :** Créer au moins deux triggers, dont un journal d’audit, et préparer leurs démonstrations.
+- [ ] **25/12 — C2 :** Développer le package et la procédure de commande groupée multi-sites, avec acceptation ou annulation complète.
+- [ ] **25/12 — C3 :** Empêcher les nouvelles sur-réservations et démontrer un cas accepté et un dépassement refusé.
+- [ ] **26/12 — C4 :** Reproduire une anomalie avec deux sessions, appliquer une correction et fournir les preuves avant/après.
+- [ ] **26/12 — C5 :** Tester les erreurs et annulations ; vérifier l’absence de réservation partielle.
+- [ ] **25/12 — C6 :** Créer les rôles, privilèges et vues de restriction ; fournir la matrice des droits.
+- [ ] **26/12 — C7 :** Implémenter la protection supplémentaire prévue par le kit et démontrer les accès autorisés et refusés.
+- [ ] **26/12 :** Contribuer à l’ADR sur les commandes groupées et fournir sa partie du rapport avec ses preuves.
+- [ ] **27/12 — C8 :** Finaliser l’ordre d’exécution et coordonner une installation complète sur un kit neuf.
+
+### Membre D — Amine : Distribution et performance
+
+Responsable des plans d’exécution, de la distribution, de MongoDB et
+des usages NoSQL. Livrables : **performance de L5, L6 et L7**.
+
+- [ ] **25/12 — D1 :** Sélectionner trois requêtes lentes avec Yasmine ; enregistrer les plans et les blocs lus avant optimisation.
+- [ ] **26/12 — D2 :** Tester les optimisations avec Ahmed et comparer les mesures avant/après à résultats identiques.
+- [ ] **26/12 — D3 :** Mettre en place une vue matérialisée ou un partitionnement et justifier le choix par une mesure.
+- [ ] **24/12 — D4 :** Définir avec Ruben les fragments par site, les liens et les vues globales ; vérifier la reconstruction.
+- [ ] **26/12 — D5 :** Simuler la panne d’un site et sa restauration ; vérifier les données après reprise.
+- [ ] **26/12 — D6 :** Créer une collection MongoDB shardée, comparer les clés candidates et justifier la clé retenue.
+- [ ] **26/12 — D7 :** Réaliser deux usages métier sur les moteurs NoSQL du kit : modèles, chargements, requêtes et résultats.
+- [ ] **26/12 — D8 :** Expliquer les compromis CAP/PACELC de la configuration testée et contribuer à l’ADR distribution ou NoSQL.
+- [ ] **26/12 :** Fournir sa partie du rapport et les captures de ses expériences.
+
 
 Les responsabilités sont des rôles suggérés, pas des silos. Toute modification critique doit être relue par une autre personne.
 
