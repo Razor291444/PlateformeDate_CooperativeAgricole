@@ -1,5 +1,7 @@
 # Modélisation relationnelle et normalisation
 
+Le dictionnaire de données détaillant les colonnes, leurs types, tailles, nullabilités, contraintes et correspondances source-cible est disponible dans [03_dictionnaire_donnees.md](./03_dictionnaire_donnees.md).
+
 ## 1. Périmètre et faits observés
 
 Le modèle prend les quatre CSV de `data/raw/` comme source factuelle et conserve les identifiants source. Les transformations ne modifient pas les fichiers bruts.
