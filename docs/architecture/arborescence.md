@@ -22,6 +22,7 @@ Ce dépôt organise le projet de plateforme de données de la coopérative agric
 │   ├── architecture/
 │   │   └── arborescence.md
 │   ├── adr/
+│   │   └── ADR-01-relationnelle.md
 │   ├── journal/
 │   ├── modelisation/
 │   │   ├── 01_mcd.puml
