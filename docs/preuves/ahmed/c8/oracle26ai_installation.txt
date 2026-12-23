@@ -1,0 +1,38 @@
+Environnement : projet Compose coop-integration, Oracle 26ai du kit
+volume coop-integration_oracle26ai-donnees, cree le 2026-12-23T14:12:21Z
+conteneur /coop-integration-oracle-1, cree le 2026-12-23T14:12:22.055111298Z, image gvenzl/oracle-free:23-slim sha256:48a3d9db7fa7c2a2fdbdf5fff7502c93e807349a2d625718fe61668cc3daa844
+
+--- 23/12/2026 14:13:31 UTC, mode prerequis
+Version : Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+Securite par ligne : disponible
+Objets dans le schema COOP : 0
+Roles ROLE_COOP_* et comptes metier : aucun
+
+Connexion de COOP : droits de creation presents
+--- 23/12/2026 14:13:37 UTC, mode installer
+[ 1/21] Schema de Ruben                            [proprietaire]         OK    3 s
+[ 2/21] Staging de Yasmine                         [proprietaire]         OK    0 s
+[ 3/21] Chargement des quatre CSV                  [proprietaire]         OK   37 s
+[ 4/21] Audit des rejets                           [proprietaire]         OK    6 s
+[ 5/21] Transformation vers les tables cibles      [proprietaire]         OK   10 s
+[ 6/21] Controles du chargement, C1 a C9           [proprietaire]         OK   16 s
+[ 7/21] C1-C2 : audit, sequences, package          [proprietaire]         OK    1 s
+[ 8/21] C3 : trigger de capacite                   [proprietaire]         OK    1 s
+[ 9/21] C6 : roles                                 [admin]                OK    0 s
+[10/21] C6 : vues et COMPTE_SITE                   [proprietaire]         OK    0 s
+[11/21] C6 : privileges                            [proprietaire]         OK    0 s
+[12/21] C7 : regles de securite                    [proprietaire]         OK    1 s
+[13/21] Compte ANALYSTE_COOP                       [admin]                OK    0 s
+[14/21] Compte AGENT_ANGERS                        [admin]                OK    0 s
+[15/21] Compte AGENT_LAVAL                         [admin]                OK    1 s
+[16/21] Compte AGENT_LE_MANS                       [admin]                OK    0 s
+[17/21] Compte OPERATEUR_COOP                      [admin]                OK    1 s
+[18/21] Compte AUDITEUR_COOP                       [admin]                OK    1 s
+[19/21] Sites autorises des comptes                [proprietaire]         OK    0 s
+[20/21] C7 : activation des politiques             [admin]                OK    0 s
+[21/21] Verification finale                        [admin et proprietaire] OK    7 s
+        Chargement : les 25 controles sont passes.
+        Installation : les 13 controles sont passes.
+        C6 matrice : 13 droits reels, 13 attendus, aucun ecart.
+        C7 politiques : 4 actives, conformes, aucune en trop.
+INSTALLATION TERMINEE en 98 s. Schema COOP, journaux dans /journal.

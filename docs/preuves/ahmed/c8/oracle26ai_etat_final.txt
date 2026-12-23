@@ -1,0 +1,43 @@
+$ installer.sh installer
+DEJA INSTALLE : les 21 etapes sont terminees dans COOP. Rien n'est modifie.
+code retour : 3
+$ installer.sh reprendre
+DEJA INSTALLE : les 21 etapes sont terminees dans COOP. Rien n'est modifie.
+code retour : 3
+Avant : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190 COMPTE_SITE=11/22641780020 DROITS=10 OBJETS=44
+Apres : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190 COMPTE_SITE=11/22641780020 DROITS=10 OBJETS=44
+C8 relance : refusee deux fois (code 3), rien n'a change.
+Etat final de la base, vu par SYS :
+
+TRANSACTIONS    VERROUS SESSIONS_PROJET VUES_MATERIALISEES      LIENS
+------------ ---------- --------------- ------------------ ----------
+           0          0               0                  0          0
+
+USERNAME
+--------------------------------------------------------------------------------------------------------------------------------
+ACCOUNT_STATUS                   CREE
+-------------------------------- ----------------
+AGENT_ANGERS
+OPEN                             23/12/2026 14:15
+
+AGENT_LAVAL
+OPEN                             23/12/2026 14:15
+
+AGENT_LE_MANS
+OPEN                             23/12/2026 14:15
+
+ANALYSTE_COOP
+OPEN                             23/12/2026 14:15
+
+AUDITEUR_COOP
+OPEN                             23/12/2026 14:15
+
+COOP
+OPEN                             23/12/2026 14:13
+
+OPERATEUR_COOP
+OPEN                             23/12/2026 14:15
+
+PDBADMIN
+OPEN                             17/11/2026 19:18
+

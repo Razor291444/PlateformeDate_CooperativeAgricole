@@ -63,6 +63,8 @@ l’assemblage du rapport. Livrable principal : **L2**.
 Responsable des transactions, des triggers, des droits SQL et de
 l’intégration. Livrables : **L4 et sécurité de L5**.
 
+Installer tout le projet sur une base neuve : [docker/integration](docker/integration/README.md).
+
 - [ ] **24/12 — C1 :** Créer au moins deux triggers, dont un journal d’audit, et préparer leurs démonstrations.
 - [ ] **25/12 — C2 :** Développer le package et la procédure de commande groupée multi-sites, avec acceptation ou annulation complète.
 - [ ] **25/12 — C3 :** Empêcher les nouvelles sur-réservations et démontrer un cas accepté et un dépassement refusé.
