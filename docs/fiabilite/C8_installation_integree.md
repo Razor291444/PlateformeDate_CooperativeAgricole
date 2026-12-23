@@ -14,27 +14,30 @@ Un seul lanceur, [`installer.sh`](../../scripts/installation/installer.sh), exé
 | 1 | Échec ou refus, l'étape est indiquée |
 | 2 | Paramètre, fichier ou mot de passe manquant ; Oracle 11g |
 | 3 | Déjà installé, rien n'est modifié |
+| 4 | Reprise impossible : base neuve nécessaire, celle-ci est laissée telle quelle |
 
 ## 2. Ordre et dépendances
 
-| Étape | Contenu | Compte | Pourquoi à cette place | Reprise |
-|---|---|---|---|---|
-| 0 | Prérequis : 26ai, option de C7, schéma vide, rôles et comptes libres | admin, propriétaire | Rien n'est créé avant | - |
-| 1 | `01_schema_oracle.sql` (Ruben), puis son contrôle | propriétaire | Tables et triggers de base | Non : base neuve |
-| 2 | Staging (Yasmine) | propriétaire | | Oui |
-| 3 | Quatre CSV par SQL\*Loader | propriétaire | Retours chariot de Windows retirés d'abord | Depuis l'étape 2 |
-| 4 | Audit des rejets (Yasmine) | propriétaire | Lit le staging | Oui |
-| 5 | `03_load_target.sql` (Yasmine) | propriétaire | Désactive puis réactive deux triggers : avant C1 et C3 | Seulement si rien n'est chargé |
-| 6 | Contrôles, C1 à C9, dix requêtes | propriétaire | Avant toute autre écriture | Oui |
-| 7 | C1-C2 : audit, séquences, package | propriétaire | Les séquences partent du plus grand identifiant chargé | Oui |
-| 8 | C3 : trigger de capacité | propriétaire | Remplace celui du schéma | Oui |
-| 9 | C6 : rôles | admin | | Oui |
-| 10-11 | C6 : vues, `COMPTE_SITE`, privilèges | propriétaire | Le package doit exister | Oui |
-| 12 | C7 : règles de sécurité | propriétaire | Lisent `COMPTE_SITE` | Oui |
-| 13-18 | Six comptes métier | admin | Les rôles doivent exister | Oui |
-| 19 | Sites autorisés | propriétaire | Avant d'activer C7 | Oui |
-| 20 | C7 : activation des politiques | admin | En dernier : elles filtrent tout le reste | Oui |
-| 21 | Vérification finale | les deux | | Oui |
+| Étape | Contenu | Compte | Pourquoi à cette place |
+|---|---|---|---|
+| 0 | Prérequis : 26ai, option de C7, schéma vide, rôles et comptes libres | admin, propriétaire | Rien n'est créé avant |
+| 1 | `01_schema_oracle.sql` (Ruben), puis son contrôle | propriétaire | Tables et triggers de base |
+| 2 | Staging (Yasmine) | propriétaire | |
+| 3 | Quatre CSV par SQL\*Loader | propriétaire | Retours chariot de Windows retirés d'abord |
+| 4 | Audit des rejets (Yasmine) | propriétaire | Lit le staging |
+| 5 | `03_load_target.sql` (Yasmine) | propriétaire | Désactive puis réactive deux triggers : avant C1 et C3 |
+| 6 | Contrôles, C1 à C9, dix requêtes | propriétaire | Avant toute autre écriture |
+| 7 | C1-C2 : audit, séquences, package | propriétaire | Les séquences partent du plus grand identifiant chargé |
+| 8 | C3 : trigger de capacité | propriétaire | Remplace celui du schéma |
+| 9 | C6 : rôles | admin | |
+| 10-11 | C6 : vues, `COMPTE_SITE`, privilèges | propriétaire | Le package doit exister |
+| 12 | C7 : règles de sécurité | propriétaire | Lisent `COMPTE_SITE` |
+| 13-18 | Six comptes métier | admin | Les rôles doivent exister |
+| 19 | Sites autorisés | propriétaire | Avant d'activer C7 |
+| 20 | C7 : activation des politiques | admin | En dernier : elles filtrent tout le reste |
+| 21 | Vérification finale | les deux | |
+
+La reprise de chaque étape est décrite en [section 4](#4-relance-et-reprise).
 
 Ne sont **pas** lancés dans ce schéma : `00_compat_11g.sql` (réservé à 11g), les variantes non protégées de C4 et les démonstrations de `tests/`.
 
@@ -51,11 +54,61 @@ Les mots de passe viennent de `.env`, avec au moins 12 caractères. Les comptes 
 
 ## 4. Relance et reprise
 
-- **Déjà installé** : `installer` et `reprendre` sont refusés (code 3). L'empreinte des données, des droits et des objets reste identique.
-- **Échec ou interruption** : corriger, puis `reprendre`. Les étapes réussies ne sont pas rejouées, sauf le staging si le chargement des CSV a échoué.
-- **Étape 1 ou 5 en échec** : chaque `CREATE` est validé aussitôt par Oracle, et le chargement valide une partie de son travail en route. Un `ROLLBACK` ne suffit pas. Le lanceur refuse et demande une base neuve ; il ne vide et ne supprime jamais rien.
+**Pourquoi un `ROLLBACK` ne suffit pas.** Oracle valide chaque `CREATE`, `ALTER` ou `GRANT` aussitôt. Une étape interrompue peut donc laisser des tables, des rôles ou des comptes, alors que son succès n'est pas enregistré.
 
-Essayé sur une autre base neuve : interruption pendant l'étape 3, mot de passe trop court, mot de passe refusé à l'étape 18, puis reprise jusqu'au bout. Le résultat est identique à l'installation directe ([trace](../preuves/ahmed/c8/oracle26ai_interruption_et_reprise.txt)).
+**Règle.** Avant toute action, `reprendre` examine les étapes non réussies :
+
+- si une étape peut être rejouée sans risque, il repart de celle-ci ;
+- sinon, il refuse avec le code 4, ne modifie rien et demande une base neuve.
+
+Pour les rôles et les comptes, un nom identique ou un statut `DEBUT` ne prouve pas que l'objet vient de cette installation. **Aucun n'est donc réutilisé, modifié ou supprimé.** Dès qu'un nom des étapes 9 ou 13 à 18 encore à faire existe dans la base, la reprise entière est refusée, même si cette étape n'a jamais commencé.
+
+| Étape | Interrompue avant tout effet | Interrompue après des effets partiels ou complets |
+|---|---|---|
+| Prérequis | Relancer `installer` | - |
+| 1. Schéma | Base neuve | **Base neuve** |
+| 2. Staging | Reprise | Reprise : les tables `STG_*` sont recréées |
+| 3. CSV | Reprise à l'étape 2 | Reprise à l'étape 2 |
+| 4. Audit, 6. Contrôles | Reprise | Reprise : lecture seule, sauf un index temporaire remplacé |
+| 5. Tables cibles | Reprise, si `SITE` est vide | **Base neuve** dès que des lignes sont validées |
+| 7. C1-C2, 8. C3 | Reprise | Reprise : objets de `COOP` complétés ou remplacés |
+| 9. Rôles | Reprise, si aucun des quatre noms n'existe | **Base neuve** |
+| 10, 11, 12. Vues, privilèges, règles | Reprise | Reprise : `CREATE OR REPLACE` et `GRANT` répétables |
+| 13 à 18. Comptes | Reprise, si le nom n'existe pas | **Base neuve** |
+| 19. Sites | Reprise | Reprise : seules les lignes absentes sont ajoutées |
+| 20. Politiques | Reprise | Reprise : les politiques C7 de cette étape sont retirées, puis remises |
+| 21. Vérification | Reprise | Reprise : lecture seule |
+
+**Cas d'un mot de passe refusé.** L'outil de C6 refuse avant de créer le compte, ou retire celui qu'il vient de créer après avoir vérifié son numéro interne. Le nom reste libre : la reprise est possible après correction.
+
+**Succès vérifié.** Les étapes 9 et 13 à 18 ne sont déclarées réussies qu'après relecture : rôles présents avec `CREATE SESSION` seulement, compte ouvert avec son seul rôle.
+
+**Déjà installé.** `installer` et `reprendre` sont refusés (code 3), sans aucun changement.
+
+**Après un refus.** Garder la base pour le diagnostic et en créer une autre, avec un autre projet Compose et un autre port : [commandes](../../docker/integration/README.md#après-un-refus-de-reprise). Aucun volume n'est supprimé automatiquement.
+
+### Essais de reprise
+
+[`executer_c8_reprise.sh`](../../tests/integration/executer_c8_reprise.sh) provoque de vraies interruptions, dans un projet Compose d'essai. Un trigger temporaire arrête la session Oracle à un instant choisi ([`c8_pause.sql`](../../tests/integration/c8_pause.sql)), puis l'installeur est tué par `KILL`. La table de suivi n'est jamais modifiée à la main, et le lanceur n'a aucun mode de test. Chaque scénario a sa propre base, clonée au même point de l'installation.
+
+| Scénario | Attendu | Observé |
+|---|---|---|
+| A. Tué après le premier rôle | Refus | Code 4 ; `ROLE_COOP_ANALYSTE` conservé, aucun autre rôle, aucune étape exécutée |
+| A2. Erreur Oracle après le premier rôle | Refus dès l'échec | Code 4, puis code 4 à la reprise ; rôle conservé |
+| B1. Compte créé et actif, succès non enregistré | Refus | Code 4 ; même compte, mêmes droits, même mot de passe |
+| B2. Compte encore verrouillé et sans rôle | Refus | Code 4 ; compte inchangé |
+| C1. Rôle étranger avant l'installation | Refus | Code 1, `ORA-20904` ; rôle inchangé, schéma toujours vide |
+| C2. Compte étranger `AGENT_LAVAL` | Refus | Code 4 ; compte, droits et mot de passe inchangés |
+| C3. Rôle étranger pendant l'arrêt | Refus | Code 4 ; rôle inchangé |
+| D. Tué pendant le chargement des CSV | Reprise | Reprise à l'étape 2 |
+| D. Mot de passe refusé à l'étape 18 | Reprise après correction | Code 1, compte absent ; installation terminée ensuite |
+| D. Étapes 4, 7, 8, 10, 11, 12, 19 et 20 tuées après leurs effets | Reprise | Rejouées ; vérification finale conforme |
+| E. Installation terminée | Refus | Code 3 deux fois, état identique |
+| F. Étapes 1 et 5 tuées après leurs effets | Refus | Code 4 ; 369 745 commandes conservées |
+
+Les 77 contrôles sont passés. Preuves : [synthèse](../preuves/ahmed/c8/C8_07_reprise_refusee.png), [trace complète](../preuves/ahmed/c8/correctif_reprise_tests.txt), [installation normale avec le lanceur corrigé](../preuves/ahmed/c8/correctif_reprise_installation_normale.txt).
+
+La [première trace de reprise](../preuves/ahmed/c8/oracle26ai_interruption_et_reprise.txt) reste valable, mais elle ne couvrait ni les rôles ni les comptes créés partiellement : la documentation les présentait à tort comme toujours reprenables.
 
 ## 5. Résultats
 
@@ -77,7 +130,7 @@ Essayé sur une autre base neuve : interruption pendant l'étape 3, mot de passe
 
 **Test métier**, avec les vrais comptes : l'opérateur réserve sur trois sites ; un groupe impossible est refusé en entier ; `ROLLBACK` ne laisse rien ; le journal nomme `OPERATEUR_COOP`. Chaque agent ne voit que son site, et les trois totaux redonnent exactement l'ensemble des commandes. Pour prouver C7 sur les vraies données, `AGENT_ANGERS` reçoit un instant le droit de lire les tables : il ne voit que ses 169 686 commandes et aucune coordonnée. Ce droit est retiré, puis la matrice est recontrôlée.
 
-L'installation photographiée précède un seul changement du lanceur : le contrôle des 12 caractères. La version finale a été exécutée en entier dans l'essai de reprise.
+L'installation photographiée précède un seul changement du lanceur : le contrôle des 12 caractères. Le lanceur a ensuite été corrigé pour la reprise (section 4) ; une installation complète et les tests métier ont été refaits avec cette version, sur une base d'essai.
 
 **Différences avec `storage-data`** : les données sont les mêmes (même empreinte). `storage-data` contient C1 à C3, mais ni les rôles C6 ni les politiques C7 dans `COOP`.
 
@@ -121,6 +174,7 @@ Le cluster MongoDB de `storage-data` démarre, mais ne contient aucune donnée d
 
 - Le lanceur vise l'Oracle 26ai du kit. Sur 11g, C1 à C6 ont été testées séparément, mais C7 n'existe pas : le lanceur refuse cette version.
 - L'installation a été exécutée sur un seul ordinateur, sous Windows avec Docker Desktop.
+- La reprise suppose qu'un seul installeur est lancé à la fois, et que les sessions de l'installeur interrompu sont terminées.
 - Le propriétaire et les administrateurs ne sont pas filtrés par C7.
 - Il n'y a aujourd'hui ni vue matérialisée ni lien de base. Ceux d'Amine devront être revus : C7 ne protège pas une copie des données.
 

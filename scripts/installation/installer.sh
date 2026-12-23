@@ -7,7 +7,8 @@
 #   bash installer.sh etat         etapes enregistrees dans la base
 #   bash installer.sh verifier     controle une installation terminee
 #
-# Codes de retour : 0 reussi, 1 echec, 2 usage ou parametre, 3 deja installe.
+# Codes de retour : 0 reussi, 1 echec, 2 usage ou parametre, 3 deja installe,
+# 4 reprise impossible : base neuve necessaire, celle-ci est laissee telle quelle.
 #
 # Variables (docker/integration les fournit) :
 #   SERVICE_BASE        base enfichable, FREEPDB1
@@ -85,17 +86,20 @@ e_controles() {
 }
 e_c1c2()        { proprietaire sql/06_transactions @00_installer_c1_c2.sql; }
 e_c3()          { proprietaire sql/06_transactions @08_installer_c3.sql; }
-e_roles()       { administrateur sql/08_security @01_c6_roles.sql $PREFIXE; }
+# Roles et comptes : le resultat reel est relu avant de declarer l'etape reussie.
+securite()      { administrateur scripts/installation @noms_securite.sql "$@"; }
+e_roles()       { administrateur sql/08_security @01_c6_roles.sql $PREFIXE && securite ROLES "$(noms 9)" x; }
 e_vues()        { proprietaire sql/08_security @02_c6_vues.sql; }
 e_privileges()  { proprietaire sql/08_security @03_c6_privileges.sql $PREFIXE; }
 e_regles()      { proprietaire sql/08_security @10_c7_politiques.sql; }
 e_compte() {
   local v=MDP_$1
-  printf '%s\n%s\n' "${!v}" "${!v}" | bash "$SECURITE/05_c6_creer_compte.sh" "$1" "${PREFIXE}_$2" 2>&1
+  printf '%s\n%s\n' "${!v}" "${!v}" | bash "$SECURITE/05_c6_creer_compte.sh" "$1" "${PREFIXE}_$2" 2>&1 \
+    && securite COMPTE "$1" "${PREFIXE}_$2"
 }
 e_sites()       { proprietaire scripts/installation @comptes_sites.sql; }
 e_politiques() {   # une activation interrompue est d'abord retiree, elle seule
-  [ "$MODE" = reprendre ] && { administrateur sql/08_security @13_c7_desactiver.sql "$P" || return 1; }
+  [ -n "$(statut 20)" ] && { administrateur sql/08_security @13_c7_desactiver.sql "$P" || return 1; }
   administrateur sql/08_security @11_c7_activer.sql "$P"
 }
 e_verifier() {
@@ -104,7 +108,11 @@ e_verifier() {
     && proprietaire sql/06_transactions @05_verifier_c1_c2.sql && proprietaire sql/06_transactions @07_verifier_c3.sql
 }
 
-# numero|libelle|compte|reprise : oui, non, ou numero de l'etape ou revenir|fonction
+# numero|libelle|compte|reprise|fonction. Reprise d'une etape non reussie :
+#   oui   rejouable, meme apres des effets partiels
+#   <n>   rejouable a partir de l'etape n
+#   non   jamais          vide  seulement si rien n'est charge
+#   noms  seulement si aucun des roles ou comptes de l'etape n'existe
 ETAPES=("1|Schema de Ruben|proprietaire|non|e_schema"
         "2|Staging de Yasmine|proprietaire|oui|e_staging"
         "3|Chargement des quatre CSV|proprietaire|2|e_csv"
@@ -113,11 +121,11 @@ ETAPES=("1|Schema de Ruben|proprietaire|non|e_schema"
         "6|Controles du chargement, C1 a C9|proprietaire|oui|e_controles"
         "7|C1-C2 : audit, sequences, package|proprietaire|oui|e_c1c2"
         "8|C3 : trigger de capacite|proprietaire|oui|e_c3"
-        "9|C6 : roles|admin|oui|e_roles"
+        "9|C6 : roles|admin|noms|e_roles"
         "10|C6 : vues et COMPTE_SITE|proprietaire|oui|e_vues"
         "11|C6 : privileges|proprietaire|oui|e_privileges"
         "12|C7 : regles de securite|proprietaire|oui|e_regles")
-n=13; for c in $COMPTES; do ETAPES+=("$n|Compte ${c%:*}|admin|oui|e_compte ${c%:*} ${c#*:}"); n=$((n+1)); done
+n=13; for c in $COMPTES; do ETAPES+=("$n|Compte ${c%:*}|admin|noms|e_compte ${c%:*} ${c#*:}"); n=$((n+1)); done
 ETAPES+=("19|Sites autorises des comptes|proprietaire|oui|e_sites"
          "20|C7 : activation des politiques|admin|oui|e_politiques"
          "21|Verification finale|admin et proprietaire|oui|e_verifier")
@@ -143,10 +151,44 @@ base_neuve() {
 }
 statut() { sed -n "s/^$1 //p" <<< "$SUIVI"; }
 
+noms() {   # noms <etape> : roles ou comptes qu'elle cree
+  local c n=13
+  if [ "$1" = 9 ]; then echo "${PREFIXE}_ANALYSTE,${PREFIXE}_AGENT_SITE,${PREFIXE}_OPERATEUR,${PREFIXE}_AUDITEUR"; return; fi
+  for c in $COMPTES; do [ $n = "$1" ] && echo "${c%:*}"; n=$((n+1)); done
+}
+# obstacle <etape> <libelle> <reprise> : explique pourquoi une etape non reussie ne
+# peut pas etre rejouee. Rend 1 s'il n'y a pas d'obstacle. Lecture seule.
+obstacle() {
+  local s
+  case "$3" in
+    non) echo "l'etape $1 ($2) valide chaque CREATE ; elle ne se reprend pas." ;;
+    vide) # 03_load_target.sql valide une partie du travail avant COMMANDE (ALTER TRIGGER).
+      s=$(printf 'SELECT COUNT(*) FROM SITE;\nEXIT\n' > /tmp/site.sql; proprietaire scripts/installation @/tmp/site.sql | tr -dc '0-9')
+      [ "$s" = 0 ] && return 1
+      echo "l'etape $1 ($2) a deja charge des lignes." ;;
+    noms) # CREATE ROLE et CREATE USER sont valides aussitot. Un nom ou un statut DEBUT
+          # ne prouve pas que l'objet vient d'ici : rien n'est reutilise.
+      if ! s=$(controler securite LISTER "$(noms "$1")" x) || ! grep -q ', presents : ' <<< "$s"; then
+        echo "les noms de l'etape $1 ($2) n'ont pas pu etre controles."; grep -E "$ERREURS" <<< "$s" | sed 's/^/    /'; return 0
+      fi
+      grep -q ', presents : 0$' <<< "$s" && return 1
+      echo "l'etape $1 ($2) n'est pas enregistree comme reussie, mais au moins un de ses noms existe deja :"
+      grep '^PRESENT' <<< "$s" | sed 's/^/    /'
+      echo "  Leur origine n'est pas prouvee." ;;
+    *) return 1 ;;
+  esac
+}
+base_neuve_requise() {   # base_neuve_requise <explication>
+  echo "REFUS : $1"
+  echo "  Rien n'est modifie ni supprime. Garder cette base pour le diagnostic et installer"
+  echo "  dans une base neuve, avec un autre projet Compose et un autre port :"
+  echo "    docker/integration/README.md, section \"Apres un refus de reprise\""
+}
+
 conserver() { { date '+--- %d/%m/%Y %H:%M:%S UTC, mode '"$MODE" >&3; tee -a /dev/fd/3; } 3>>"$JOURNAL/installation.log"; }
 
 executer() {   # executer <premiere etape>
-  local e num lib qui rep fonc log code t0 total=${#ETAPES[@]} debut=$SECONDS
+  local e num lib qui rep fonc log code raison t0 total=${#ETAPES[@]} debut=$SECONDS
   for e in "${ETAPES[@]}"; do
     IFS='|' read -r num lib qui rep fonc <<< "$e"
     [ "$num" -ge "$1" ] || continue
@@ -161,6 +203,7 @@ executer() {   # executer <premiere etape>
       printf '[%2d/%d] %-42s %-22s ECHEC\n' "$num" "$total" "$lib" "[$qui]"
       grep -E "$ERREURS" "$log" | grep -v ORA-06512 | head -8 | sed 's/^/        /'
       echo "Installation arretee a l'etape $num. Journal : $log"
+      if raison=$(obstacle "$num" "$lib" "$rep"); then base_neuve_requise "$raison"; return 4; fi
       echo "Corriger la cause, puis : bash installer.sh reprendre"
       return 1
     fi
@@ -202,20 +245,19 @@ case "$MODE" in
   reprendre)
     [ -n "$SUIVI" ] || { echo "REFUS : aucune installation commencee dans $P. Utiliser : installer."; exit 1; }
     if [ $fini = 1 ]; then echo "DEJA INSTALLE : les 21 etapes sont terminees dans $P. Rien n'est modifie."; exit 3; fi
+    # Avant toute action : roles et comptes de toutes les etapes restantes, meme jamais
+    # commencees (homonyme etranger), et obstacle de l'etape interrompue.
+    premiere=""
     for e in "${ETAPES[@]}"; do
       IFS='|' read -r num lib qui rep fonc <<< "$e"
-      [ "$(statut "$num")" = OK ] && continue
-      if [ -n "$(statut "$num")" ]; then
-        case "$rep" in
-          non) echo "REFUS : l'etape $num ($lib) valide chaque CREATE ; elle ne se reprend pas. Repartir d'une base neuve."; exit 1 ;;
-          vide) # 03_load_target.sql valide une partie du travail avant COMMANDE (ALTER TRIGGER).
-            nb=$(printf 'SELECT COUNT(*) FROM SITE;\nEXIT\n' > /tmp/site.sql; proprietaire scripts/installation @/tmp/site.sql | tr -dc '0-9')
-            [ "$nb" = 0 ] || { echo "REFUS : l'etape $num a deja charge des lignes. Aucune table n'est videe ici : repartir d'une base neuve."; exit 1; } ;;
-          oui) ;;
-          *) num=$rep ;;
-        esac
+      s=$(statut "$num"); [ "$s" = OK ] && continue
+      if [ "$rep" = noms ] || [ -n "$s" ]; then
+        if raison=$(obstacle "$num" "$lib" "$rep"); then base_neuve_requise "$raison" 2>&1 | conserver; exit 4; fi
       fi
-      echo "Reprise a l'etape $num."
-      executer "$num" 2>&1 | conserver; exit "${PIPESTATUS[0]}"
-    done ;;
+      if [ -z "$premiere" ]; then
+        premiere=$num; [[ -n "$s" && "$rep" =~ ^[0-9]+$ ]] && premiere=$rep
+      fi
+    done
+    echo "Reprise a l'etape $premiere."
+    executer "$premiere" 2>&1 | conserver; exit "${PIPESTATUS[0]}" ;;
 esac

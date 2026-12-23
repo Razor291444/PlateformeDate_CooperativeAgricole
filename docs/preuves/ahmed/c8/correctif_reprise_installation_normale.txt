@@ -1,0 +1,134 @@
+Projet Compose d'essai coop-partiel, base FREEPDB1 vide, lanceur corrige, aucune interruption.
+
+Base vide, installation normale avec le lanceur corrige
+[ 1/21] Schema de Ruben                            [proprietaire]         OK    5 s
+[ 2/21] Staging de Yasmine                         [proprietaire]         OK    0 s
+[ 3/21] Chargement des quatre CSV                  [proprietaire]         OK   21 s
+[ 4/21] Audit des rejets                           [proprietaire]         OK    3 s
+[ 5/21] Transformation vers les tables cibles      [proprietaire]         OK   13 s
+[ 6/21] Controles du chargement, C1 a C9           [proprietaire]         OK   15 s
+[ 7/21] C1-C2 : audit, sequences, package          [proprietaire]         OK    1 s
+[ 8/21] C3 : trigger de capacite                   [proprietaire]         OK    1 s
+[ 9/21] C6 : roles                                 [admin]                OK    1 s
+[10/21] C6 : vues et COMPTE_SITE                   [proprietaire]         OK    1 s
+[11/21] C6 : privileges                            [proprietaire]         OK    0 s
+[12/21] C7 : regles de securite                    [proprietaire]         OK    1 s
+[13/21] Compte ANALYSTE_COOP                       [admin]                OK    1 s
+[14/21] Compte AGENT_ANGERS                        [admin]                OK    1 s
+[15/21] Compte AGENT_LAVAL                         [admin]                OK    0 s
+[16/21] Compte AGENT_LE_MANS                       [admin]                OK    1 s
+[17/21] Compte OPERATEUR_COOP                      [admin]                OK    1 s
+[18/21] Compte AUDITEUR_COOP                       [admin]                OK    0 s
+[19/21] Sites autorises des comptes                [proprietaire]         OK    1 s
+[20/21] C7 : activation des politiques             [admin]                OK    0 s
+[21/21] Verification finale                        [admin et proprietaire] OK    9 s
+        Chargement : les 25 controles sont passes.
+        Installation : les 13 controles sont passes.
+        C6 matrice : 13 droits reels, 13 attendus, aucun ecart.
+        C7 politiques : 4 actives, conformes, aucune en trop.
+INSTALLATION TERMINEE en 80 s. Schema COOP, journaux dans /journal.
+code de retour : 0
+$ installer.sh installer
+DEJA INSTALLE : les 21 etapes sont terminees dans COOP. Rien n'est modifie.
+code retour : 3
+$ installer.sh reprendre
+DEJA INSTALLE : les 21 etapes sont terminees dans COOP. Rien n'est modifie.
+code retour : 3
+Avant : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190 COMPTE_SITE=11/22641780020 DROITS=10 OBJETS=44
+Apres : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190 COMPTE_SITE=11/22641780020 DROITS=10 OBJETS=44
+C8 relance : refusee deux fois (code 3), rien n'a change.
+code de retour : 0
+
+Jeu d'essai cree : capacites Angers 10, Laval 5, Le Mans 3.
+
+
+################ OPERATEUR_COOP @c8_operateur.sql
+
+Compte OPERATEUR_COOP, service freepdb1, roles ROLE_COOP_OPERATEUR, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    commandes de tous les sites : 369745 sur 3 villes
+OK    paniers historiquement sur-reserves : 31
+OK    groupe impossible : Angers possible, Le Mans 4 places pour 3 : ORA-20107: R12 capacite depassee : panier 9000000000004 (site 4), capacite 3, deja confirmees 0, demandees par le groupe 4
+OK    rien ne subsiste du groupe refuse : -
+OK    groupe avec un panier reel deja sur-reserve : ORA-20107: R12 capacite depassee : panier 530 (site 3), capacite 72, deja confirmees 75, demandees par le groupe 1
+OK    rien ne subsiste du groupe refuse : -
+OK    groupe reserve sur trois sites : Angers 2 CONFIRMEE, Laval 2 CONFIRMEE, Le Mans 1 CONFIRMEE
+OK    apres ROLLBACK : -
+OK    ecriture directe : ORA-00942: table or view "COOP"."COMMANDE" does not exist
+OK    journal d'audit : ORA-00942: table or view "COOP"."V_AUDIT_COMMANDE" does not exist
+OK    groupe valide par COMMIT : Angers 1 CONFIRMEE, Laval 2 CONFIRMEE, Le Mans 1 CONFIRMEE
+C8 OPERATEUR_COOP : les 11 controles sont passes.
+
+################ AGENT_ANGERS @c8_agent.sql
+
+Compte AGENT_ANGERS, service freepdb1, roles ROLE_COOP_AGENT_SITE, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    commandes visibles : 169686 : Angers a Angers
+OK    paniers visibles : 10559 : Angers a Angers
+OK    groupe de l'operateur, sa part seulement : Angers 1 CONFIRMEE
+OK    table COMMANDE : ORA-00942: table or view "COOP"."COMMANDE" does not exist
+OK    coordonnees des clients : ORA-00942: table or view "COOP"."CLIENT_SOURCE" does not exist
+OK    vue de tous les sites : ORA-00942: table or view "COOP"."V_COMMANDE_OPERATEUR" does not exist
+OK    package multi-sites : ORA-06550: line 1, column 11: PLS-00201: identifier 'COOP.PKG_COMMANDE_GROUPEE' must be declared
+C8 AGENT_ANGERS : les 7 controles sont passes.
+
+################ AGENT_LAVAL @c8_agent.sql
+
+Compte AGENT_LAVAL, service freepdb1, roles ROLE_COOP_AGENT_SITE, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    commandes visibles : 81767 : Laval a Laval
+OK    paniers visibles : 5001 : Laval a Laval
+OK    groupe de l'operateur, sa part seulement : Laval 2 CONFIRMEE
+OK    table COMMANDE : ORA-00942: table or view "COOP"."COMMANDE" does not exist
+OK    coordonnees des clients : ORA-00942: table or view "COOP"."CLIENT_SOURCE" does not exist
+OK    vue de tous les sites : ORA-00942: table or view "COOP"."V_COMMANDE_OPERATEUR" does not exist
+OK    package multi-sites : ORA-06550: line 1, column 11: PLS-00201: identifier 'COOP.PKG_COMMANDE_GROUPEE' must be declared
+C8 AGENT_LAVAL : les 7 controles sont passes.
+
+################ AGENT_LE_MANS @c8_agent.sql
+
+Compte AGENT_LE_MANS, service freepdb1, roles ROLE_COOP_AGENT_SITE, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    commandes visibles : 118295 : Le Mans a Le Mans
+OK    paniers visibles : 7300 : Le Mans a Le Mans
+OK    groupe de l'operateur, sa part seulement : Le Mans 1 CONFIRMEE
+OK    table COMMANDE : ORA-00942: table or view "COOP"."COMMANDE" does not exist
+OK    coordonnees des clients : ORA-00942: table or view "COOP"."CLIENT_SOURCE" does not exist
+OK    vue de tous les sites : ORA-00942: table or view "COOP"."V_COMMANDE_OPERATEUR" does not exist
+OK    package multi-sites : ORA-06550: line 1, column 11: PLS-00201: identifier 'COOP.PKG_COMMANDE_GROUPEE' must be declared
+C8 AGENT_LE_MANS : les 7 controles sont passes.
+OK    169686 + 81767 + 118295 = 369748 : chaque commande appartient a un seul site
+
+################ ANALYSTE_COOP @c8_analyste.sql
+
+Compte ANALYSTE_COOP, service freepdb1, roles ROLE_COOP_ANALYSTE, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    commandes confirmees : C3 (340714) + 3 d'essai : 340717
+OK    chiffre d'affaires C5 par site, essai compris : Angers 9231012.5, Laval 4415758, Le Mans 6391497
+OK    table des clients : ORA-00942: table or view "COOP"."CLIENT_SOURCE" does not exist
+OK    package : ORA-06550: line 1, column 11: PLS-00201: identifier 'COOP.PKG_COMMANDE_GROUPEE' must be declared
+C8 ANALYSTE_COOP : les 4 controles sont passes.
+
+################ AUDITEUR_COOP @c8_auditeur.sql
+
+Compte AUDITEUR_COOP, service freepdb1, roles ROLE_COOP_AUDITEUR, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    traces, sans celles des groupes refuses ou annules : OPERATEUR_COOP INSERT 1, OPERATEUR_COOP INSERT 2, OPERATEUR_COOP INSERT 1
+OK    modifier le journal : ORA-41900: missing DELETE privilege on "COOP"."V_AUDIT_COMMANDE"
+OK    table COMMANDE : ORA-00942: table or view "COOP"."COMMANDE" does not exist
+C8 AUDITEUR_COOP : les 3 controles sont passes.
+
+
+Droit temporaire : GRANT
+
+################ AGENT_ANGERS @c8_filtrage.sql
+
+Compte AGENT_ANGERS, service freepdb1, roles ROLE_COOP_AGENT_SITE, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    table COMMANDE filtree par C7 : 169686
+OK    coordonnees masquees par C7 : 20539 clients, 0 courriel, 0 telephone
+C8 AGENT_ANGERS : les 2 controles sont passes.
+
+Droit temporaire : REVOKE
+
+
+Nettoyage du jeu d'essai C1-C2 : 3 panier(s), 2 client(s), 3 commande(s), 1/1
+Avant : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190 COMPTE_SITE=11/22641780020 DROITS=10 OBJETS=44
+Apres : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190 COMPTE_SITE=11/22641780020 DROITS=10 OBJETS=44
+OK    donnees, sites, droits et objets identiques
+C6 matrice : 13 droits reels, 13 attendus, aucun ecart.
+C8 metier : tout est passe.
+code de retour : 0

@@ -48,5 +48,6 @@ Chaque image a sa trace texte de la même exécution (`oracle26ai_…txt`), et l
 | [c8/C8_04_objets_et_securite.png](c8/C8_04_objets_et_securite.png) | Objets et sécurité | Objets et triggers valides, 13 droits conformes, quatre politiques actives | L'installation est complète et protégée |
 | [c8/C8_05_test_metier_integre.png](c8/C8_05_test_metier_integre.png) | Usage réel | Opérateur, agents, analyste et auditeur avec C7 active ; données identiques après nettoyage | Chaque compte fait son travail, et rien de plus |
 | [c8/C8_06_bilan_final.png](c8/C8_06_bilan_final.png) | Bilan | Même empreinte après un redémarrage, tests métier repassés, relance refusée | Les données et les comptes sont conservés |
+| [c8/C8_07_reprise_refusee.png](c8/C8_07_reprise_refusee.png) | Reprise refusée (correctif) | Après une vraie interruption : un premier rôle, puis un compte, déjà créés ; `reprendre` refuse (code 4) et l'état reste identique | Aucun rôle ni compte existant n'est réutilisé sans preuve |
 
 **Pour le rapport :** `C4_02` et `C4_04` suffisent à montrer l'avant et l'après. Les images C4 sont larges ; prévoir une page en paysage. Pour C5, `C5_02` et `C5_04` sont les plus parlantes ; pour C6, `C6_01`, `C6_03` et `C6_04` ; pour C7, `C7_04` suffit à montrer l'effet ; pour C8, `C8_02` et `C8_05`.

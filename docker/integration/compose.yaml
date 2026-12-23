@@ -19,7 +19,7 @@ services:
       MDP_AUDITEUR_COOP: ${MDP_AUDITEUR_COOP:?lancer preparer_env.ps1 ou completer .env}
     volumes:
       - ../../scripts:/projet/scripts:ro
-      - ./journal:/journal        # un fichier par etape, ignore par Git
+      - ${JOURNAL_LOCAL:-./journal}:/journal   # un fichier par etape, ignore par Git
 
 # Prefixes par le nom du projet : ni le reseau ni le volume de storage-data.
 networks:

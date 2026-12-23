@@ -25,12 +25,12 @@ docker compose exec oracle bash /projet/scripts/installation/installer.sh instal
 | Autre action | Commande (après `docker compose exec oracle bash /projet/`) |
 |---|---|
 | Contrôler les prérequis, sans rien modifier | `scripts/installation/installer.sh prerequis` |
-| Continuer après un échec ou une interruption | `scripts/installation/installer.sh reprendre` |
+| Continuer après un échec ou une interruption, si c'est sûr | `scripts/installation/installer.sh reprendre` |
 | Voir les étapes | `scripts/installation/installer.sh etat` |
 | Contrôler une installation terminée | `scripts/installation/installer.sh verifier` |
 | Tester avec les comptes métier | `tests/integration/executer_c8.sh metier` |
 
-Un journal par étape est écrit dans `docker/integration/journal/`, ignoré par Git.
+Un journal par étape est écrit dans `docker/integration/journal/` (ou `JOURNAL_LOCAL`), ignoré par Git.
 
 **Arrêter** en gardant les données, puis redémarrer avec l'étape 2 :
 
@@ -38,10 +38,48 @@ Un journal par étape est écrit dans `docker/integration/journal/`, ignoré par
 docker compose stop
 ```
 
-Les mots de passe de `.env` ne servent qu'à la création : modifier `.env` ensuite ne les change pas dans Oracle. Pour une deuxième base neuve, sans toucher à la première, donner un autre nom et un autre port :
+Les mots de passe de `.env` ne servent qu'à la création : modifier `.env` ensuite ne les change pas dans Oracle.
+
+## Après un refus de reprise
+
+Le code 4 signifie que la base contient des objets dont l'origine n'est pas prouvée. La garder pour le diagnostic, sans rien supprimer. L'arrêter :
 
 ```powershell
-$env:ORACLE_PORT = '11624'; docker compose -p coop-autre up -d --wait oracle
+docker compose stop
 ```
+
+Puis installer dans une autre base, avec un autre projet, un autre port et un autre dossier de journaux. Ces variables valent pour la fenêtre PowerShell ouverte :
+
+```powershell
+$env:COMPOSE_PROJECT_NAME = 'coop-neuf'; $env:ORACLE_PORT = '11631'; $env:JOURNAL_LOCAL = './journal-neuf'
+```
+
+```powershell
+docker compose up -d --wait oracle
+```
+
+```powershell
+docker compose exec oracle bash /projet/scripts/installation/installer.sh installer
+```
+
+Dans une nouvelle fenêtre, sans ces variables, les commandes visent de nouveau la première base.
+
+## Tester la reprise
+
+Toujours dans un projet d'essai, jamais dans une base à garder. Le test refuse une base déjà utilisée. Il crée neuf bases de travail et ne les supprime pas (environ quatre minutes) :
+
+```powershell
+$env:COMPOSE_PROJECT_NAME = 'coop-essai-reprise'; $env:ORACLE_PORT = '11632'; $env:JOURNAL_LOCAL = './journal-essai'
+```
+
+```powershell
+docker compose up -d --wait oracle
+```
+
+```powershell
+docker compose exec oracle bash /projet/tests/integration/executer_c8_reprise.sh tout
+```
+
+Les bases de travail (`C8_A`, `C8_B1`…) restent disponibles pour le diagnostic. Après un redémarrage du conteneur, elles sont fermées ; un administrateur les rouvre avec `ALTER PLUGGABLE DATABASE ALL OPEN;`.
 
 Sous Linux, le dossier `journal/` doit être modifiable par l'utilisateur `oracle` du conteneur ; sinon l'installeur s'arrête avant de commencer.

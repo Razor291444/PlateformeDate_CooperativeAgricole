@@ -8,7 +8,7 @@
 >
 > Après installation, les 370 099 commandes du fichier se répartissent en 369 745 chargées et 354 rejetées, et les neuf valeurs de contrôle sont retrouvées (figure C8_03). Avec les vrais comptes, l'opérateur réserve sur trois sites, une demande impossible est refusée en entier, et chaque agent ne voit que son site (figure C8_05).
 >
-> Relancer l'installation ne change rien : elle est refusée. Après une coupure, elle reprend à l'étape interrompue. Les données et les comptes sont conservés après un redémarrage (figure C8_06).
+> Relancer l'installation ne change rien : elle est refusée. Après une coupure, elle reprend si c'est sans risque ; si des rôles, des comptes ou des données ont déjà été créés, elle refuse et demande une base neuve, sans rien effacer. Les données et les comptes sont conservés après un redémarrage (figure C8_06).
 
 À compléter quand les parties distribution, MongoDB et NoSQL seront livrées : cette installation ne les contient pas.
 
