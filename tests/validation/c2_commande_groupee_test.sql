@@ -194,8 +194,10 @@ DECLARE
                     || SUBSTR(SQLERRM, 1, INSTR(SQLERRM || CHR(10), CHR(10)) - 1));
         END;
         -- Commandes du groupe A (3) + operations anterieures de l'appelant.
-        SELECT COUNT(*) INTO v_cmd   FROM COMMANDE       WHERE id_panier >= 9000000000000;
-        SELECT COUNT(*) INTO v_audit FROM AUDIT_COMMANDE WHERE nouvel_id_panier >= 9000000000000;
+        SELECT COUNT(*) INTO v_cmd   FROM COMMANDE
+         WHERE id_panier IN (9000000000002, 9000000000003, 9000000000004);
+        SELECT COUNT(*) INTO v_audit FROM AUDIT_COMMANDE
+         WHERE nouvel_id_panier IN (9000000000002, 9000000000003, 9000000000004);
         SELECT COUNT(*) INTO v_grp   FROM GROUPE;
         IF v_code <> p_code OR v_cmd <> 3 + p_cmd OR v_audit <> 3 + p_cmd OR v_grp <> v_grp0 THEN
             RAISE_APPLICATION_ERROR(-20976, 'ECHEC ' || p_libelle || ' code=' || v_code

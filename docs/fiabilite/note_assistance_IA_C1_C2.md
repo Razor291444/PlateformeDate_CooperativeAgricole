@@ -15,6 +15,6 @@ Un assistant IA (Claude, d'Anthropic, via Claude Code) a été utilisé pour cet
 
 **Fiabilité des résultats**
 
-Les fichiers de `docs/preuves/ahmed/` sont des sorties réelles, non retouchées. Les tests ont révélé deux erreurs dans la première version du code, corrigées ensuite : un code d'erreur de verrouillage propre à Oracle 26ai et un nom trop long pour Oracle 11g.
+Les fichiers de `docs/preuves/ahmed/` sont des sorties réelles, non retouchées. Les tests ont révélé deux erreurs dans la première version du code, corrigées ensuite : un code d'erreur de verrouillage propre à Oracle 26ai et un nom trop long pour Oracle 11g. La revue a ensuite identifié un nettoyage de test trop large, corrigé lui aussi.
 
 Les commits portent l'identité Git d'Ahmed, responsable de cette contribution. Cette attribution ne remplace pas la présente déclaration. La relecture par un autre membre reste à faire.

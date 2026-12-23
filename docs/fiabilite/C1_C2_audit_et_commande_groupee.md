@@ -36,6 +36,12 @@ docker exec -it -w /tmp/coop/tests/validation oracle-bdd sqlplus UTILISATEUR@//l
 
 Taper `EXIT` entre deux scripts. Un script de test s'arrête au premier écart avec un message `ECHEC` ; lancer alors `c1_c2_nettoyage.sql` avant de recommencer.
 
+### Jeu d'essai et nettoyage
+
+- Une ligne n'appartient au jeu d'essai que si son identifiant **et** son marqueur (libellé, nom ou courriel `test_c1c2`) correspondent exactement. Le nettoyage n'utilise aucune plage d'identifiants.
+- Si un identifiant prévu est déjà pris par une donnée étrangère, le jeu d'essai est refusé (`ORA-20977`) et rien n'est modifié. **Ne pas supprimer cette donnée** : exécuter les tests dans un autre schéma.
+- `c1_c2_nettoyage_test.sql` vérifie ces deux points.
+
 `00_installer_c1_c2.sql` appelle dans l'ordre :
 
 1. `01_c1_audit_commande.sql` : table, séquence et trigger d'audit ;
@@ -163,6 +169,10 @@ Le volume de données du kit n'a pas été utilisé, pour préserver son contenu
 | C2 G | `ROLLBACK` après succès | Groupe, commandes et traces disparaissent |
 | C2 H | 31 paniers en sur-réservation | 31 refus sur 31, places confirmées inchangées |
 | C2 I | Erreur à la deuxième insertion | Groupe et première commande annulés |
+| Nettoyage N1 | Données étrangères à identifiants élevés | 6 lignes sur 6 conservées ; 0 sur 6 avec l'ancien script |
+| Nettoyage N2 | Panier étranger portant un identifiant du jeu | Jeu d'essai refusé, aucune donnée modifiée |
+
+**Correctif après revue :** la première version du nettoyage supprimait toute donnée d'identifiant supérieur ou égal à 9000000000000. C1 et C2 ont été relancés après la correction.
 
 Après chaque script, l'empreinte des tables est identique à celle de départ. Les séquences, elles, ont avancé.
 
