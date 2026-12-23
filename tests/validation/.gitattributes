@@ -1,0 +1,2 @@
+# Executes dans un conteneur Linux : pas de CRLF.
+*.sh text eol=lf
