@@ -1,10 +1,10 @@
-# Index des captures C1 à C5 (Ahmed)
+# Index des captures C1 à C6 (Ahmed)
 
-Ces captures concernent les tâches **C1 à C5 du membre C**. Elles n'ont pas de rapport avec les contrôles C1 à C9 de Yasmine.
+Ces captures concernent les tâches **C1 à C6 du membre C**. Elles n'ont pas de rapport avec les contrôles C1 à C9 de Yasmine.
 
 Ce sont des images de vraies fenêtres Windows Terminal, prises pendant l'exécution le 23 décembre 2026 sur **Oracle AI Database 26ai Free 23.26.4**. Seule la marge vide autour de la fenêtre a été rognée. Les heures affichées sont en UTC (heure de Paris moins une heure).
 
-Chaque image a sa trace texte de la même exécution (`oracle26ai_…txt`), et l'équivalent sur 11g (`oracle11g_…txt`), dans le même dossier. Les traces de `C4_07` et `C5_06` sont dans `c4/` et `c5/`, fichiers `*_non_regression.txt`. Les tests complets de C5 sont dans `c5/*_tests_c5.txt`.
+Chaque image a sa trace texte de la même exécution (`oracle26ai_…txt`), et l'équivalent sur 11g (`oracle11g_…txt`), dans le même dossier. Les traces de `C4_07` et `C5_06` sont dans `c4/` et `c5/`, fichiers `*_non_regression.txt`. Les tests complets de C5 et C6 sont dans `c5/*_tests_c5.txt` et `c6/*_tests_c6.txt`. Pour `C6_01`, la trace vient de la même commande, relancée juste après la capture.
 
 | Fichier | Scénario | Ce que l'image démontre | Légende proposée |
 |---|---|---|---|
@@ -28,5 +28,12 @@ Chaque image a sa trace texte de la même exécution (`oracle26ai_…txt`), et l
 | [c5/C5_04_annulation_metier.png](c5/C5_04_annulation_metier.png) | Annulation métier | 3 commandes `ANNULEE`, places libérées, 3 traces `UPDATE` ; rien n'est supprimé | Annuler un groupe validé en gardant son historique |
 | [c5/C5_05_operation_anterieure_preservee.png](c5/C5_05_operation_anterieure_preservee.png) | Opération antérieure | Le groupe échoue ; la commande écrite avant, sa trace et le point de sauvegarde sont intacts | L'échec du groupe ne touche pas au travail de l'appelant |
 | [c5/C5_06_non_regression.png](c5/C5_06_non_regression.png) | Non-régression | C1, C2, C3, N1 à N3 et les cinq scénarios C4 relancés avec succès | Tests précédents toujours réussis |
+| [c6/C6_01_roles_et_privileges.png](c6/C6_01_roles_et_privileges.png) | Droits installés | 13 droits réels identiques à la matrice ; cinq comptes, un rôle chacun, aucun droit direct | Les droits réels correspondent à la matrice |
+| [c6/C6_02_consultation_autorisee.png](c6/C6_02_consultation_autorisee.png) | Analyste, lecture autorisée | Ventes agrégées et disponibilités ; deux vues accessibles, aucune colonne personnelle | L'analyste lit des statistiques sans données client |
+| [c6/C6_03_acces_direct_refuse.png](c6/C6_03_acces_direct_refuse.png) | Analyste, accès direct | Tables refusées par `ORA-00942`, même en changeant de schéma courant ; sans son rôle, la vue est refusée aussi | Les tables sources restent inaccessibles |
+| [c6/C6_04_restriction_donnees.png](c6/C6_04_restriction_donnees.png) | Agents d'Angers et de Laval | Mêmes requêtes, lignes différentes ; courriel et vue de tous les sites refusés | Chaque agent ne voit que son site |
+| [c6/C6_05_package_autorise.png](c6/C6_05_package_autorise.png) | Opérateur, package | Groupe créé à Angers, Laval et Le Mans, sans droit sur les tables | L'opérateur réserve avec le package |
+| [c6/C6_06_package_ou_ecriture_refuse.png](c6/C6_06_package_ou_ecriture_refuse.png) | Analyste et opérateur, refus | À gauche, package refusé à l'analyste ; à droite, écritures directes refusées à l'opérateur | Aucun autre chemin d'écriture |
+| [c6/C6_07_bilan_tests.png](c6/C6_07_bilan_tests.png) | Bilan | Contrôles de chaque compte, matrice sans écart, aucun compte restant, données du projet inchangées | Tests C6 réussis et environnement nettoyé |
 
-**Pour le rapport :** `C4_02` et `C4_04` suffisent à montrer l'avant et l'après. Les images C4 sont larges ; prévoir une page en paysage. Pour C5, `C5_02` et `C5_04` sont les plus parlantes.
+**Pour le rapport :** `C4_02` et `C4_04` suffisent à montrer l'avant et l'après. Les images C4 sont larges ; prévoir une page en paysage. Pour C5, `C5_02` et `C5_04` sont les plus parlantes ; pour C6, `C6_01`, `C6_03` et `C6_04`.

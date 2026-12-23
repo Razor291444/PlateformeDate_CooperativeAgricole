@@ -1,4 +1,4 @@
-# Note sur l'assistance IA : C1 à C5
+# Note sur l'assistance IA : C1 à C6
 
 Un assistant IA (Claude, d'Anthropic, via Claude Code) a été utilisé pour cette contribution, à la demande d'Ahmed Moubarak LAHLYAL.
 
@@ -11,7 +11,8 @@ Un assistant IA (Claude, d'Anthropic, via Claude Code) a été utilisé pour cet
 - pour C3 : analyse et réécriture de `TRG_CMD_CAPACITE`, tests, preuves, documentation et note à Ruben ;
 - pour C4 : conception et exécution de la démonstration à deux sessions, variante non protégée, documentation et passage proposé pour le rapport ;
 - pour C5 : analyse de la couverture existante, tests d'erreur et d'annulation, documentation et passage proposé pour le rapport ;
-- captures C1 à C5 : l'assistant a lancé les commandes et photographié les fenêtres de terminal par script.
+- pour C6 : lecture du sujet et du guide, proposition des profils et de la matrice, scripts de rôles et de vues, tests avec des comptes jetables, documentation et passage proposé pour le rapport ;
+- captures C1 à C6 : l'assistant a lancé les commandes et photographié les fenêtres de terminal par script.
 
 **Défini par Ahmed**
 
@@ -22,7 +23,7 @@ Un assistant IA (Claude, d'Anthropic, via Claude Code) a été utilisé pour cet
 
 Les fichiers de `docs/preuves/ahmed/` sont des sorties réelles, non retouchées. Les tests ont révélé deux erreurs dans la première version du code, corrigées ensuite : un code d'erreur de verrouillage propre à Oracle 26ai et un nom trop long pour Oracle 11g. La revue a ensuite identifié un nettoyage de test trop large, corrigé lui aussi.
 
-Les captures sont des images de fenêtres réelles, sans retouche ; seule la marge vide a été rognée. Les passages du rapport sont des propositions : Ahmed doit les relire et se les approprier.
+Les captures sont des images de fenêtres réelles, sans retouche ; seule la marge vide a été rognée. Les profils et les données visibles par chaque rôle C6 sont une proposition, à valider par l'équipe. Les passages du rapport sont des propositions : Ahmed doit les relire et se les approprier.
 
 Pour C3, les tests n'ont été faits qu'avec une seule session, et une limite connue sur `MERGE` est documentée.
 
