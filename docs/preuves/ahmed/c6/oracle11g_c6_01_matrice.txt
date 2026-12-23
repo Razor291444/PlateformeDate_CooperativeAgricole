@@ -1,0 +1,28 @@
+Service : oracle11g (gvenzl/oracle-xe:11-slim)
+Trace enregistree le : 2026-12-23 13:17:10 +0100 ; heures ci-dessous en UTC
+Contenu : droits reels compares a la matrice
+
+Compte SYS, schema controle COOP_C6
+Oracle Database 11g Express Edition Release 11.2.0.2.0 - 64bit Production
+=== Droits reels des roles, compares a la matrice ===
+      BENEFICIAIRE             TYPE     PRIVILEGE       OBJET                  TRANSMISSIBLE
+OK    ROLE_C6_AGENT_SITE       OBJET    SELECT          V_COMMANDE_SITE        NO
+OK    ROLE_C6_AGENT_SITE       OBJET    SELECT          V_PANIER_SITE          NO
+OK    ROLE_C6_AGENT_SITE       SYSTEME  CREATE SESSION  -                      NO
+OK    ROLE_C6_ANALYSTE         OBJET    SELECT          V_PANIER_DISPO         NO
+OK    ROLE_C6_ANALYSTE         OBJET    SELECT          V_STAT_VENTES          NO
+OK    ROLE_C6_ANALYSTE         SYSTEME  CREATE SESSION  -                      NO
+OK    ROLE_C6_AUDITEUR         OBJET    SELECT          V_AUDIT_COMMANDE       NO
+OK    ROLE_C6_AUDITEUR         SYSTEME  CREATE SESSION  -                      NO
+OK    ROLE_C6_OPERATEUR        OBJET    EXECUTE         PKG_COMMANDE_GROUPEE   NO
+OK    ROLE_C6_OPERATEUR        OBJET    SELECT          V_CLIENT_OPERATEUR     NO
+OK    ROLE_C6_OPERATEUR        OBJET    SELECT          V_COMMANDE_OPERATEUR   NO
+OK    ROLE_C6_OPERATEUR        OBJET    SELECT          V_PANIER_DISPO         NO
+OK    ROLE_C6_OPERATEUR        SYSTEME  CREATE SESSION  -                      NO
+=== Comptes ayant un de ces roles ===
+OK    C6_AGENT_ANGERS          ROLE_C6_AGENT_SITE      un seul role, aucun droit direct
+OK    C6_AGENT_LAVAL           ROLE_C6_AGENT_SITE      un seul role, aucun droit direct
+OK    C6_ANALYSTE              ROLE_C6_ANALYSTE        un seul role, aucun droit direct
+OK    C6_AUDITEUR              ROLE_C6_AUDITEUR        un seul role, aucun droit direct
+OK    C6_OPERATEUR             ROLE_C6_OPERATEUR       un seul role, aucun droit direct
+C6 matrice : 13 droits reels, 13 attendus, aucun ecart.

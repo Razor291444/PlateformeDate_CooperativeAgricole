@@ -1,0 +1,63 @@
+Service : oracle11g (gvenzl/oracle-xe:11-slim)
+Trace enregistree le : 2026-12-23 13:17:13 +0100 ; heures ci-dessous en UTC
+Contenu : demonstration c6_03_acces_direct_refuse, compte C6_ANALYSTE
+
+
+COMPTE           SERVICE    VERSION                                                                                   
+---------------- ---------- --------------------------------------------------                                        
+C6_ANALYSTE      XE         Oracle Database 11g Express Edition Release 11.2.0                                        
+
+1 row selected.
+
+12:14:26 C6_ANALYSTE> @@&demo..sql
+12:14:26 C6_ANALYSTE> -- C6 : l'analyste tente de lire les tables sources
+12:14:26 C6_ANALYSTE> SET FEEDBACK 6
+12:14:26 C6_ANALYSTE> SELECT nom_source, email_source, telephone_source FROM COOP_C6.CLIENT_SOURCE;
+SELECT nom_source, email_source, telephone_source FROM COOP_C6.CLIENT_SOURCE
+                                                               *
+ERROR at line 1:
+ORA-00942: table or view does not exist 
+
+
+12:14:26 C6_ANALYSTE> SELECT COUNT(*) FROM COOP_C6.COMMANDE;
+SELECT COUNT(*) FROM COOP_C6.COMMANDE
+                             *
+ERROR at line 1:
+ORA-00942: table or view does not exist 
+
+
+12:14:26 C6_ANALYSTE> -- Changer de schema par defaut ne donne aucun droit
+12:14:26 C6_ANALYSTE> ALTER SESSION SET CURRENT_SCHEMA = COOP_C6;
+
+Session altered.
+
+12:14:26 C6_ANALYSTE> SELECT COUNT(*) FROM COMMANDE;
+SELECT COUNT(*) FROM COMMANDE
+                     *
+ERROR at line 1:
+ORA-00942: table or view does not exist 
+
+
+12:14:26 C6_ANALYSTE> -- L'autorisation vient du role : sans lui, meme la vue est refusee
+12:14:26 C6_ANALYSTE> SET ROLE NONE;
+
+Role set.
+
+12:14:26 C6_ANALYSTE> SELECT COUNT(*) FROM COOP_C6.V_PANIER_DISPO;
+SELECT COUNT(*) FROM COOP_C6.V_PANIER_DISPO
+                             *
+ERROR at line 1:
+ORA-00942: table or view does not exist 
+
+
+12:14:26 C6_ANALYSTE> SET ROLE ROLE_C6_ANALYSTE;
+
+Role set.
+
+12:14:26 C6_ANALYSTE> SELECT COUNT(*) FROM COOP_C6.V_PANIER_DISPO;
+
+  COUNT(*)                                                                                                            
+----------                                                                                                            
+         3                                                                                                            
+
+12:14:26 C6_ANALYSTE> SET ECHO OFF

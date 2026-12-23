@@ -1,0 +1,56 @@
+Service : oracle11g (gvenzl/oracle-xe:11-slim)
+Trace enregistree le : 2026-12-23 13:17:23 +0100 ; heures ci-dessous en UTC
+Contenu : demonstration c6_06_ecriture_refusee, compte C6_OPERATEUR
+
+
+COMPTE           SERVICE    VERSION                                                                                   
+---------------- ---------- --------------------------------------------------                                        
+C6_OPERATEUR     XE         Oracle Database 11g Express Edition Release 11.2.0                                        
+
+1 row selected.
+
+12:14:32 C6_OPERATEUR> @@&demo..sql
+12:14:32 C6_OPERATEUR> -- C6 : l'operateur tente d'ecrire sans passer par le package
+12:14:32 C6_OPERATEUR> SET FEEDBACK 6
+12:14:32 C6_OPERATEUR> SELECT role FROM SESSION_ROLES;
+
+ROLE                                                                                                                  
+--------------------                                                                                                  
+ROLE_C6_OPERATEUR                                                                                                     
+
+12:14:32 C6_OPERATEUR> INSERT INTO COOP_C6.GROUPE (id_groupe) VALUES (999);
+INSERT INTO COOP_C6.GROUPE (id_groupe) VALUES (999)
+                    *
+ERROR at line 1:
+ORA-00942: table or view does not exist 
+
+
+12:14:32 C6_OPERATEUR> UPDATE COOP_C6.COMMANDE SET statut = 'ANNULEE';
+UPDATE COOP_C6.COMMANDE SET statut = 'ANNULEE'
+               *
+ERROR at line 1:
+ORA-00942: table or view does not exist 
+
+
+12:14:32 C6_OPERATEUR> DELETE FROM COOP_C6.V_COMMANDE_OPERATEUR;
+DELETE FROM COOP_C6.V_COMMANDE_OPERATEUR
+                    *
+ERROR at line 1:
+ORA-01031: insufficient privileges 
+
+
+12:14:32 C6_OPERATEUR> DELETE FROM COOP_C6.AUDIT_COMMANDE;
+DELETE FROM COOP_C6.AUDIT_COMMANDE
+                    *
+ERROR at line 1:
+ORA-00942: table or view does not exist 
+
+
+12:14:32 C6_OPERATEUR> CREATE TABLE ESSAI (n NUMBER);
+CREATE TABLE ESSAI (n NUMBER)
+*
+ERROR at line 1:
+ORA-01031: insufficient privileges 
+
+
+12:14:32 C6_OPERATEUR> SET ECHO OFF

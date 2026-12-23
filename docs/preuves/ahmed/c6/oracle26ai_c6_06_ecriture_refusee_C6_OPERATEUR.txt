@@ -1,0 +1,61 @@
+Service : oracle (gvenzl/oracle-free:23-slim)
+Trace enregistree le : 2026-12-23 13:17:06 +0100 ; heures ci-dessous en UTC
+Contenu : demonstration c6_06_ecriture_refusee, compte C6_OPERATEUR
+
+
+COMPTE           SERVICE    VERSION                                                                                   
+---------------- ---------- --------------------------------------------------                                        
+C6_OPERATEUR     freepdb1   Oracle AI Database 26ai Free Release 23.26.4.0.0 -                                        
+
+1 row selected.
+
+12:15:16 C6_OPERATEUR> @@&demo..sql
+12:15:16 C6_OPERATEUR> -- C6 : l'operateur tente d'ecrire sans passer par le package
+12:15:16 C6_OPERATEUR> SET FEEDBACK 6
+12:15:16 C6_OPERATEUR> SELECT role FROM SESSION_ROLES;
+
+ROLE                                                                                                                  
+--------------------                                                                                                  
+ROLE_C6_OPERATEUR                                                                                                     
+
+12:15:16 C6_OPERATEUR> INSERT INTO COOP_C6.GROUPE (id_groupe) VALUES (999);
+INSERT INTO COOP_C6.GROUPE (id_groupe) VALUES (999)
+                    *
+ERROR at line 1:
+ORA-00942: table or view "COOP_C6"."GROUPE" does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00942/ 
+
+
+12:15:16 C6_OPERATEUR> UPDATE COOP_C6.COMMANDE SET statut = 'ANNULEE';
+UPDATE COOP_C6.COMMANDE SET statut = 'ANNULEE'
+               *
+ERROR at line 1:
+ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00942/ 
+
+
+12:15:16 C6_OPERATEUR> DELETE FROM COOP_C6.V_COMMANDE_OPERATEUR;
+DELETE FROM COOP_C6.V_COMMANDE_OPERATEUR
+                    *
+ERROR at line 1:
+ORA-41900: missing DELETE privilege on "COOP_C6"."V_COMMANDE_OPERATEUR"
+Help: https://docs.oracle.com/error-help/db/ora-41900/ 
+
+
+12:15:16 C6_OPERATEUR> DELETE FROM COOP_C6.AUDIT_COMMANDE;
+DELETE FROM COOP_C6.AUDIT_COMMANDE
+                    *
+ERROR at line 1:
+ORA-00942: table or view "COOP_C6"."AUDIT_COMMANDE" does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00942/ 
+
+
+12:15:16 C6_OPERATEUR> CREATE TABLE ESSAI (n NUMBER);
+CREATE TABLE ESSAI (n NUMBER)
+*
+ERROR at line 1:
+ORA-01031: insufficient privileges
+Help: https://docs.oracle.com/error-help/db/ora-01031/ 
+
+
+12:15:16 C6_OPERATEUR> SET ECHO OFF

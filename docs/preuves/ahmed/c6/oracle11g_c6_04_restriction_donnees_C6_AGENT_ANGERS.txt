@@ -1,0 +1,68 @@
+Service : oracle11g (gvenzl/oracle-xe:11-slim)
+Trace enregistree le : 2026-12-23 13:17:15 +0100 ; heures ci-dessous en UTC
+Contenu : demonstration c6_04_restriction_donnees, compte C6_AGENT_ANGERS
+
+
+COMPTE           SERVICE    VERSION                                                                                   
+---------------- ---------- --------------------------------------------------                                        
+C6_AGENT_ANGERS  XE         Oracle Database 11g Express Edition Release 11.2.0                                        
+
+1 row selected.
+
+12:14:27 C6_AGENT_ANGERS> @@&demo..sql
+12:14:27 C6_AGENT_ANGERS> -- C6 : agent de site, memes requetes, resultats differents
+12:14:27 C6_AGENT_ANGERS> SET FEEDBACK 6
+12:14:27 C6_AGENT_ANGERS> SELECT role FROM SESSION_ROLES;
+
+ROLE                                                                                                                  
+--------------------                                                                                                  
+ROLE_C6_AGENT_SITE                                                                                                    
+
+12:14:27 C6_AGENT_ANGERS> SELECT id_commande, ville, nom, prenom, nb_places, statut
+12:14:27   2    FROM COOP_C6.V_COMMANDE_SITE ORDER BY 1;
+
+   ID_COMMANDE VILLE    NOM                PRENOM      NB_PLACES STATUT                                               
+-------------- -------- ------------------ ---------- ---------- ---------                                            
+             1 Angers   TEST_C1C2 client 1 Camille             2 CONFIRMEE                                            
+
+12:14:27 C6_AGENT_ANGERS> SELECT ville, capacite, places_restantes FROM COOP_C6.V_PANIER_SITE;
+
+VILLE      CAPACITE PLACES_RESTANTES                                                                                  
+-------- ---------- ----------------                                                                                  
+Angers           10                8                                                                                  
+
+12:14:28 C6_AGENT_ANGERS> -- Commandes des autres sites
+12:14:28 C6_AGENT_ANGERS> SELECT COUNT(*) AS autres_sites FROM COOP_C6.V_COMMANDE_SITE
+12:14:28   2   WHERE ville <> (SELECT MIN(ville) FROM COOP_C6.V_PANIER_SITE);
+
+AUTRES_SITES                                                                                                          
+------------                                                                                                          
+           0                                                                                                          
+
+12:14:29 C6_AGENT_ANGERS> -- Se declarer sous un autre nom : sans effet sur la vue
+12:14:29 C6_AGENT_ANGERS> EXEC DBMS_SESSION.SET_IDENTIFIER('C6_AGENT_LE_MANS')
+
+PL/SQL procedure successfully completed.
+
+12:14:29 C6_AGENT_ANGERS> SELECT DISTINCT ville FROM COOP_C6.V_COMMANDE_SITE;
+
+VILLE                                                                                                                 
+--------                                                                                                              
+Angers                                                                                                                
+
+12:14:31 C6_AGENT_ANGERS> -- Coordonnees et vue de tous les sites : inaccessibles
+12:14:31 C6_AGENT_ANGERS> SELECT email_source FROM COOP_C6.V_COMMANDE_SITE;
+SELECT email_source FROM COOP_C6.V_COMMANDE_SITE
+       *
+ERROR at line 1:
+ORA-00904: "EMAIL_SOURCE": invalid identifier 
+
+
+12:14:31 C6_AGENT_ANGERS> SELECT COUNT(*) FROM COOP_C6.V_PANIER_DISPO;
+SELECT COUNT(*) FROM COOP_C6.V_PANIER_DISPO
+                             *
+ERROR at line 1:
+ORA-00942: table or view does not exist 
+
+
+12:14:31 C6_AGENT_ANGERS> SET ECHO OFF

@@ -1,0 +1,54 @@
+Service : oracle11g (gvenzl/oracle-xe:11-slim)
+Trace enregistree le : 2026-12-23 13:17:12 +0100 ; heures ci-dessous en UTC
+Contenu : demonstration c6_02_consultation_autorisee, compte C6_ANALYSTE
+
+
+COMPTE           SERVICE    VERSION                                                                                   
+---------------- ---------- --------------------------------------------------                                        
+C6_ANALYSTE      XE         Oracle Database 11g Express Edition Release 11.2.0                                        
+
+1 row selected.
+
+12:14:24 C6_ANALYSTE> @@&demo..sql
+12:14:24 C6_ANALYSTE> -- C6 : l'analyste lit les deux vues de son role
+12:14:24 C6_ANALYSTE> SET FEEDBACK 6
+12:14:24 C6_ANALYSTE> SELECT role FROM SESSION_ROLES;
+
+ROLE                                                                                                                  
+--------------------                                                                                                  
+ROLE_C6_ANALYSTE                                                                                                      
+
+12:14:24 C6_ANALYSTE> SELECT ville, categorie, mois, commandes_confirmees, places_confirmees, chiffre_affaires
+12:14:24   2    FROM COOP_C6.V_STAT_VENTES ORDER BY id_site;
+
+VILLE    CATEGORIE  MOIS               COMMANDES_CONFIRMEES PLACES_CONFIRMEES CHIFFRE_AFFAIRES                        
+-------- ---------- ------------------ -------------------- ----------------- ----------------                        
+Angers   mixte      01-DEC-26                             1                 2               25                        
+Laval    fruits     01-DEC-26                             1                 1               20                        
+Le Mans  fromage    01-DEC-26                             1                 1                8                        
+
+12:14:24 C6_ANALYSTE> SELECT ville, libelle, capacite, places_confirmees, places_restantes
+12:14:24   2    FROM COOP_C6.V_PANIER_DISPO ORDER BY id_site;
+
+VILLE    LIBELLE              CAPACITE PLACES_CONFIRMEES PLACES_RESTANTES                                             
+-------- ------------------ ---------- ----------------- ----------------                                             
+Angers   TEST_C1C2 Angers           10                 2                8                                             
+Laval    TEST_C1C2 Laval             5                 1                4                                             
+Le Mans  TEST_C1C2 Le Mans           3                 1                2                                             
+
+12:14:25 C6_ANALYSTE> -- Tout ce qu'il peut voir du schema COOP_C6 : ces deux vues, sans colonne personnelle
+12:14:25 C6_ANALYSTE> SELECT object_type, object_name FROM ALL_OBJECTS WHERE owner = 'COOP_C6' ORDER BY 2;
+
+OBJECT_TYPE  OBJECT_NAME                                                                                              
+------------ ----------------------                                                                                   
+VIEW         V_PANIER_DISPO                                                                                           
+VIEW         V_STAT_VENTES                                                                                            
+
+12:14:25 C6_ANALYSTE> SELECT COUNT(*) AS colonnes_personnelles FROM ALL_TAB_COLUMNS WHERE owner = 'COOP_C6'
+12:14:25   2     AND (column_name LIKE '%NOM%' OR column_name LIKE '%EMAIL%' OR column_name LIKE '%TELEPHONE%');
+
+COLONNES_PERSONNELLES                                                                                                 
+---------------------                                                                                                 
+                    0                                                                                                 
+
+12:14:26 C6_ANALYSTE> SET ECHO OFF
