@@ -1,7 +1,7 @@
 /*
  * c4_compte.sql - cree le compte jetable COOP_C4 de la demonstration.
- * Lance par executer_c4.sh avec SYSDBA ; la variable mdp vient de
- * l'environnement du conteneur et n'est jamais affichee.
+ * Lance par executer_c4.sh avec SYSDBA. Le compte est cree verrouille et sans
+ * mot de passe ; tests/outils/definir_mdp.sql s'en charge ensuite.
  *
  * Le registre est cree en premier : son commentaire prouve que le compte vient
  * de cette demonstration. c4_supprimer_compte.sql refuse de supprimer un compte
@@ -9,8 +9,6 @@
  */
 SET VERIFY OFF FEEDBACK OFF
 WHENEVER SQLERROR EXIT FAILURE
--- Dans un bloc : en cas d'erreur, SQL*Plus n'en reaffiche que la premiere ligne,
--- jamais le mot de passe.
 DECLARE
     v_nb NUMBER;
 BEGIN
@@ -18,8 +16,8 @@ BEGIN
     IF v_nb > 0 THEN
         RAISE_APPLICATION_ERROR(-20949, 'Le compte COOP_C4 existe deja : lancer "supprimer" s''il vient d''un essai interrompu');
     END IF;
-    EXECUTE IMMEDIATE 'CREATE USER COOP_C4 IDENTIFIED BY "' || '&mdp'
-        || '" DEFAULT TABLESPACE USERS QUOTA UNLIMITED ON USERS';
+    EXECUTE IMMEDIATE 'CREATE USER COOP_C4 IDENTIFIED EXTERNALLY ACCOUNT LOCK
+                       DEFAULT TABLESPACE USERS QUOTA UNLIMITED ON USERS';
 END;
 /
 CREATE TABLE COOP_C4.ESSAI_C4_GROUPE (

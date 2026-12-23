@@ -12,17 +12,15 @@
 # Les mots de passe sont tires au hasard a chaque installation et restent dans
 # le conteneur, dans un fichier lisible par le seul compte oracle.
 set -uo pipefail
-export NLS_LANG=AMERICAN_AMERICA.AL32UTF8
 cd "$(dirname "$0")"
 umask 077
 mkdir -p /tmp/c6 /tmp/captures
+ACCES=/tmp/c6/acces
+. ../../outils/comptes.sh
 SECURITE=/projet/sql/08_security
-PDB=""; [ "$SERVICE_BASE" = XE ] || PDB="ORACLE_PDB_SID=$SERVICE_BASE"
 COMPTES="C6_ANALYSTE:ROLE_C6_ANALYSTE C6_AGENT_ANGERS:ROLE_C6_AGENT_SITE C6_AGENT_LAVAL:ROLE_C6_AGENT_SITE
          C6_OPERATEUR:ROLE_C6_OPERATEUR C6_AUDITEUR:ROLE_C6_AUDITEUR"
 
-mdp() { sed -n "s/^$1 //p" /tmp/c6/acces; }
-nouveau_mdp() { printf 'a%s' "$(head -c 60 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | cut -c1-24)"; }
 sql() {   # sql <compte> @script [parametres]
   local compte=$1; shift
   sqlplus -L -s "$compte/$(mdp "$compte")@//localhost/$SERVICE_BASE" "$@" </dev/null
@@ -33,35 +31,15 @@ sysdba() {   # entree standard : des commandes SQL*Plus
 }
 etape() { "$@" > /tmp/c6/etape.log 2>&1 || { tail -25 /tmp/c6/etape.log; echo "ECHEC : installation"; return 1; }; }
 
-# saisir <secret> <confirmation> commande... : repond aux deux invites de PASSWORD
-# quand elles apparaissent, comme au clavier. Le secret ne passe que par l'entree
-# standard : ni ligne de commande, ni fichier, ni variable SQL*Plus.
-saisir() {
-  local reponses=("$1" "$2") n=0 vu="" ch entree sortie pid; shift 2
-  coproc SAISIE { "$@" 2>&1; }
-  pid=$SAISIE_PID
-  exec {entree}<&"${SAISIE[0]}" {sortie}>&"${SAISIE[1]}"
-  eval "exec ${SAISIE[0]}<&- ${SAISIE[1]}>&-"
-  while IFS= read -r -t 30 -n 1 -d '' ch <&"$entree"; do
-    printf '%s' "$ch"; vu+=$ch
-    if [[ "$vu" == *"assword: " ]] && [ $n -lt 2 ]; then
-      printf '%s\n' "${reponses[$n]}" >&"$sortie"; n=$((n+1)); vu=""
-    fi
-  done
-  exec {entree}<&- {sortie}>&-
-  wait "$pid"
-}
-creer_compte() {   # creer_compte <compte> <role> <secret> <confirmation>
-  saisir "$3" "$4" env $PDB sqlplus -s / as sysdba @$SECURITE/05_c6_creer_compte.sql "$1" "$2"
+creer_compte() {   # creer_compte <compte> <role> <secret> [confirmation]
+  printf '%s\n%s\n' "$3" "${4-$3}" | bash $SECURITE/05_c6_creer_compte.sh "$1" "$2" 2>&1
 }
 
 installer() {
   local schema=01_schema/01_schema_oracle.sql p c r
-  : > /tmp/c6/acces
-  p=$(nouveau_mdp)
   sysdba < c6_environnement.sql || return 1
-  saisir "$p" "$p" env $PDB sqlplus -s / as sysdba @c6_mdp_proprietaire.sql > /tmp/c6/etape.log || { cat /tmp/c6/etape.log; return 1; }
-  echo "COOP_C6 $p" >> /tmp/c6/acces
+  vider_acces
+  proprietaire COOP_C6 || return 1
   [ "$SERVICE_BASE" = XE ] && schema=02_loading/00_compat_11g.sql
   # Memes scripts que le schema du projet : schema de Ruben, C1-C2, C3, puis C6.
   ( cd "/projet/sql/$(dirname $schema)" && etape sql COOP_C6 "@$(basename $schema)" ) || return 1
@@ -77,7 +55,7 @@ installer() {
   sql COOP_C6 @$SECURITE/03_c6_privileges.sql ROLE_C6 || return 1
   for c in $COMPTES; do
     p=$(nouveau_mdp)
-    creer_compte "${c%:*}" "${c#*:}" "$p" "$p" > /tmp/c6/etape.log || { cat /tmp/c6/etape.log; return 1; }
+    creer_compte "${c%:*}" "${c#*:}" "$p" > /tmp/c6/etape.log || { cat /tmp/c6/etape.log; return 1; }
     grep '^Cree' /tmp/c6/etape.log
     echo "@c6_inscrire.sql ${c%:*}" | sysdba || return 1
     echo "${c%:*} $p" >> /tmp/c6/acces
@@ -119,91 +97,117 @@ tester() {
 
 # --- Creation de comptes : chaque secret contient un jeton aleatoire unique, que
 # l'on recherche ensuite partout. Aucun secret n'est affiche.
-JETONS=""; mdp_ok=0; mdp_ko=0
+JETONS=""; J=""; mdp_ok=0; mdp_ko=0
 jeton() { J="K$(head -c 30 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | cut -c1-8)"; JETONS="$JETONS $J"; }
 constat() {   # constat <code retour> <libelle>
   if [ "$1" = 0 ]; then mdp_ok=$((mdp_ok+1)); echo "OK    $2"; else mdp_ko=$((mdp_ko+1)); echo "ECART $2"; fi
 }
-existe() { printf "SET HEADING OFF FEEDBACK OFF\nSELECT 'nb=' || COUNT(*) FROM DBA_USERS WHERE username = '%s';\n" "$1" | sysdba | grep -q 'nb=1'; }
-se_connecter() {   # se_connecter <compte> <secret> : secret saisi a l'invite, entre guillemets
-  local cible="$1@//localhost/$SERVICE_BASE"; [ "$SERVICE_BASE" = XE ] && cible=$1
-  printf '"%s"\n' "$2" | sqlplus -L -s "$cible" @c6_mdp_connexion.sql 2>&1
+etat() {   # etat <compte> : numero, etat et nombre de droits, ou "absent"
+  printf "SET HEADING OFF FEEDBACK OFF\nSELECT 'etat=' || user_id || ' ' || account_status || ' droits '
+    || ((SELECT COUNT(*) FROM DBA_ROLE_PRIVS WHERE grantee = u.username)
+      + (SELECT COUNT(*) FROM DBA_SYS_PRIVS WHERE grantee = u.username)) FROM DBA_USERS u WHERE username = '%s';\n" "$1" \
+    | sysdba | sed -n 's/^etat=//p' | grep . || echo absent
 }
+connecter() {   # connecter <compte> <secret> : vraie connexion, secret saisi a l'invite
+  printf '"%s"\n' "$2" | sqlplus -L -s "$(cible "$1")" @c6_mdp_connexion.sql 2>&1
+}
+sans_secret() { ! grep -qF "$J" <<< "$1"; }
+inscrire() { echo "@c6_inscrire.sql $1" | sysdba; }
 accepte() {   # accepte <compte> <libelle> <secret>
   local t code
-  t=$(creer_compte "$1" ROLE_C6_ANALYSTE "$3" "$3"); code=$?
-  [ $code = 0 ] && grep -q "^Cree : $1, role ROLE_C6_ANALYSTE" <<< "$t"; constat $? "$2 : compte $1 cree"
-  echo "@c6_inscrire.sql $1" | sysdba
-  ! grep -qF "$J" <<< "$t"; constat $? "$2 : secret absent de la sortie"
-  t=$(se_connecter "$1" "$3")
+  t=$(creer_compte "$1" ROLE_C6_ANALYSTE "$3"); code=$?
+  [ $code = 0 ] && grep -q "^Cree : $1, role ROLE_C6_ANALYSTE, mot de passe verifie" <<< "$t" && sans_secret "$t"
+  constat $? "$2 : compte $1 cree, secret absent de la sortie"
+  inscrire "$1"
+  t=$(connecter "$1" "$3")
   grep -q "^Compte $1," <<< "$t" && grep -q 'Roles actifs : ROLE_C6_ANALYSTE ; privileges systeme : CREATE SESSION$' <<< "$t" \
     && grep -q 'V_PANIER_DISPO : 3 paniers' <<< "$t"
   constat $? "$2 : connexion reussie, role ROLE_C6_ANALYSTE seul, vue lisible"
-  t=$(se_connecter "$1" "${3}x"); grep -q 'ORA-01017' <<< "$t"; constat $? "$2 : autre mot de passe refuse (ORA-01017)"
+  t=$(connecter "$1" "${3}x"); grep -q 'ORA-01017' <<< "$t"; constat $? "$2 : autre mot de passe refuse (ORA-01017)"
 }
-refuse() {   # refuse <compte> <libelle> <secret> <confirmation> <message Oracle attendu>
-  local t code
-  t=$(creer_compte "$1" ROLE_C6_ANALYSTE "$3" "$4"); code=$?
-  [ $code != 0 ] && grep -qF "$5" <<< "$t" && grep -q "ORA-20937: Mot de passe refuse.*" <<< "$t"
-  constat $? "$2 : refus par $5"
-  if [ -n "$3" ]; then ! grep -qF "$J" <<< "$t"; constat $? "$2 : secret absent de la sortie"; fi
-  grep -E '^(ORA-|SP2-)' <<< "$t" | grep -v ORA-06512 | sed "s/$J/***/g; s/^/        /"
-  ! existe "$1"; constat $? "$2 : aucun compte $1"
+refuse() {   # refuse <compte> <libelle> <message attendu> <code retour> <sortie du script>
+  [ "$4" != 0 ] && grep -qF "$3" <<< "$5" && ! grep -q '^Cree' <<< "$5" && sans_secret "$5"
+  constat $? "$2 : refus, secret absent de la sortie"
+  grep -E '^(ORA-|SP2-|REFUS|INTERRUPTION)' <<< "$5" | grep -v ORA-06512 | sed "s/$J/***/g; s/^/        /"
+  [ "$(etat "$1")" = absent ]; constat $? "$2 : aucun compte $1"
 }
 mots_de_passe() {
-  local t code n p long recent=1; [ "$SERVICE_BASE" = XE ] && recent=0
+  local t code n p pa ja avant long pid i recent=1; [ "$SERVICE_BASE" = XE ] && recent=0
   JETONS=""; mdp_ok=0; mdp_ko=0
   echo 'SELECT banner FROM V$VERSION WHERE ROWNUM = 1;' | sysdba | grep Oracle
-  jeton; local ja=$J pa="Aa1'||USER||'$J"
+  jeton; pa="Aa1'||USER||'$J"
   accepte C6_MDP_APOSTROPHE "apostrophe" "$pa"
   jeton; accepte C6_MDP_SPECIAUX "speciaux &;@/\\\$%#!?*()<>|~^" "B&z;@/\\\$%#!?*()<>|~^$J"
   jeton; accepte C6_MDP_ESPACES  "espaces et -_.,:[]{}=+\`" "C c -_.,:[]{}=+\` $J"
   jeton; accepte C6_MDP_ACCENTS  "accents et symbole euro" "Dé à ç €$J"
 
-  refuse C6_MDP_VIDE "mot de passe vide" "" "" ORA-00988
-  jeton; refuse C6_MDP_DIFFERENT "confirmation differente" "E1$J" "E2$J" SP2-0650
+  t=$(creer_compte C6_MDP_VIDE ROLE_C6_ANALYSTE ""); refuse C6_MDP_VIDE "mot de passe vide" "REFUS : mot de passe vide" $? "$t"
+  jeton; t=$(creer_compte C6_MDP_DIFFERENT ROLE_C6_ANALYSTE "E1$J" "E2$J")
+  refuse C6_MDP_DIFFERENT "confirmation differente" "REFUS : les deux saisies different" $? "$t"
+  jeton; t=$(creer_compte C6_MDP_GUILLEMET ROLE_C6_ANALYSTE "F1\"$J")
+  refuse C6_MDP_GUILLEMET "guillemet double" "REFUS : guillemet double non pris en charge" $? "$t"
+  if [ $recent = 0 ]; then
+    jeton; long="G1$(printf 'g%.0s' $(seq 1 20))$J"; t=$(creer_compte C6_MDP_LONG ROLE_C6_ANALYSTE "$long")   # 31 octets
+    refuse C6_MDP_LONG "31 octets, refuse par Oracle" "ORA-00988" $? "$t"
+  fi
+  # Mot de passe enregistre, mais connexion impossible : ici, un service inexistant.
+  jeton; t=$(CIBLE_VERIFICATION=service_inconnu creer_compte C6_MDP_INJOIGNABLE ROLE_C6_ANALYSTE "I1$J")
+  refuse C6_MDP_INJOIGNABLE "connexion impossible" "REFUS : connexion impossible avec ce mot de passe" $? "$t"
+
+  # Etape SQL seule, sans le lanceur : jamais annoncee comme utilisable.
+  jeton; t=$(saisir "F2\"$J" admin @$SECURITE/05_c6_creer_compte.sql C6_MDP_ETAPE1 ROLE_C6_ANALYSTE); code=$?
   if [ $recent = 1 ]; then
-    jeton; refuse C6_MDP_GUILLEMET "guillemet double" "F1\"$J" "F1\"$J" ORA-25716
+    refuse C6_MDP_ETAPE1 "guillemet double, etape SQL seule" "ORA-25716" $code "$t"
   else
-    jeton; long="G1$(printf 'g%.0s' $(seq 1 20))$J"      # 31 octets
-    refuse C6_MDP_LONG "31 octets" "$long" "$long" ORA-00988
-    # 11g enregistre le guillemet, mais SQL*Plus ne permet pas de se connecter avec.
-    jeton; t=$(creer_compte C6_MDP_GUILLEMET ROLE_C6_ANALYSTE "F1\"$J" "F1\"$J"); code=$?
-    ! grep -qF "$J" <<< "$t"; constat $? "guillemet double : secret absent de la sortie"
-    if [ $code = 0 ]; then
-      echo "@c6_inscrire.sql C6_MDP_GUILLEMET" | sysdba
-      t=$(se_connecter C6_MDP_GUILLEMET "F1\"$J"); grep -q '^Compte' <<< "$t" \
-        || echo "LIMITE guillemet double : accepte par 11g, mais connexion impossible avec SQL*Plus (documente)"
-    fi
+    inscrire C6_MDP_ETAPE1
+    [ $code = 0 ] && grep -q 'VERROUILLE et sans role. Etape restante' <<< "$t" && ! grep -q '^Cree' <<< "$t" && sans_secret "$t"
+    constat $? "guillemet double, etape SQL seule sur 11g : annonce VERROUILLE et etape restante"
+    [[ "$(etat C6_MDP_ETAPE1)" == *" LOCKED droits 0" ]]; constat $? "guillemet double, etape SQL seule sur 11g : verrouille, aucun droit"
   fi
 
-  # Erreurs de creation. Le secret est propose, mais jamais demande.
-  jeton; t=$(creer_compte C6_MDP_APOSTROPHE ROLE_C6_ANALYSTE "H1$J" "H1$J"); code=$?
-  [ $code != 0 ] && grep -q 'ORA-20953' <<< "$t" && ! grep -qi 'assword' <<< "$t" && ! grep -qF "$J" <<< "$t"
-  constat $? "nom deja pris : ORA-20953, aucun secret demande ni affiche"
-  t=$(se_connecter C6_MDP_APOSTROPHE "$pa"); grep -q '^Compte' <<< "$t"; constat $? "nom deja pris : compte existant intact"
-  jeton; t=$(creer_compte C6_MDP_SANSROLE ROLE_C6_INCONNU "H2$J" "H2$J"); code=$?
-  [ $code != 0 ] && grep -q 'ORA-20954' <<< "$t" && ! grep -qi 'assword' <<< "$t" && ! grep -qF "$J" <<< "$t"
-  constat $? "role inexistant : ORA-20954, aucun secret demande ni affiche"
-  ! existe C6_MDP_SANSROLE; constat $? "role inexistant : aucun compte C6_MDP_SANSROLE"
+  # Interruptions.
+  jeton; t=$(printf 'L1%s\n' "$J" | bash $SECURITE/05_c6_creer_compte.sh C6_MDP_COUPE ROLE_C6_ANALYSTE 2>&1)
+  refuse C6_MDP_COUPE "saisie coupee avant la confirmation" "REFUS : saisie interrompue" $? "$t"
+  t=$(admin @$SECURITE/05_c6_creer_compte.sql C6_MDP_COUPE ROLE_C6_ANALYSTE </dev/null 2>&1)
+  refuse C6_MDP_COUPE "saisie coupee pendant PASSWORD" "ORA-20937" $? "$t"
+  # Signal d'arret des que le compte existe : le lanceur doit retirer son compte.
+  jeton; printf 'M1%s\nM1%s\n' "$J" "$J" | bash $SECURITE/05_c6_creer_compte.sh C6_MDP_ARRET ROLE_C6_ANALYSTE > /tmp/c6/arret.log 2>&1 &
+  pid=$!; for i in $(seq 1 60); do [ "$(etat C6_MDP_ARRET)" = absent ] || break; done
+  kill -TERM $pid; wait $pid; code=$?
+  refuse C6_MDP_ARRET "signal d'arret pendant la creation" INTERRUPTION $code "$(cat /tmp/c6/arret.log)"
+  # Arret brutal pendant PASSWORD : rien ne peut nettoyer, mais rien n'est utilisable.
+  mkfifo /tmp/c6/tube 2>/dev/null; sleep 30 > /tmp/c6/tube & i=$!
+  admin @$SECURITE/05_c6_creer_compte.sql C6_MDP_BRUTAL ROLE_C6_ANALYSTE < /tmp/c6/tube > /dev/null 2>&1 & pid=$!
+  for n in $(seq 1 60); do [ "$(etat C6_MDP_BRUTAL)" = absent ] || break; done
+  pkill -KILL -P $pid 2>/dev/null; kill -KILL $pid $i 2>/dev/null; wait $pid $i 2>/dev/null
+  t=$(etat C6_MDP_BRUTAL); [[ "$t" == *" LOCKED droits 0" ]]; constat $? "arret brutal pendant PASSWORD : compte ${t#* }, inutilisable"
+  [ "$t" = absent ] || inscrire C6_MDP_BRUTAL
 
-  # Administrateur jetable qui peut creer un compte mais pas donner le role.
-  p=$(nouveau_mdp); creer_compte C6_MDP_ADMIN ROLE_C6_ANALYSTE "$p" "$p" > /dev/null; echo "@c6_inscrire.sql C6_MDP_ADMIN" | sysdba
-  echo "GRANT CREATE USER, DROP USER, ALTER USER, SELECT ANY DICTIONARY TO C6_MDP_ADMIN;" | sysdba | grep -vE '^$|Grant succeeded'
-  jeton; t=$(saisir "H3$J" "H3$J" sqlplus -L -s "C6_MDP_ADMIN/$p@//localhost/$SERVICE_BASE" \
-        @$SECURITE/05_c6_creer_compte.sql C6_MDP_SANSDROIT ROLE_C6_OPERATEUR); code=$?
-  [ $code != 0 ] && grep -qE 'ORA-(01919|01924|01932)' <<< "$t" && ! grep -qi 'assword' <<< "$t" && ! grep -qF "$J" <<< "$t"
-  constat $? "GRANT refuse apres CREATE USER : $(grep -oE 'ORA-0[0-9]+' <<< "$t" | head -1), aucun secret demande ni affiche"
-  ! existe C6_MDP_SANSDROIT; constat $? "GRANT refuse : compte C6_MDP_SANSDROIT retire"
+  # Erreurs avant toute creation, et comptes existants.
+  avant=$(etat C6_MDP_APOSTROPHE)
+  jeton; t=$(creer_compte C6_MDP_APOSTROPHE ROLE_C6_OPERATEUR "H1$J"); code=$?
+  [ $code != 0 ] && grep -q 'ORA-20953' <<< "$t" && sans_secret "$t"; constat $? "nom deja pris : ORA-20953, secret absent de la sortie"
+  t=$(connecter C6_MDP_APOSTROPHE "$pa"); [ "$avant" = "$(etat C6_MDP_APOSTROPHE)" ] && grep -q '^Compte' <<< "$t"
+  constat $? "nom deja pris : compte existant et son mot de passe intacts"
+  t=$(admin @$SECURITE/06_c6_finir_compte.sql C6_MDP_APOSTROPHE 999999999 RETIRER ROLE_C6_ANALYSTE </dev/null); code=$?
+  [ $code != 0 ] && grep -q 'ORA-20939' <<< "$t" && [ "$avant" = "$(etat C6_MDP_APOSTROPHE)" ]
+  constat $? "suppression demandee avec un autre numero interne : refusee, compte intact"
+  jeton; t=$(creer_compte C6_MDP_SANSROLE ROLE_C6_INCONNU "H2$J")
+  refuse C6_MDP_SANSROLE "role inexistant" "ORA-20954" $? "$t"
 
-  # Rien de conserve : memoire SQL et audit d'Oracle, fichiers du test. Le temoin
-  # prouve que la recherche trouve bien un texte present.
-  printf "SELECT 'temoin_%s' FROM DUAL;\n" "$ja$ja" | sysdba > /dev/null
-  t=$(sysdba < c6_mdp_memoire.sql)
-  grep -qF "temoin_$ja$ja" <<< "$t"; constat $? "recherche en memoire : texte temoin retrouve"
-  t=${t//"temoin_$ja$ja"/}; n=0
-  for J in $JETONS; do grep -qF "$J" <<< "$t" && n=$((n+1)); grep -rqF "$J" /tmp/c6 /tmp/captures && n=$((n+1)); done
-  [ $n = 0 ]; constat $? "secrets retrouves dans V\$SQL, l'audit ou les fichiers du test : $n sur $(wc -w <<< "$JETONS")"
+  # Outil de changement du mot de passe du projet, essaye sur un compte jetable.
+  jeton; p=$J; jeton; p="$p$J"
+  t=$(printf '%s\n%s\n' "$p" "$p" | APP_USER=C6_ANALYSTE APP_USER_PASSWORD=$(mdp C6_ANALYSTE) bash /outils/changer_mdp_projet.sh 2>&1); code=$?
+  [ $code = 0 ] && grep -q 'reussie avec le nouveau' <<< "$t" && grep -q 'ancien mot de passe refuse (ORA-01017)' <<< "$t" && ! grep -qF "$p" <<< "$t"
+  constat $? "outil de rotation : nouveau mot de passe accepte, ancien refuse, secret absent de la sortie"
+  t=$(printf '%s\n%s\n' "a'b c" "a'b c" | APP_USER=C6_ANALYSTE bash /outils/changer_mdp_projet.sh 2>&1); code=$?
+  [ $code != 0 ] && grep -q "format non accepte, rien n'est change" <<< "$t" && ! grep -q 'ORA-' <<< "$(authentifier C6_ANALYSTE "$p")"
+  constat $? "outil de rotation : format refuse, mot de passe inchange"
+
+  # Rien de conserve : textes SQL et audit d'Oracle, fichiers du test.
+  t=$(secrets_absents $JETONS $(cut -d' ' -f2 "$ACCES") "$APP_USER_PASSWORD"); constat $? "${t#OK    }"
+  n=0; for p in $JETONS; do grep -rqF --exclude=tube "$p" /tmp/c6 /tmp/captures && n=$((n+1)); done
+  [ $n = 0 ]; constat $? "secrets de test retrouves dans les fichiers : $n sur $(wc -w <<< "$JETONS")"
 
   if [ $mdp_ko = 0 ]; then echo "C6 mots de passe : les $mdp_ok controles sont passes."
   else echo "ECHEC C6 mots de passe : $mdp_ko ecart(s) sur $((mdp_ok+mdp_ko)) controles"; return 1; fi
@@ -216,7 +220,7 @@ capture() {
   sqlplus -L "$1/$(mdp "$1")@//localhost/$SERVICE_BASE" @../captures/session.sql "$2" </dev/null
 }
 
-supprimer() { sysdba < c6_supprimer.sql && : > /tmp/c6/acces; }
+supprimer() { sysdba < c6_supprimer.sql && vider_acces; }
 empreinte() { bash ../../concurrency/executer_c4.sh empreinte; }
 
 tout() {

@@ -1,18 +1,12 @@
 /*
  * 05_c6_creer_compte.sql <compte> <role>  (Ahmed Moubarak LAHLYAL - membre C)
- * C6 : cree un compte metier et lui donne un role. A lancer par un ADMINISTRATEUR.
- * S'arrete si le nom est pris ou si le role n'existe pas.
+ * C6 : premiere etape de 05_c6_creer_compte.sh, a utiliser de preference.
+ * Lance seul par un ADMINISTRATEUR, il laisse un compte VERROUILLE et SANS ROLE.
  *
- * Le mot de passe est saisi deux fois avec la commande PASSWORD de SQL*Plus. Il
- * n'est jamais copie dans une variable &, une chaine ou un bloc PL/SQL : une
- * apostrophe ou un autre caractere special ne peut donc ni casser ni modifier
- * une instruction, et rien n'apparait dans un message d'erreur ou dans V$SQL.
- *
- * Ordre : 1. compte verrouille, sans mot de passe ; 2. saisie ; 3. ouverture du
- * compte si Oracle a accepte le mot de passe, sinon suppression.
- *
- * Pour un agent de site, le proprietaire du schema ajoute ensuite son site :
- *   INSERT INTO COMPTE_SITE (compte, id_site) VALUES ('<COMPTE>', <id_site>);
+ * Le mot de passe est saisi avec la commande PASSWORD de SQL*Plus. Il n'est
+ * jamais copie dans une variable &, une chaine ou un bloc PL/SQL : une apostrophe
+ * ne peut ni casser ni modifier une instruction, et rien n'apparait dans un
+ * message d'erreur ou dans V$SQL.
  */
 SET SERVEROUTPUT ON VERIFY OFF FEEDBACK OFF TAB OFF
 WHENEVER SQLERROR EXIT FAILURE
@@ -32,19 +26,11 @@ BEGIN
         RAISE_APPLICATION_ERROR(-20954, 'Role ' || v_role || ' inexistant : lancer 01_c6_roles.sql');
     END IF;
     EXECUTE IMMEDIATE 'CREATE USER ' || v_compte || ' IDENTIFIED EXTERNALLY ACCOUNT LOCK';
-    BEGIN
-        EXECUTE IMMEDIATE 'GRANT ' || v_role || ' TO ' || v_compte;
-    EXCEPTION
-        WHEN OTHERS THEN
-            EXECUTE IMMEDIATE 'DROP USER ' || v_compte;
-            RAISE;
-    END;
     -- Numero interne : la suite n'agit que sur le compte cree ci-dessus.
     SELECT user_id INTO :numero FROM DBA_USERS WHERE username = v_compte;
 END;
 /
 
-PROMPT Mot de passe de &1 : guillemet double non pris en charge, 30 octets au plus sur 11g.
 WHENEVER SQLERROR CONTINUE
 PASSWORD &1
 WHENEVER SQLERROR EXIT FAILURE
@@ -56,11 +42,11 @@ BEGIN
     SELECT username, authentication_type INTO v_compte, v_type FROM DBA_USERS WHERE user_id = :numero;
     IF v_type <> 'PASSWORD' THEN
         EXECUTE IMMEDIATE 'DROP USER "' || v_compte || '"';
-        RAISE_APPLICATION_ERROR(-20937, 'Mot de passe refuse, voir le message ci-dessus : compte '
-            || v_compte || ' retire');
+        RAISE_APPLICATION_ERROR(-20937, 'Mot de passe refuse par Oracle, compte retire');
     END IF;
-    EXECUTE IMMEDIATE 'ALTER USER "' || v_compte || '" ACCOUNT UNLOCK';
-    DBMS_OUTPUT.PUT_LINE('Cree : ' || v_compte || ', role ' || UPPER('&2'));
+    DBMS_OUTPUT.PUT_LINE('Numero interne : ' || :numero);
+    DBMS_OUTPUT.PUT_LINE('Compte ' || v_compte || ' VERROUILLE et sans role. Etape restante : verifier la');
+    DBMS_OUTPUT.PUT_LINE('connexion, puis accorder le role (fait par 05_c6_creer_compte.sh).');
 END;
 /
 EXIT

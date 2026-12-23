@@ -1,5 +1,6 @@
--- c6_mdp_memoire.sql - ADMINISTRATEUR : textes SQL gardes par Oracle (memoire et
--- audit). La sortie est lue par executer_c6.sh, qui y cherche les secrets.
+-- textes_sql.sql - ADMINISTRATEUR : textes SQL gardes par Oracle, en memoire et
+-- dans l'audit de la derniere heure. La sortie n'est ni affichee ni enregistree :
+-- comptes.sh y cherche les secrets.
 SET LONG 1000000 LONGCHUNKSIZE 32767 LINESIZE 32767 PAGESIZE 0 FEEDBACK OFF TRIMOUT ON
 SELECT sql_fulltext FROM V$SQL;
 VARIABLE audit REFCURSOR

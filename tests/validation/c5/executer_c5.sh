@@ -11,12 +11,16 @@
 # Demonstrations : c5_01_groupe_refuse c5_02_erreur_pendant_creation
 #   c5_03_rollback_appelant c5_04_annulation_metier
 #   c5_05_operation_anterieure_preservee
+#
+# COOP_C5 a son propre mot de passe, tire au hasard a chaque installation.
 set -uo pipefail
-export NLS_LANG=AMERICAN_AMERICA.AL32UTF8
 cd "$(dirname "$0")"
+umask 077
 mkdir -p /tmp/c5 /tmp/captures
+ACCES=/tmp/c5/acces
+. ../../outils/comptes.sh
 
-sql() { sqlplus -L -s "COOP_C5/$APP_USER_PASSWORD@//localhost/$SERVICE_BASE" "$@" </dev/null; }
+sql() { sqlplus -L -s "COOP_C5/$(mdp COOP_C5)@//localhost/$SERVICE_BASE" "$@" </dev/null; }
 sysdba() {   # entree standard : le script
   { [ "$SERVICE_BASE" = XE ] || printf 'SET FEEDBACK OFF\nALTER SESSION SET CONTAINER = %s;\n' "$SERVICE_BASE"
     cat; } | sqlplus -s / as sysdba
@@ -25,10 +29,10 @@ etape() { "$@" > /tmp/c5/etape.log 2>&1 || { tail -25 /tmp/c5/etape.log; echo "E
 empreinte() { bash ../../concurrency/executer_c4.sh empreinte; }
 
 installer() {
-  local schema=01_schema/01_schema_oracle.sql sortie code
-  sortie=$({ echo "DEFINE mdp = \"$APP_USER_PASSWORD\""; cat c5_compte.sql; } | sysdba 2>&1); code=$?
-  echo "${sortie//"$APP_USER_PASSWORD"/***}"      # double securite : mot de passe masque
-  [ $code = 0 ] || return 1
+  local schema=01_schema/01_schema_oracle.sql
+  sysdba < c5_compte.sql || return 1
+  vider_acces
+  proprietaire COOP_C5 || return 1
   [ "$SERVICE_BASE" = XE ] && schema=02_loading/00_compat_11g.sql
   # Memes scripts que le schema du projet : schema de Ruben, C1-C2, puis C3.
   ( cd "/projet/sql/$(dirname $schema)" && etape sql "@$(basename $schema)" ) || return 1
@@ -51,18 +55,19 @@ capture() {
   local code
   [ -f "../captures/$1.sql" ] || { echo "Demonstration inconnue : $1"; return 2; }
   sql @../c1_c2_jeu_essai.sql || return 1
-  sqlplus -L "COOP_C5/$APP_USER_PASSWORD@//localhost/$SERVICE_BASE" @../captures/session.sql "$1" </dev/null; code=$?
+  sqlplus -L "COOP_C5/$(mdp COOP_C5)@//localhost/$SERVICE_BASE" @../captures/session.sql "$1" </dev/null; code=$?
   sql @../c1_c2_nettoyage.sql | grep Nettoyage || code=1
   return $code
 }
 
-supprimer() { sysdba < c5_supprimer_compte.sql; }
+supprimer() { sysdba < c5_supprimer_compte.sql && vider_acces; }
 
 tout() {
   local etat_avant etat_apres ko=0
   etat_avant=$(empreinte)
   { installer && tester; } || ko=1
   echo; echo "################ FIN"
+  secrets_absents "$(mdp COOP_C5)" "$APP_USER_PASSWORD" || ko=1
   supprimer || ko=1
   etat_apres=$(empreinte)
   echo "Schema $APP_USER avant : $etat_avant"

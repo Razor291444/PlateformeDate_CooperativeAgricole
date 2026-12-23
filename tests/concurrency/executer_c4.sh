@@ -12,13 +12,16 @@
 #
 # Scenarios : avant apres annulation delai trigger
 # Chaque session est un processus SQL*Plus, donc une connexion Oracle distincte.
+# COOP_C4 a son propre mot de passe, tire au hasard a chaque installation.
 set -uo pipefail
-export NLS_LANG=AMERICAN_AMERICA.AL32UTF8
 cd "$(dirname "$0")"
+umask 077
 mkdir -p /tmp/c4
+ACCES=/tmp/c4/acces
+. ../outils/comptes.sh
 SCENARIOS="avant apres annulation delai trigger"
 
-sql() { sqlplus -L -s "COOP_C4/$APP_USER_PASSWORD@//localhost/$SERVICE_BASE" "$@" </dev/null; }
+sql() { sqlplus -L -s "COOP_C4/$(mdp COOP_C4)@//localhost/$SERVICE_BASE" "$@" </dev/null; }
 sysdba() {   # entree standard : le script
   { [ "$SERVICE_BASE" = XE ] || printf 'SET FEEDBACK OFF\nALTER SESSION SET CONTAINER = %s;\n' "$SERVICE_BASE"
     cat; } | sqlplus -s / as sysdba
@@ -29,10 +32,10 @@ empreinte() {
 }
 
 installer() {
-  local schema=01_schema/01_schema_oracle.sql sortie code
-  sortie=$({ echo "DEFINE mdp = \"$APP_USER_PASSWORD\""; cat c4_compte.sql; } | sysdba 2>&1); code=$?
-  echo "${sortie//"$APP_USER_PASSWORD"/***}"      # double securite : mot de passe masque
-  [ $code = 0 ] || return 1
+  local schema=01_schema/01_schema_oracle.sql
+  sysdba < c4_compte.sql || return 1
+  vider_acces
+  proprietaire COOP_C4 || return 1
   [ "$SERVICE_BASE" = XE ] && schema=02_loading/00_compat_11g.sql
   # Memes scripts que le schema du projet : schema de Ruben, C1-C2, puis C3.
   ( cd "/projet/sql/$(dirname $schema)" && etape sql "@$(basename $schema)" ) || return 1
@@ -50,7 +53,7 @@ preparer() {
 }
 
 session() {
-  sqlplus -L "COOP_C4/$APP_USER_PASSWORD@//localhost/$SERVICE_BASE" \
+  sqlplus -L "COOP_C4/$(mdp COOP_C4)@//localhost/$SERVICE_BASE" \
           @c4_session.sql "$1" "$2" "${C4_PAUSE:-2}" </dev/null
 }
 
@@ -93,7 +96,7 @@ controler() {
   if [ $ko = 0 ]; then echo "C4 $1 : REUSSI"; else echo "C4 $1 : ECHEC"; return 1; fi
 }
 
-supprimer() { sysdba < c4_supprimer_compte.sql; }
+supprimer() { sysdba < c4_supprimer_compte.sql && vider_acces; }
 
 tout() {
   local etat_avant etat_apres ko=0 s r
@@ -111,6 +114,7 @@ tout() {
     ko=1
   fi
   echo; echo "################ FIN"
+  secrets_absents "$(mdp COOP_C4)" "$APP_USER_PASSWORD" || ko=1
   supprimer || ko=1
   etat_apres=$(empreinte)
   echo "Schema $APP_USER avant : $etat_avant"
