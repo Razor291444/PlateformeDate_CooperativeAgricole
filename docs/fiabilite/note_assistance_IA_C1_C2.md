@@ -1,0 +1,20 @@
+# Note sur l'assistance IA : C1 et C2
+
+Un assistant IA (Claude, d'Anthropic, via Claude Code) a été utilisé pour cette contribution, à la demande d'Ahmed Moubarak LAHLYAL.
+
+**Réalisé avec l'assistant**
+
+- lecture du dépôt et des travaux de Ruben et Yasmine ;
+- rédaction des scripts SQL et PL/SQL, des tests et de la documentation C1-C2 ;
+- exécution des tests sur Oracle et enregistrement des sorties.
+
+**Défini par Ahmed**
+
+- périmètre, exigences, contrat transactionnel et scénarios de test ;
+- règles de travail sur le dépôt.
+
+**Fiabilité des résultats**
+
+Les fichiers de `docs/preuves/ahmed/` sont des sorties réelles, non retouchées. Les tests ont révélé deux erreurs dans la première version du code, corrigées ensuite : un code d'erreur de verrouillage propre à Oracle 26ai et un nom trop long pour Oracle 11g.
+
+Les commits portent l'identité Git d'Ahmed, responsable de cette contribution. Cette attribution ne remplace pas la présente déclaration. La relecture par un autre membre reste à faire.
