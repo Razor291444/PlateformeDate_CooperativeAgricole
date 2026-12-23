@@ -1,0 +1,72 @@
+Service : oracle11g (gvenzl/oracle-xe:11-slim)
+Execution : 2026-12-23 11:10:43 +0100
+Contexte : trigger TRG_CMD_CAPACITE initial de Ruben, AVANT le correctif C3
+
+$ docker compose exec oracle11g bash /outils/executer_sql.sh tests/validation/c3_capacite_test.sql
+Sur-reservations historiques : 31 paniers, 54 places en exces, empreinte 72589737190
+Jeu d'essai cree : capacites Angers 10, Laval 5, Le Mans 3.
+
+=== A, B, C. Reservation : places libres, capacite exacte, une de trop ===
+OK    A 2 places sur 3 : code 0, places 2, traces 1
+OK    B capacite atteinte exactement : code 0, places 3
+OK    C une place de plus refusee : code -20003, commande 0, traces 0, places 3
+
+=== D. Annulation sur chaque panier historique en sur-reservation ===
+ECART D annulations acceptees : 14/31, dont 0 panier(s) encore au-dessus de la capacite
+
+=== E, F. Diminution puis augmentation sur ces memes paniers ===
+ECART E diminutions acceptees : 14/31, dont 0 panier(s) encore au-dessus de la capacite
+OK    F augmentations refusees : 31/31
+ECART F2 baisse acceptee puis remontee refusee : 0/17
+
+=== G. Passage ANNULEE vers CONFIRMEE ===
+OK    G1 places disponibles : code 0, places 5/5
+OK    G2 panier plein : code -20003, toujours ANNULEE 1, places 5/5
+OK    G3 paniers historiques, refus : 23/23
+
+=== H. Commande ANNULEE sur un panier historique en sur-reservation ===
+ECART H1 insertion acceptee : 0/31
+ECART H2 changement de quantite accepte : 0/31
+
+=== I. Changement de panier ===
+OK    I1 destination disponible : code 0, Angers 0, Laval 2
+OK    I2 destination pleine, aucun changement partiel : code -20003, commande intacte 1, Laval 2, Le Mans 3, traces UPDATE 1
+OK    I3 vers un panier historique, refus : 31/31, Angers 1
+OK    I4 depuis un panier historique, places liberees : 31/31
+ECART I5 deplacee et annulee vers un panier historique : 0/31
+
+=== J. Instructions portant sur plusieurs lignes ===
+OK    J1 INSERT 3 x 2 places pour 5 : code -20003, places 0
+OK    J2 INSERT 2 + 3 places pour 5 : code 0, places 5
+ECART J3 UPDATE neutre (-1, +1) sur panier historique : 0/31
+OK    J4 UPDATE en hausse nette (-1, +2), refus : 31/31
+ECART J5 UPDATE annulant une commande sur chaque panier : code -20003, lignes 0/31
+OK    J6 deux paniers, un seul depasse : tout est refuse : code -20003, Angers 1, Laval 1
+OK    J7 echange entre deux paniers pleins : code 0, deplacees 2/2, Laval 5, Le Mans 3
+OK    J8 MERGE, 4 + 1 modifiee + 1 inseree pour 5 : code -20003, places 4
+OK    J9 MERGE neutre (-1, +1) sur panier plein : code 0, places 5
+INFO  J10 MERGE neutre sur panier historique (limite documentee) : code -20003, places 75 -> 75
+
+=== K. Suppression d'une commande confirmee ===
+OK    K1 place liberee et trace DELETE : places 2, traces 1
+OK    K2 place liberee reutilisable : code 0, places 3
+OK    K3 suppression sur panier historique : 31/31
+
+=== L. ROLLBACK ===
+Avant ROLLBACK : 3 operations, 3 traces
+OK    L commandes, quantites, statuts et traces identiques apres ROLLBACK
+
+=== Nettoyage et retour a l'etat initial ===
+Nettoyage du jeu d'essai C1-C2 : 3 panier(s), 2 client(s), 2 commande(s), 0/0 groupe(s) inscrit(s) retires.
+Avant : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4
+Apres : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4
+Sur-reservations : 31 paniers, 54 places en exces, empreinte 72589737190
+OK : etat initial retrouve.
+BEGIN
+*
+ERROR at line 1:
+ORA-20962: ECHEC C3 : 8 ecart(s) sur 30 controles
+ORA-06512: at line 18
+
+
+code retour : 1
