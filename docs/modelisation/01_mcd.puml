@@ -63,7 +63,7 @@ class "COMMANDE" as COMMANDE {
 }
 
 SITE "1" -- "0..*" CLIENT_SOURCE : site d'origine <
-PERSONNE <|-- CLIENT_SOURCE 
+PERSONNE "1" -- "1..N" CLIENT_SOURCE 
 SITE "1" -- "0..*" PANIER : propose >
 CLIENT_SOURCE "1" -- "0..*" COMMANDE : passe >
 PANIER "1" -- "0..*" COMMANDE : concerne >

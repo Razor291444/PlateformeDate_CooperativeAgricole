@@ -35,13 +35,13 @@ Le 24 décembre est réservé à l’intégration, le 25 au rapport et aux preuv
 Responsable de la modélisation, de la normalisation et de la coordination
 des deux ADR. Livrables : **L1, L3 et coordination de L8**.
 
-- [ ] **22/12 — A1 :** Formaliser au moins 12 règles de gestion numérotées et vérifiables.
-- [ ] **22/12 — A2 :** Réaliser le modèle conceptuel avec les entités, associations, cardinalités et relations particulières imposées.
-- [ ] **23/12 — A3 :** Produire le modèle relationnel et le dictionnaire des données, avec la correspondance entre clients sources et personnes distinctes.
-- [ ] **23/12 — A4 :** Écrire le DDL et les contraintes nommées ; vérifier leur création sur une base vide.
-- [ ] **24/12 — A5 :** Construire le fichier à plat avec Yasmine et documenter les dépendances ainsi que la décomposition en 3NF ou BCNF.
-- [ ] **26/12 — A6 :** Proposer une dénormalisation et documenter avec Amine le gain mesuré et le coût de maintenance.
-- [ ] **26/12 — A7 :** Finaliser les deux ADR : commandes groupées avec Ahmed ; distribution ou NoSQL avec Amine.
+- [✅] **22/12 — A1 :** Formaliser au moins 12 règles de gestion numérotées et vérifiables.
+- [✅] **22/12 — A2 :** Réaliser le modèle conceptuel avec les entités, associations, cardinalités et relations particulières imposées.
+- [✅] **23/12 — A3 :** Produire le modèle relationnel et le dictionnaire des données, avec la correspondance entre clients sources et personnes distinctes.
+- [✅] **23/12 — A4 :** Écrire le DDL et les contraintes nommées ; vérifier leur création sur une base vide.
+- [✅] **24/12 — A5 :** Construire le fichier à plat avec Yasmine et documenter les dépendances ainsi que la décomposition en 3NF ou BCNF.
+- [✅] **26/12 — A6 :** Proposer une dénormalisation et documenter avec Amine le gain mesuré et le coût de maintenance.
+- [✅] **26/12 — A7 :** Finaliser les deux ADR : commandes groupées avec Ahmed ; distribution ou NoSQL avec Amine.
 - [ ] **26/12 :** Fournir sa partie du rapport, ses schémas et ses preuves.
 
 ### Membre B — Yasmine : Ingestion et qualité
