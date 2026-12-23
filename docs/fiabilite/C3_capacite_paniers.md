@@ -102,7 +102,7 @@ C1, C2 et le nettoyage N1 à N3 ont été relancés avec C3 : tous réussis. La 
 
 ## 7. Limites
 
-- **Concurrence non démontrée.** Tous les tests C3 utilisent une seule session. La démonstration à deux sessions relève de C4.
+- **Concurrence.** Tous les tests C3 utilisent une seule session. La démonstration à deux sessions est dans [C4_concurrence.md](C4_concurrence.md).
 - **`MERGE` neutre sur un panier déjà sur-réservé.** Oracle tient un cumul séparé pour les parties `UPDATE` et `INSERT` d'un `MERGE`. Si l'une libère une place et l'autre en prend une, l'instruction est refusée (J10). Elle ne crée jamais de dépassement, et deux instructions `UPDATE` puis `INSERT` posent la même limite, car la seconde est une vraie réservation. Aucun script du projet n'utilise `MERGE` sur `COMMANDE` hors de ce test.
 - **Ordre des opérations.** Le contrôle a lieu à chaque instruction, pas au `COMMIT`.
 - **Trigger désactivé.** Pendant le chargement, le trigger est désactivé : aucune règle de capacité ne s'applique alors.

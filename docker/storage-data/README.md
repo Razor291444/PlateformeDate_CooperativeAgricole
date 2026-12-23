@@ -56,6 +56,13 @@ docker compose exec oracle bash /outils/executer_sql.sh tests/validation/c1_c2_n
 docker compose exec oracle bash /outils/executer_sql.sh tests/validation/c3_capacite_test.sql
 ```
 
+Démonstration C4 à deux sessions, puis relance de tous les tests précédents :
+
+```powershell
+docker compose exec oracle bash /projet/tests/concurrency/executer_c4.sh tout
+docker compose exec oracle bash /projet/tests/validation/executer_non_regression.sh
+```
+
 Le dépôt est monté en lecture seule : un script modifié est utilisable tout de suite. Ouvrir une session SQL\*Plus :
 
 ```powershell

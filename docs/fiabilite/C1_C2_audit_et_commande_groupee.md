@@ -193,7 +193,7 @@ Deux vérifications ponctuelles, sans sortie conservée :
 ## 6. Limites
 
 - **Une base centrale, une session.** Un groupe couvrant plusieurs sites dans la même base ne prouve pas une transaction distribuée par liens.
-- **Concurrence.** Les verrous sont en place, mais la démonstration à deux sessions relève de C4. Le contrôle suppose le niveau d'isolation par défaut, `READ COMMITTED`.
+- **Concurrence.** La démonstration à deux sessions est dans [C4_concurrence.md](C4_concurrence.md). Le contrôle suppose le niveau d'isolation par défaut, `READ COMMITTED`.
 - **Montant.** Un montant fourni différent du tarif est accepté, car aucune règle du modèle ne l'interdit.
 - **Journal.** Changer l'identifiant même d'une commande serait tracé sous l'ancien identifiant seulement.
 
