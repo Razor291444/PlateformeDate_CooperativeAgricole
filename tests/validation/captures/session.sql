@@ -12,6 +12,12 @@ COLUMN id_commande FORMAT 9999999999999
 COLUMN id_panier FORMAT 9999999999999
 COLUMN moment FORMAT A24
 COLUMN compte FORMAT A8
+COLUMN avant_l_appel FORMAT A40
+COLUMN au_moment_de_l_erreur FORMAT A40
+COLUMN apres_l_erreur FORMAT A40
+COLUMN dans_la_transaction FORMAT A40
+COLUMN apres_rollback FORMAT A40
+COLUMN places FORMAT A45
 COLUMN service FORMAT A10
 COLUMN version FORMAT A85
 VARIABLE groupe NUMBER
@@ -20,7 +26,7 @@ VARIABLE commande NUMBER
 SPOOL /tmp/captures/&demo..txt
 SELECT USER AS compte, SYS_CONTEXT('USERENV', 'SERVICE_NAME') AS service, banner AS version
   FROM V$VERSION WHERE ROWNUM = 1;
-SET SQLPROMPT "COOP> "
+SET SQLPROMPT "&_USER> "
 SET TIME ON
 SET ECHO ON
 @@&demo..sql
