@@ -1,0 +1,23 @@
+Service : oracle11g
+Trace enregistree le : 2026-12-23 13:34:55 +0100
+Contenu : AVANT correctif : ancien 05_c6_creer_compte.sql (commit bb8d9a1), secrets masques par <SECRET>
+
+Oracle Database 11g Express Edition Release 11.2.0.2.0 - 64bit Production
+
+--- mot de passe simple
+Cree : C6_MDP_AVANT, role CONNECT
+connexion avec le mot de passe saisi : connecte : C6_MDP_AVANT
+textes de V$SQL contenant le secret : 1
+
+--- une apostrophe
+ERROR:
+ORA-01740: missing double quote in identifier
+aucun compte cree
+
+--- apostrophes : Aa1'||USER||'<SECRET>
+Cree : C6_MDP_AVANT, role CONNECT
+connexion avec le mot de passe saisi : ORA-01017
+connexion avec Aa1SYS<SECRET> : connecte : C6_MDP_AVANT
+textes de V$SQL contenant le secret : 1
+
+compte restant : nb=0

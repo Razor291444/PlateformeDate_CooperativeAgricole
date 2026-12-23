@@ -74,11 +74,32 @@ docker compose exec oracle bash -c 'ORACLE_PDB_SID=FREEPDB1 sqlplus -s / as sysd
 docker compose exec oracle bash -c 'ORACLE_PDB_SID=FREEPDB1 sqlplus -s / as sysdba @/projet/sql/08_security/04_c6_verifier.sql COOP ROLE_COOP </dev/null'
 ```
 
-La quatrième commande demande le mot de passe sans l'afficher ; taper ensuite `EXIT`. Pour un agent, le propriétaire ajoute son site : `INSERT INTO COMPTE_SITE (compte, id_site) VALUES ('AGENT_ANGERS', 2);` puis `COMMIT;`.
+La quatrième commande demande le mot de passe deux fois, sans l'afficher. Pour un agent, le propriétaire ajoute son site : `INSERT INTO COMPTE_SITE (compte, id_site) VALUES ('AGENT_ANGERS', 2);` puis `COMMIT;`.
 
 - Les scripts 1 et 5 s'arrêtent sans rien créer si un nom est déjà pris : un rôle ou un compte Oracle est commun à toute la base.
 - Les scripts 2 et 3 peuvent être relancés.
-- Ces scripts ont été exécutés avec le préfixe `ROLE_C6` dans `COOP_C6`. La forme des commandes ci-dessus a été vérifiée avec le script 4 seulement, en lecture : il signale bien les 13 droits manquants sur `COOP`.
+
+### Saisie du mot de passe
+
+`05_c6_creer_compte.sql` utilise la commande `PASSWORD` de SQL\*Plus. Le mot de passe n'est jamais copié dans une variable `&`, une chaîne ou un bloc PL/SQL.
+
+1. Le compte est créé verrouillé et sans mot de passe, avec son rôle.
+2. `PASSWORD` demande le mot de passe et sa confirmation.
+3. Si Oracle l'accepte, le compte est ouvert. Sinon il est supprimé et le script s'arrête en erreur.
+
+Si la saisie est interrompue, il reste un compte verrouillé, sans mot de passe : le supprimer avant de recommencer.
+
+**Caractères acceptés :** apostrophe, espace, accents, `€` et `& ; @ / \ $ % # ! ? * ( ) < > | ~ ^ - _ . , : [ ] { } = +` ainsi que l'accent grave. À la connexion avec SQL\*Plus, taper entre guillemets doubles un mot de passe qui contient un espace ou `@`.
+
+**Non pris en charge :** le guillemet double, et plus de 30 octets sur 11g (un caractère accentué en compte deux).
+
+**Correctif après revue.** La première version copiait la saisie dans le bloc avec `'&mdp'`. Trois défauts ont été reproduits sur les deux versions :
+
+- une apostrophe faisait échouer le bloc ;
+- `Aa1'||USER||'…` était **exécuté** : le compte recevait un autre mot de passe que celui saisi, sans message ;
+- même sans caractère spécial, le mot de passe restait lisible dans `V$SQL` pour un administrateur.
+
+Ces scripts ont été exécutés avec le préfixe `ROLE_C6` dans `COOP_C6`. La forme des commandes ci-dessus a été vérifiée avec le script 4 seulement, en lecture : il signale bien les 13 droits manquants sur `COOP`.
 
 ## 5. Tests
 
@@ -101,12 +122,17 @@ La quatrième commande demande le mot de passe sans l'afficher ; taper ensuite `
 | I. Journal d'audit | Lu par l'auditeur seul, modifiable par aucun compte métier | Conforme ; le compte `C6_OPERATEUR` y figure | `*_tests_c6.txt` |
 | J. Administration | `ORA-01031` pour créer un objet ou un compte ; transmission de rôle refusée | Conforme | `C6_06` |
 | K. Droits réels | 13 droits, liste exacte des objets accessibles, plus rien après `SET ROLE NONE` | Conforme | `C6_01`, `C6_03` |
+| L. Création de compte | Caractères spéciaux acceptés tels quels ; refus sans compte restant ; aucun secret affiché ou conservé | Conforme, connexion et rôle vérifiés | `C6_08`, `*_correctif_mdp_*.txt` |
 
-**Total : 196 contrôles réussis sur 26ai et 195 sur 11g**, plus la comparaison de la matrice. L'écart d'un contrôle vient de `LOCK TABLE` (section 6).
+**Total : 228 contrôles réussis sur chaque version**, plus la comparaison de la matrice : 196 sur les droits et 32 sur les mots de passe pour 26ai, 195 et 33 pour 11g.
+
+**Recherche des secrets.** Chaque mot de passe de test contient un jeton aléatoire unique. Il est recherché dans la sortie du script, `V$SQL`, l'audit Oracle de la dernière heure et les fichiers du test : aucun n'est retrouvé. Un texte témoin, lui, est bien retrouvé, ce qui prouve que la recherche fonctionne.
+
+Les captures `C6_01` à `C6_07` et les fichiers `*_tests_c6.txt` datent d'avant ce correctif, qui ne change ni les rôles, ni les vues, ni les droits. Les mêmes tests ont été relancés après : fichiers `*_correctif_mdp_2_apres.txt`.
 
 **Les tests savent échouer.** Trois droits abusifs ajoutés exprès sur 11g (`PUBLIC`, compte direct, privilège système) ont tous été signalés, par les tests et par la matrice. Sortie non conservée.
 
-**Non-régression :** C1, C2, C3, N1 à N3, C4 et C5 relancés avec succès sur les deux versions.
+**Non-régression :** C1, C2, C3, N1 à N3, C4 et C5 relancés avec succès sur les deux versions, avant le correctif des mots de passe. Il ne touche aucun de leurs scripts.
 
 ```powershell
 docker compose up -d --wait oracle
@@ -128,6 +154,8 @@ Le nettoyage s'appuie sur un registre qui note le nom **et le numéro interne** 
 ## 6. Limites
 
 - **Oracle 11g : un lecteur peut verrouiller une table.** Le droit `SELECT` autorise `LOCK TABLE` sur une vue, ce qui peut bloquer les réservations. Constaté sur 11g. Sur 26ai, `READ` l'empêche. Il n'y a pas d'équivalent sur 11g.
+- **Oracle 11g : guillemet double.** 11g l'accepte dans un mot de passe, alors que 26ai le refuse. Le compte est créé, mais SQL\*Plus ne permet pas de se connecter avec. Le script l'annonce avant la saisie, sans pouvoir le refuser, car il ne voit jamais le mot de passe.
+- **Saisie au clavier.** Les tests répondent aux invites par un programme. La saisie manuelle dans un terminal n'a pas été testée.
 - **Une vue ne protège que ce chemin d'accès.** Le propriétaire et les administrateurs voient tout. Un `GRANT` ajouté plus tard sur une table contournerait les vues : relancer `04_c6_verifier.sql` après tout changement.
 - **Aucun profil n'annule une commande.** Il n'existe pas de procédure d'annulation métier (voir C5). Cette opération reste réservée au propriétaire du schéma.
 - **L'opérateur est de confiance.** Il voit le nom de tous les clients et peut réserver pour n'importe lequel.

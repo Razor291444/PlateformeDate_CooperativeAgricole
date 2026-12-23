@@ -15,12 +15,14 @@ BEGIN
       FROM SYS.USER$
      WHERE name IN ('COOP_C6', 'C6_ANALYSTE', 'C6_AGENT_ANGERS', 'C6_AGENT_LAVAL', 'C6_OPERATEUR',
                     'C6_AUDITEUR', 'ROLE_C6_ANALYSTE', 'ROLE_C6_AGENT_SITE', 'ROLE_C6_OPERATEUR',
-                    'ROLE_C6_AUDITEUR');
+                    'ROLE_C6_AUDITEUR')
+        OR name LIKE 'C6\_MDP\_%' ESCAPE '\';
     IF v_pris IS NOT NULL THEN
         RAISE_APPLICATION_ERROR(-20955, 'Noms deja pris : ' || v_pris || '. Rien n''est cree.');
     END IF;
-    EXECUTE IMMEDIATE 'CREATE USER COOP_C6 IDENTIFIED BY "' || '&mdp'
-        || '" DEFAULT TABLESPACE USERS QUOTA UNLIMITED ON USERS';
+    -- Verrouille et sans mot de passe : c6_mdp_proprietaire.sql s'en charge.
+    EXECUTE IMMEDIATE 'CREATE USER COOP_C6 IDENTIFIED EXTERNALLY ACCOUNT LOCK
+                       DEFAULT TABLESPACE USERS QUOTA UNLIMITED ON USERS';
 END;
 /
 CREATE TABLE COOP_C6.ESSAI_C6_REGISTRE (
