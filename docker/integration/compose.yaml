@@ -1,0 +1,29 @@
+# integration : base Oracle NEUVE pour installer tout le projet (C8).
+# Reprend le service "oracle" de storage-data, meme image que le kit du cours, avec
+# un projet, un port, un volume et des mots de passe distincts.
+# Mode d'emploi : README.md.
+
+name: coop-integration
+
+services:
+  oracle:
+    extends:
+      file: ../storage-data/compose.yaml
+      service: oracle
+    environment:
+      MDP_ANALYSTE_COOP: ${MDP_ANALYSTE_COOP:?lancer preparer_env.ps1 ou completer .env}
+      MDP_AGENT_ANGERS: ${MDP_AGENT_ANGERS:?lancer preparer_env.ps1 ou completer .env}
+      MDP_AGENT_LAVAL: ${MDP_AGENT_LAVAL:?lancer preparer_env.ps1 ou completer .env}
+      MDP_AGENT_LE_MANS: ${MDP_AGENT_LE_MANS:?lancer preparer_env.ps1 ou completer .env}
+      MDP_OPERATEUR_COOP: ${MDP_OPERATEUR_COOP:?lancer preparer_env.ps1 ou completer .env}
+      MDP_AUDITEUR_COOP: ${MDP_AUDITEUR_COOP:?lancer preparer_env.ps1 ou completer .env}
+    volumes:
+      - ../../scripts:/projet/scripts:ro
+      - ./journal:/journal        # un fichier par etape, ignore par Git
+
+# Prefixes par le nom du projet : ni le reseau ni le volume de storage-data.
+networks:
+  storage-data: {}
+
+volumes:
+  oracle26ai-donnees:
