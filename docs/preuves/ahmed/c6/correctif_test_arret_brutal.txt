@@ -1,0 +1,23 @@
+Contenu : echec constate le 2026-12-23 pendant le bilan C7 (Oracle 26ai), puis correction du TEST d'arret brutal.
+Cause : pkill est absent des conteneurs ; SQL*Plus n'etait pas tue, sa saisie etait seulement coupee.
+
+== Extrait de la suite C6 en echec
+ECART arret brutal pendant PASSWORD : compte absent, inutilisable
+ECHEC C6 mots de passe : 1 ecart(s) sur 38 controles
+C6 : ECHEC
+
+== Test corrige, repete cinq fois : code de fin de SQL*Plus, etat du compte juste apres, puis une seconde lecture
+-- oracle (26ai)
+essai 1 : code 137, LOCKED, puis LOCKED
+essai 2 : code 137, LOCKED, puis LOCKED
+essai 3 : code 137, LOCKED, puis LOCKED
+essai 4 : code 137, LOCKED, puis LOCKED
+essai 5 : code 137, LOCKED, puis LOCKED
+Comptes et roles C6 restants : 0
+-- oracle11g
+essai 1 : code 137, LOCKED, puis LOCKED
+essai 2 : code 137, LOCKED, puis LOCKED
+essai 3 : code 137, LOCKED, puis LOCKED
+essai 4 : code 137, LOCKED, puis LOCKED
+essai 5 : code 137, LOCKED, puis LOCKED
+Comptes et roles C6 restants : 0

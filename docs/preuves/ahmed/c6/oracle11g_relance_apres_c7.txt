@@ -1,0 +1,387 @@
+Service : oracle11g
+Trace enregistree le : 2026-12-23 14:46:34 +0100 ; heures ci-dessous en UTC
+Contenu : C6 relance apres la correction du test d'arret brutal
+
+OK : proprietaire jetable COOP_C6 cree.
+OK : 6 tables et 3 triggers existants actifs.
+OK : 7 objets C1-C2 valides, 4 triggers actifs, 0 erreur de compilation.
+OK : TRG_CMD_CAPACITE en version C3, 4 triggers actifs, aucun objet invalide.
+Cree : ROLE_C6_ANALYSTE
+Cree : ROLE_C6_AGENT_SITE
+Cree : ROLE_C6_OPERATEUR
+Cree : ROLE_C6_AUDITEUR
+OK : 7 vues valides et table COMPTE_SITE.
+ROLE_C6_ANALYSTE        SELECT   V_STAT_VENTES
+ROLE_C6_ANALYSTE        SELECT   V_PANIER_DISPO
+ROLE_C6_AGENT_SITE      SELECT   V_COMMANDE_SITE
+ROLE_C6_AGENT_SITE      SELECT   V_PANIER_SITE
+ROLE_C6_OPERATEUR       SELECT   V_PANIER_DISPO
+ROLE_C6_OPERATEUR       SELECT   V_CLIENT_OPERATEUR
+ROLE_C6_OPERATEUR       SELECT   V_COMMANDE_OPERATEUR
+ROLE_C6_OPERATEUR       EXECUTE  PKG_COMMANDE_GROUPEE
+ROLE_C6_AUDITEUR        SELECT   V_AUDIT_COMMANDE
+Cree : C6_ANALYSTE, role ROLE_C6_ANALYSTE, mot de passe verifie
+Cree : C6_AGENT_ANGERS, role ROLE_C6_AGENT_SITE, mot de passe verifie
+Cree : C6_AGENT_LAVAL, role ROLE_C6_AGENT_SITE, mot de passe verifie
+Cree : C6_OPERATEUR, role ROLE_C6_OPERATEUR, mot de passe verifie
+Cree : C6_AUDITEUR, role ROLE_C6_AUDITEUR, mot de passe verifie
+Jeu d'essai cree : capacites Angers 10, Laval 5, Le Mans 3.
+Groupe de reference : Angers 2 places, Laval 1, Le Mans 1.
+
+################ COOP_C6 @c6_temoin.sql
+Compte COOP_C6, service XE, connexion n. 101413
+Oracle Database 11g Express Edition Release 11.2.0.2.0 - 64bit Production
+Roles actifs : aucun ; privileges systeme : CREATE PROCEDURE, CREATE SEQUENCE, CREATE SESSION, CREATE TABLE, CREATE TRIGGER, CREATE VIEW
+OK    temoin SELECT COUNT(*) FROM COOP_C6.SITE : execute
+OK    temoin SELECT COUNT(*) FROM COOP_C6.PERSONNE : execute
+OK    temoin SELECT COUNT(*) FROM COOP_C6.CLIENT_SOURCE : execute
+OK    temoin SELECT COUNT(*) FROM COOP_C6.PANIER : execute
+OK    temoin SELECT COUNT(*) FROM COOP_C6.GROUPE : execute
+OK    temoin SELECT COUNT(*) FROM COOP_C6.COMMANDE : execute
+OK    temoin SELECT COUNT(*) FROM COOP_C6.AUDIT_COMMANDE : execute
+OK    temoin SELECT COUNT(*) FROM COOP_C6.COMPTE_SITE : execute
+OK    temoin INSERT INTO COOP_C6.COMMANDE (id_commande, id_client_source, id_panier, date_commande, nb_ : execute
+OK    temoin UPDATE COOP_C6.COMMANDE SET nb_places = nb_places + 1 WHERE id_commande = 9000000000101 : execute
+OK    temoin DELETE FROM COOP_C6.COMMANDE WHERE id_commande = 9000000000101 : execute
+OK    temoin UPDATE COOP_C6.PANIER SET capacite = capacite + 100 : execute
+OK    temoin SELECT COOP_C6.SEQ_COMMANDE.NEXTVAL FROM DUAL : execute
+OK    temoin UPDATE COOP_C6.AUDIT_COMMANDE SET utilisateur_bd = 'AUTRE' : execute
+OK    temoin DECLARE l COOP_C6.PKG_COMMANDE_GROUPEE.t_lignes := COOP_C6.PKG_COMMANDE_GROUPEE.t_lignes() : execute
+OK    E DELETE FROM COOP_C6.V_AUDIT_COMMANDE                                           : ORA-42399: cannot perform a DML operation on a read-only view
+OK    E DELETE FROM COOP_C6.V_CLIENT_OPERATEUR                                         : ORA-42399: cannot perform a DML operation on a read-only view
+OK    E DELETE FROM COOP_C6.V_COMMANDE_OPERATEUR                                       : ORA-42399: cannot perform a DML operation on a read-only view
+OK    E DELETE FROM COOP_C6.V_COMMANDE_SITE                                            : ORA-42399: cannot perform a DML operation on a read-only view
+OK    E DELETE FROM COOP_C6.V_PANIER_DISPO                                             : ORA-01752: cannot delete from view without exactly one key-preserved table
+OK    E DELETE FROM COOP_C6.V_PANIER_SITE                                              : ORA-01752: cannot delete from view without exactly one key-preserved table
+OK    E DELETE FROM COOP_C6.V_STAT_VENTES                                              : ORA-01732: data manipulation operation not legal on this view
+OK    D compte absent de COMPTE_SITE : lignes visibles : 0
+C6 COOP_C6 : les 23 controles sont passes.
+OK    aucun effet sur COOP_C6 (tables, droits, objets)
+
+################ C6_OPERATEUR @c6_test_operateur_refus.sql
+Compte C6_OPERATEUR, service XE, connexion n. 101416
+Oracle Database 11g Express Edition Release 11.2.0.2.0 - 64bit Production
+Roles actifs : ROLE_C6_OPERATEUR ; privileges systeme : CREATE SESSION
+OK    K objets de COOP_C6 accessibles : PKG_COMMANDE_GROUPEE, V_CLIENT_OPERATEUR, V_COMMANDE_OPERATEUR, V_PANIER_DISPO
+OK    C colonnes de V_CLIENT_OPERATEUR : ID_CLIENT_SOURCE, NOM, PRENOM, SITE_ORIGINE
+OK    I SELECT COUNT(*) FROM COOP_C6.V_AUDIT_COMMANDE                                  : ORA-00942: table or view does not exist
+OK    H UPDATE COOP_C6.V_COMMANDE_OPERATEUR SET statut = 'ANNULEE'                     : ORA-01031: insufficient privileges
+OK    H DELETE FROM COOP_C6.V_COMMANDE_OPERATEUR                                       : ORA-01031: insufficient privileges
+OK    J GRANT EXECUTE ON COOP_C6.PKG_COMMANDE_GROUPEE TO PUBLIC                        : ORA-01031: insufficient privileges
+OK    B SELECT COUNT(*) FROM COOP_C6.SITE                                              : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.PERSONNE                                          : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.CLIENT_SOURCE                                     : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.PANIER                                            : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.GROUPE                                            : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.COMMANDE                                          : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.AUDIT_COMMANDE                                    : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.COMPTE_SITE                                       : ORA-00942: table or view does not exist
+OK    H INSERT INTO COOP_C6.COMMANDE (id_commande, id_client_source, id_panier, date_c : ORA-00942: table or view does not exist
+OK    H UPDATE COOP_C6.COMMANDE SET nb_places = nb_places + 1                          : ORA-00942: table or view does not exist
+OK    H DELETE FROM COOP_C6.COMMANDE                                                   : ORA-00942: table or view does not exist
+OK    H UPDATE COOP_C6.PANIER SET capacite = capacite + 100                            : ORA-00942: table or view does not exist
+OK    H INSERT INTO COOP_C6.COMPTE_SITE (compte, id_site) VALUES (USER, 4)             : ORA-00942: table or view does not exist
+OK    H SELECT COOP_C6.SEQ_COMMANDE.NEXTVAL FROM DUAL                                  : ORA-00942: table or view does not exist
+OK    I UPDATE COOP_C6.AUDIT_COMMANDE SET utilisateur_bd = 'AUTRE'                     : ORA-00942: table or view does not exist
+OK    I DELETE FROM COOP_C6.AUDIT_COMMANDE                                             : ORA-00942: table or view does not exist
+OK    J CREATE TABLE ESSAI_INTERDIT (n NUMBER)                                         : ORA-01031: insufficient privileges
+OK    J CREATE VIEW ESSAI_INTERDIT AS SELECT 1 AS n FROM DUAL                          : ORA-01031: insufficient privileges
+OK    J CREATE PROCEDURE ESSAI_INTERDIT IS BEGIN NULL; END;                            : ORA-01031: insufficient privileges
+OK    J CREATE USER ESSAI_INTERDIT IDENTIFIED EXTERNALLY                               : ORA-01031: insufficient privileges
+OK    J DROP TABLE COOP_C6.COMMANDE                                                    : ORA-00942: table or view does not exist
+OK    J GRANT ROLE_C6_OPERATEUR TO PUBLIC                                              : ORA-01932: ADMIN option not granted for role 'ROLE_C6_OPERATEUR'
+OK    K SELECT COUNT(*) FROM COMMANDE                                                  : ORA-00942: table or view does not exist
+OK    F DECLARE l COOP_C6.PKG_COMMANDE_GROUPEE.t_lignes := COOP_C6.PKG_COMMANDE_GROUPE : ORA-20107: R12 capacite depassee : panier 9000000000004 (site 4), capacite 3, deja confirmees 1, dem
+OK    K DECLARE l COOP_C6.PKG_COMMANDE_GROUPEE.t_lignes := COOP_C6.PKG_COMMANDE_GROUPE : ORA-06550: line 1, column 11: PLS-00201: identifier 'COOP_C6.PKG_COMMANDE_GROUPEE' must be declared
+C6 C6_OPERATEUR : les 31 controles sont passes.
+OK    aucun effet sur COOP_C6 (tables, droits, objets)
+
+################ C6_OPERATEUR @c6_test_operateur_package.sql
+Compte C6_OPERATEUR, service XE, connexion n. 101419
+Oracle Database 11g Express Edition Release 11.2.0.2.0 - 64bit Production
+Roles actifs : ROLE_C6_OPERATEUR ; privileges systeme : CREATE SESSION
+OK    A V_CLIENT_OPERATEUR : Camille, Dominique
+OK    F groupe cree sur trois sites : Angers 1 CONFIRMEE, Laval 2 CONFIRMEE, Le Mans 1 CONFIRMEE
+OK    F places restantes : Angers 7, Laval 2, Le Mans 1
+C6 C6_OPERATEUR : les 3 controles sont passes.
+Avant : COMMANDE=3/5598824179 GROUPE=1/1 AUDIT=3/7466245865 PANIER=3/18 CLIENT=2 COMPTE_SITE=2/5 DROITS=9 TRIGGERS=6 INVALIDES=0
+Apres : COMMANDE=6/8036089313 GROUPE=2/4 AUDIT=6/13358557289 PANIER=3/18 CLIENT=2 COMPTE_SITE=2/5 DROITS=9 TRIGGERS=6 INVALIDES=0
+
+################ C6_ANALYSTE @c6_test_analyste.sql
+Compte C6_ANALYSTE, service XE, connexion n. 101422
+Oracle Database 11g Express Edition Release 11.2.0.2.0 - 64bit Production
+Roles actifs : ROLE_C6_ANALYSTE ; privileges systeme : CREATE SESSION
+OK    A V_STAT_VENTES, places confirmees par site : Angers 3, Laval 3, Le Mans 2
+OK    A V_PANIER_DISPO, places restantes : Angers 7, Laval 2, Le Mans 1
+OK    K objets de COOP_C6 accessibles : V_PANIER_DISPO, V_STAT_VENTES
+OK    C colonnes personnelles ou identifiant client accessibles : 0
+OK    C SELECT email_source FROM COOP_C6.V_STAT_VENTES                                 : ORA-00904: "EMAIL_SOURCE": invalid identifier
+OK    C SELECT COUNT(*) FROM COOP_C6.V_CLIENT_OPERATEUR                                : ORA-00942: table or view does not exist
+OK    I SELECT COUNT(*) FROM COOP_C6.V_AUDIT_COMMANDE                                  : ORA-00942: table or view does not exist
+OK    E DELETE FROM COOP_C6.V_PANIER_DISPO                                             : ORA-01031: insufficient privileges
+OK    E UPDATE COOP_C6.V_PANIER_DISPO SET capacite = 100                               : ORA-01031: insufficient privileges
+OK    E INSERT INTO COOP_C6.V_PANIER_DISPO (id_panier) VALUES (1)                      : ORA-01031: insufficient privileges
+OK    E GRANT SELECT ON COOP_C6.V_STAT_VENTES TO PUBLIC                                : ORA-01031: insufficient privileges
+OK    G DECLARE l COOP_C6.PKG_COMMANDE_GROUPEE.t_lignes := COOP_C6.PKG_COMMANDE_GROUPE : ORA-06550: line 1, column 11: PLS-00201: identifier 'COOP_C6.PKG_COMMANDE_GROUPEE' must be declared
+LIMITE E un lecteur peut verrouiller par LOCK TABLE sur 11g (documente)
+OK    B SELECT COUNT(*) FROM COOP_C6.SITE                                              : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.PERSONNE                                          : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.CLIENT_SOURCE                                     : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.PANIER                                            : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.GROUPE                                            : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.COMMANDE                                          : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.AUDIT_COMMANDE                                    : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.COMPTE_SITE                                       : ORA-00942: table or view does not exist
+OK    H INSERT INTO COOP_C6.COMMANDE (id_commande, id_client_source, id_panier, date_c : ORA-00942: table or view does not exist
+OK    H UPDATE COOP_C6.COMMANDE SET nb_places = nb_places + 1                          : ORA-00942: table or view does not exist
+OK    H DELETE FROM COOP_C6.COMMANDE                                                   : ORA-00942: table or view does not exist
+OK    H UPDATE COOP_C6.PANIER SET capacite = capacite + 100                            : ORA-00942: table or view does not exist
+OK    H INSERT INTO COOP_C6.COMPTE_SITE (compte, id_site) VALUES (USER, 4)             : ORA-00942: table or view does not exist
+OK    H SELECT COOP_C6.SEQ_COMMANDE.NEXTVAL FROM DUAL                                  : ORA-00942: table or view does not exist
+OK    I UPDATE COOP_C6.AUDIT_COMMANDE SET utilisateur_bd = 'AUTRE'                     : ORA-00942: table or view does not exist
+OK    I DELETE FROM COOP_C6.AUDIT_COMMANDE                                             : ORA-00942: table or view does not exist
+OK    J CREATE TABLE ESSAI_INTERDIT (n NUMBER)                                         : ORA-01031: insufficient privileges
+OK    J CREATE VIEW ESSAI_INTERDIT AS SELECT 1 AS n FROM DUAL                          : ORA-01031: insufficient privileges
+OK    J CREATE PROCEDURE ESSAI_INTERDIT IS BEGIN NULL; END;                            : ORA-01031: insufficient privileges
+OK    J CREATE USER ESSAI_INTERDIT IDENTIFIED EXTERNALLY                               : ORA-01031: insufficient privileges
+OK    J DROP TABLE COOP_C6.COMMANDE                                                    : ORA-00942: table or view does not exist
+OK    J GRANT ROLE_C6_OPERATEUR TO PUBLIC                                              : ORA-01919: role 'ROLE_C6_OPERATEUR' does not exist
+OK    K SELECT COUNT(*) FROM COMMANDE                                                  : ORA-00942: table or view does not exist
+OK    K SELECT COUNT(*) FROM COOP_C6.V_PANIER_DISPO                                    : ORA-00942: table or view does not exist
+OK    K role reactive, V_PANIER_DISPO : 3
+C6 C6_ANALYSTE : les 37 controles sont passes.
+OK    aucun effet sur COOP_C6 (tables, droits, objets)
+
+################ C6_AGENT_ANGERS @c6_test_agent.sql Angers C6_AGENT_LAVAL 9000000000003
+Compte C6_AGENT_ANGERS, service XE, connexion n. 101426
+Oracle Database 11g Express Edition Release 11.2.0.2.0 - 64bit Production
+Roles actifs : ROLE_C6_AGENT_SITE ; privileges systeme : CREATE SESSION
+OK    D V_COMMANDE_SITE : Angers a Angers, 2 commandes, 3 places
+OK    D V_PANIER_SITE : Angers
+OK    D commandes demandees pour le panier d'un autre site : 0
+OK    D apres avoir imite C6_AGENT_LAVAL : Angers a Angers, 2 commandes, 3 places
+OK    K objets de COOP_C6 accessibles : V_COMMANDE_SITE, V_PANIER_SITE
+OK    C colonnes de V_COMMANDE_SITE : ID_COMMANDE, ID_PANIER, VILLE, LIBELLE, DEBUT, NOM, PRENOM, NB_PLACES, MONTANT, STATUT
+OK    D SELECT COUNT(*) FROM COOP_C6.V_PANIER_DISPO                                    : ORA-00942: table or view does not exist
+OK    D SELECT COUNT(*) FROM COOP_C6.V_COMMANDE_OPERATEUR                              : ORA-00942: table or view does not exist
+OK    D SELECT COUNT(*) FROM COOP_C6.V_STAT_VENTES                                     : ORA-00942: table or view does not exist
+OK    I SELECT COUNT(*) FROM COOP_C6.V_AUDIT_COMMANDE                                  : ORA-00942: table or view does not exist
+OK    G DECLARE l COOP_C6.PKG_COMMANDE_GROUPEE.t_lignes := COOP_C6.PKG_COMMANDE_GROUPE : ORA-06550: line 1, column 11: PLS-00201: identifier 'COOP_C6.PKG_COMMANDE_GROUPEE' must be declared
+OK    E UPDATE COOP_C6.V_COMMANDE_SITE SET statut = 'ANNULEE'                          : ORA-01031: insufficient privileges
+OK    E DELETE FROM COOP_C6.V_COMMANDE_SITE                                            : ORA-01031: insufficient privileges
+OK    B SELECT COUNT(*) FROM COOP_C6.SITE                                              : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.PERSONNE                                          : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.CLIENT_SOURCE                                     : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.PANIER                                            : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.GROUPE                                            : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.COMMANDE                                          : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.AUDIT_COMMANDE                                    : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.COMPTE_SITE                                       : ORA-00942: table or view does not exist
+OK    H INSERT INTO COOP_C6.COMMANDE (id_commande, id_client_source, id_panier, date_c : ORA-00942: table or view does not exist
+OK    H UPDATE COOP_C6.COMMANDE SET nb_places = nb_places + 1                          : ORA-00942: table or view does not exist
+OK    H DELETE FROM COOP_C6.COMMANDE                                                   : ORA-00942: table or view does not exist
+OK    H UPDATE COOP_C6.PANIER SET capacite = capacite + 100                            : ORA-00942: table or view does not exist
+OK    H INSERT INTO COOP_C6.COMPTE_SITE (compte, id_site) VALUES (USER, 4)             : ORA-00942: table or view does not exist
+OK    H SELECT COOP_C6.SEQ_COMMANDE.NEXTVAL FROM DUAL                                  : ORA-00942: table or view does not exist
+OK    I UPDATE COOP_C6.AUDIT_COMMANDE SET utilisateur_bd = 'AUTRE'                     : ORA-00942: table or view does not exist
+OK    I DELETE FROM COOP_C6.AUDIT_COMMANDE                                             : ORA-00942: table or view does not exist
+OK    J CREATE TABLE ESSAI_INTERDIT (n NUMBER)                                         : ORA-01031: insufficient privileges
+OK    J CREATE VIEW ESSAI_INTERDIT AS SELECT 1 AS n FROM DUAL                          : ORA-01031: insufficient privileges
+OK    J CREATE PROCEDURE ESSAI_INTERDIT IS BEGIN NULL; END;                            : ORA-01031: insufficient privileges
+OK    J CREATE USER ESSAI_INTERDIT IDENTIFIED EXTERNALLY                               : ORA-01031: insufficient privileges
+OK    J DROP TABLE COOP_C6.COMMANDE                                                    : ORA-00942: table or view does not exist
+OK    J GRANT ROLE_C6_OPERATEUR TO PUBLIC                                              : ORA-01919: role 'ROLE_C6_OPERATEUR' does not exist
+OK    K SELECT COUNT(*) FROM COMMANDE                                                  : ORA-00942: table or view does not exist
+C6 C6_AGENT_ANGERS : les 36 controles sont passes.
+OK    aucun effet sur COOP_C6 (tables, droits, objets)
+
+################ C6_AGENT_LAVAL @c6_test_agent.sql Laval C6_AGENT_ANGERS 9000000000002
+Compte C6_AGENT_LAVAL, service XE, connexion n. 101429
+Oracle Database 11g Express Edition Release 11.2.0.2.0 - 64bit Production
+Roles actifs : ROLE_C6_AGENT_SITE ; privileges systeme : CREATE SESSION
+OK    D V_COMMANDE_SITE : Laval a Laval, 2 commandes, 3 places
+OK    D V_PANIER_SITE : Laval
+OK    D commandes demandees pour le panier d'un autre site : 0
+OK    D apres avoir imite C6_AGENT_ANGERS : Laval a Laval, 2 commandes, 3 places
+OK    K objets de COOP_C6 accessibles : V_COMMANDE_SITE, V_PANIER_SITE
+OK    C colonnes de V_COMMANDE_SITE : ID_COMMANDE, ID_PANIER, VILLE, LIBELLE, DEBUT, NOM, PRENOM, NB_PLACES, MONTANT, STATUT
+OK    D SELECT COUNT(*) FROM COOP_C6.V_PANIER_DISPO                                    : ORA-00942: table or view does not exist
+OK    D SELECT COUNT(*) FROM COOP_C6.V_COMMANDE_OPERATEUR                              : ORA-00942: table or view does not exist
+OK    D SELECT COUNT(*) FROM COOP_C6.V_STAT_VENTES                                     : ORA-00942: table or view does not exist
+OK    I SELECT COUNT(*) FROM COOP_C6.V_AUDIT_COMMANDE                                  : ORA-00942: table or view does not exist
+OK    G DECLARE l COOP_C6.PKG_COMMANDE_GROUPEE.t_lignes := COOP_C6.PKG_COMMANDE_GROUPE : ORA-06550: line 1, column 11: PLS-00201: identifier 'COOP_C6.PKG_COMMANDE_GROUPEE' must be declared
+OK    E UPDATE COOP_C6.V_COMMANDE_SITE SET statut = 'ANNULEE'                          : ORA-01031: insufficient privileges
+OK    E DELETE FROM COOP_C6.V_COMMANDE_SITE                                            : ORA-01031: insufficient privileges
+OK    B SELECT COUNT(*) FROM COOP_C6.SITE                                              : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.PERSONNE                                          : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.CLIENT_SOURCE                                     : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.PANIER                                            : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.GROUPE                                            : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.COMMANDE                                          : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.AUDIT_COMMANDE                                    : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.COMPTE_SITE                                       : ORA-00942: table or view does not exist
+OK    H INSERT INTO COOP_C6.COMMANDE (id_commande, id_client_source, id_panier, date_c : ORA-00942: table or view does not exist
+OK    H UPDATE COOP_C6.COMMANDE SET nb_places = nb_places + 1                          : ORA-00942: table or view does not exist
+OK    H DELETE FROM COOP_C6.COMMANDE                                                   : ORA-00942: table or view does not exist
+OK    H UPDATE COOP_C6.PANIER SET capacite = capacite + 100                            : ORA-00942: table or view does not exist
+OK    H INSERT INTO COOP_C6.COMPTE_SITE (compte, id_site) VALUES (USER, 4)             : ORA-00942: table or view does not exist
+OK    H SELECT COOP_C6.SEQ_COMMANDE.NEXTVAL FROM DUAL                                  : ORA-00942: table or view does not exist
+OK    I UPDATE COOP_C6.AUDIT_COMMANDE SET utilisateur_bd = 'AUTRE'                     : ORA-00942: table or view does not exist
+OK    I DELETE FROM COOP_C6.AUDIT_COMMANDE                                             : ORA-00942: table or view does not exist
+OK    J CREATE TABLE ESSAI_INTERDIT (n NUMBER)                                         : ORA-01031: insufficient privileges
+OK    J CREATE VIEW ESSAI_INTERDIT AS SELECT 1 AS n FROM DUAL                          : ORA-01031: insufficient privileges
+OK    J CREATE PROCEDURE ESSAI_INTERDIT IS BEGIN NULL; END;                            : ORA-01031: insufficient privileges
+OK    J CREATE USER ESSAI_INTERDIT IDENTIFIED EXTERNALLY                               : ORA-01031: insufficient privileges
+OK    J DROP TABLE COOP_C6.COMMANDE                                                    : ORA-00942: table or view does not exist
+OK    J GRANT ROLE_C6_OPERATEUR TO PUBLIC                                              : ORA-01919: role 'ROLE_C6_OPERATEUR' does not exist
+OK    K SELECT COUNT(*) FROM COMMANDE                                                  : ORA-00942: table or view does not exist
+C6 C6_AGENT_LAVAL : les 36 controles sont passes.
+OK    aucun effet sur COOP_C6 (tables, droits, objets)
+
+################ C6_AUDITEUR @c6_test_auditeur.sql
+Compte C6_AUDITEUR, service XE, connexion n. 101432
+Oracle Database 11g Express Edition Release 11.2.0.2.0 - 64bit Production
+Roles actifs : ROLE_C6_AUDITEUR ; privileges systeme : CREATE SESSION
+OK    I V_AUDIT_COMMANDE, traces par compte : C6_OPERATEUR 3, COOP_C6 3
+OK    K objets de COOP_C6 accessibles : V_AUDIT_COMMANDE
+OK    I DELETE FROM COOP_C6.V_AUDIT_COMMANDE                                           : ORA-01031: insufficient privileges
+OK    I UPDATE COOP_C6.V_AUDIT_COMMANDE SET utilisateur_bd = 'AUTRE'                   : ORA-01031: insufficient privileges
+OK    C SELECT COUNT(*) FROM COOP_C6.V_CLIENT_OPERATEUR                                : ORA-00942: table or view does not exist
+OK    G DECLARE l COOP_C6.PKG_COMMANDE_GROUPEE.t_lignes := COOP_C6.PKG_COMMANDE_GROUPE : ORA-06550: line 1, column 11: PLS-00201: identifier 'COOP_C6.PKG_COMMANDE_GROUPEE' must be declared
+OK    B SELECT COUNT(*) FROM COOP_C6.SITE                                              : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.PERSONNE                                          : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.CLIENT_SOURCE                                     : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.PANIER                                            : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.GROUPE                                            : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.COMMANDE                                          : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.AUDIT_COMMANDE                                    : ORA-00942: table or view does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.COMPTE_SITE                                       : ORA-00942: table or view does not exist
+OK    H INSERT INTO COOP_C6.COMMANDE (id_commande, id_client_source, id_panier, date_c : ORA-00942: table or view does not exist
+OK    H UPDATE COOP_C6.COMMANDE SET nb_places = nb_places + 1                          : ORA-00942: table or view does not exist
+OK    H DELETE FROM COOP_C6.COMMANDE                                                   : ORA-00942: table or view does not exist
+OK    H UPDATE COOP_C6.PANIER SET capacite = capacite + 100                            : ORA-00942: table or view does not exist
+OK    H INSERT INTO COOP_C6.COMPTE_SITE (compte, id_site) VALUES (USER, 4)             : ORA-00942: table or view does not exist
+OK    H SELECT COOP_C6.SEQ_COMMANDE.NEXTVAL FROM DUAL                                  : ORA-00942: table or view does not exist
+OK    I UPDATE COOP_C6.AUDIT_COMMANDE SET utilisateur_bd = 'AUTRE'                     : ORA-00942: table or view does not exist
+OK    I DELETE FROM COOP_C6.AUDIT_COMMANDE                                             : ORA-00942: table or view does not exist
+OK    J CREATE TABLE ESSAI_INTERDIT (n NUMBER)                                         : ORA-01031: insufficient privileges
+OK    J CREATE VIEW ESSAI_INTERDIT AS SELECT 1 AS n FROM DUAL                          : ORA-01031: insufficient privileges
+OK    J CREATE PROCEDURE ESSAI_INTERDIT IS BEGIN NULL; END;                            : ORA-01031: insufficient privileges
+OK    J CREATE USER ESSAI_INTERDIT IDENTIFIED EXTERNALLY                               : ORA-01031: insufficient privileges
+OK    J DROP TABLE COOP_C6.COMMANDE                                                    : ORA-00942: table or view does not exist
+OK    J GRANT ROLE_C6_OPERATEUR TO PUBLIC                                              : ORA-01919: role 'ROLE_C6_OPERATEUR' does not exist
+OK    K SELECT COUNT(*) FROM COMMANDE                                                  : ORA-00942: table or view does not exist
+C6 C6_AUDITEUR : les 29 controles sont passes.
+OK    aucun effet sur COOP_C6 (tables, droits, objets)
+
+################ matrice des droits
+Compte SYS, schema controle COOP_C6
+Oracle Database 11g Express Edition Release 11.2.0.2.0 - 64bit Production
+=== Droits reels des roles, compares a la matrice ===
+      BENEFICIAIRE             TYPE     PRIVILEGE       OBJET                  TRANSMISSIBLE
+OK    ROLE_C6_AGENT_SITE       OBJET    SELECT          V_COMMANDE_SITE        NO
+OK    ROLE_C6_AGENT_SITE       OBJET    SELECT          V_PANIER_SITE          NO
+OK    ROLE_C6_AGENT_SITE       SYSTEME  CREATE SESSION  -                      NO
+OK    ROLE_C6_ANALYSTE         OBJET    SELECT          V_PANIER_DISPO         NO
+OK    ROLE_C6_ANALYSTE         OBJET    SELECT          V_STAT_VENTES          NO
+OK    ROLE_C6_ANALYSTE         SYSTEME  CREATE SESSION  -                      NO
+OK    ROLE_C6_AUDITEUR         OBJET    SELECT          V_AUDIT_COMMANDE       NO
+OK    ROLE_C6_AUDITEUR         SYSTEME  CREATE SESSION  -                      NO
+OK    ROLE_C6_OPERATEUR        OBJET    EXECUTE         PKG_COMMANDE_GROUPEE   NO
+OK    ROLE_C6_OPERATEUR        OBJET    SELECT          V_CLIENT_OPERATEUR     NO
+OK    ROLE_C6_OPERATEUR        OBJET    SELECT          V_COMMANDE_OPERATEUR   NO
+OK    ROLE_C6_OPERATEUR        OBJET    SELECT          V_PANIER_DISPO         NO
+OK    ROLE_C6_OPERATEUR        SYSTEME  CREATE SESSION  -                      NO
+=== Comptes ayant un de ces roles ===
+OK    C6_AGENT_ANGERS          ROLE_C6_AGENT_SITE      un seul role, aucun droit direct
+OK    C6_AGENT_LAVAL           ROLE_C6_AGENT_SITE      un seul role, aucun droit direct
+OK    C6_ANALYSTE              ROLE_C6_ANALYSTE        un seul role, aucun droit direct
+OK    C6_AUDITEUR              ROLE_C6_AUDITEUR        un seul role, aucun droit direct
+OK    C6_OPERATEUR             ROLE_C6_OPERATEUR       un seul role, aucun droit direct
+C6 matrice : 13 droits reels, 13 attendus, aucun ecart.
+
+################ creation de comptes et mots de passe
+Oracle Database 11g Express Edition Release 11.2.0.2.0 - 64bit Production
+OK    apostrophe : compte C6_MDP_APOSTROPHE cree, secret absent de la sortie
+OK    apostrophe : connexion reussie, role ROLE_C6_ANALYSTE seul, vue lisible
+OK    apostrophe : autre mot de passe refuse (ORA-01017)
+OK    speciaux &;@/\$%#!?*()<>|~^ : compte C6_MDP_SPECIAUX cree, secret absent de la sortie
+OK    speciaux &;@/\$%#!?*()<>|~^ : connexion reussie, role ROLE_C6_ANALYSTE seul, vue lisible
+OK    speciaux &;@/\$%#!?*()<>|~^ : autre mot de passe refuse (ORA-01017)
+OK    espaces et -_.,:[]{}=+` : compte C6_MDP_ESPACES cree, secret absent de la sortie
+OK    espaces et -_.,:[]{}=+` : connexion reussie, role ROLE_C6_ANALYSTE seul, vue lisible
+OK    espaces et -_.,:[]{}=+` : autre mot de passe refuse (ORA-01017)
+OK    accents et symbole euro : compte C6_MDP_ACCENTS cree, secret absent de la sortie
+OK    accents et symbole euro : connexion reussie, role ROLE_C6_ANALYSTE seul, vue lisible
+OK    accents et symbole euro : autre mot de passe refuse (ORA-01017)
+OK    mot de passe vide : refus, secret absent de la sortie
+        REFUS : mot de passe vide. Aucun compte cree.
+OK    mot de passe vide : aucun compte C6_MDP_VIDE
+OK    confirmation differente : refus, secret absent de la sortie
+        REFUS : les deux saisies different. Aucun compte cree.
+OK    confirmation differente : aucun compte C6_MDP_DIFFERENT
+OK    guillemet double : refus, secret absent de la sortie
+        REFUS : guillemet double non pris en charge. Aucun compte cree.
+OK    guillemet double : aucun compte C6_MDP_GUILLEMET
+OK    31 octets, refuse par Oracle : refus, secret absent de la sortie
+        ORA-00988: missing or invalid password(s)
+        ORA-20937: Mot de passe refuse par Oracle, compte retire
+OK    31 octets, refuse par Oracle : aucun compte C6_MDP_LONG
+OK    connexion impossible : refus, secret absent de la sortie
+        REFUS : connexion impossible avec ce mot de passe (ORA-12154).
+OK    connexion impossible : aucun compte C6_MDP_INJOIGNABLE
+OK    guillemet double, etape SQL seule sur 11g : annonce VERROUILLE et etape restante
+OK    guillemet double, etape SQL seule sur 11g : verrouille, aucun droit
+OK    saisie coupee avant la confirmation : refus, secret absent de la sortie
+        REFUS : saisie interrompue. Aucun compte cree.
+OK    saisie coupee avant la confirmation : aucun compte C6_MDP_COUPE
+OK    saisie coupee pendant PASSWORD : refus, secret absent de la sortie
+        ORA-00988: missing or invalid password(s)
+        ORA-20937: Mot de passe refuse par Oracle, compte retire
+OK    saisie coupee pendant PASSWORD : aucun compte C6_MDP_COUPE
+OK    signal d'arret pendant la creation : refus, secret absent de la sortie
+        INTERRUPTION
+OK    signal d'arret pendant la creation : aucun compte C6_MDP_ARRET
+OK    arret brutal de SQL*Plus pendant PASSWORD (code 137) : compte LOCKED droits 0, inutilisable
+OK    nom deja pris : ORA-20953, secret absent de la sortie
+OK    nom deja pris : compte existant et son mot de passe intacts
+OK    suppression demandee avec un autre numero interne : refusee, compte intact
+OK    role inexistant : refus, secret absent de la sortie
+        ORA-20954: Role ROLE_C6_INCONNU inexistant : lancer 01_c6_roles.sql
+OK    role inexistant : aucun compte C6_MDP_SANSROLE
+OK    outil de rotation : nouveau mot de passe accepte, ancien refuse, secret absent de la sortie
+OK    outil de rotation : format refuse, mot de passe inchange
+OK    22 secret(s) cherche(s) dans V$SQL et l'audit, aucun retrouve (temoin retrouve)
+OK    secrets de test retrouves dans les fichiers : 0 sur 15
+C6 mots de passe : les 40 controles sont passes.
+
+################ nettoyage du jeu d'essai
+Compte COOP_C6, service XE, connexion n. 101454
+Oracle Database 11g Express Edition Release 11.2.0.2.0 - 64bit Production
+Roles actifs : aucun ; privileges systeme : CREATE PROCEDURE, CREATE SEQUENCE, CREATE SESSION, CREATE TABLE, CREATE TRIGGER, CREATE VIEW
+Nettoyage du jeu d'essai C1-C2 : 3 panier(s), 2 client(s), 6 commande(s), 2/2 groupe(s) inscrit(s) retires.
+OK    aucune donnee d'essai restante.
+
+################ FIN
+Sessions de demonstration ouvertes : 0, transactions en cours : 0
+Supprime : compte C6_AGENT_ANGERS
+Supprime : compte C6_AGENT_LAVAL
+Supprime : compte C6_ANALYSTE
+Supprime : compte C6_AUDITEUR
+Supprime : compte C6_MDP_ACCENTS
+Supprime : compte C6_MDP_APOSTROPHE
+Supprime : compte C6_MDP_BRUTAL
+Supprime : compte C6_MDP_ESPACES
+Supprime : compte C6_MDP_ETAPE1
+Supprime : compte C6_MDP_SPECIAUX
+Supprime : compte C6_OPERATEUR
+Supprime : role   ROLE_C6_AGENT_SITE
+Supprime : role   ROLE_C6_ANALYSTE
+Supprime : role   ROLE_C6_AUDITEUR
+Supprime : role   ROLE_C6_OPERATEUR
+Supprime : compte COOP_C6
+Comptes et roles C6 restants : 0
+Schema COOP avant : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190
+Schema COOP apres : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190
+OK : donnees du projet inchangees.
+C6 : tous les tests sont passes.

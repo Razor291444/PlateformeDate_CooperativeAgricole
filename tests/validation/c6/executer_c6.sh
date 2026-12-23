@@ -176,11 +176,15 @@ mots_de_passe() {
   kill -TERM $pid; wait $pid; code=$?
   refuse C6_MDP_ARRET "signal d'arret pendant la creation" INTERRUPTION $code "$(cat /tmp/c6/arret.log)"
   # Arret brutal pendant PASSWORD : rien ne peut nettoyer, mais rien n'est utilisable.
+  # exec : $pid est SQL*Plus lui-meme. Le tube reste ouvert jusqu'apres sa mort, sinon
+  # il verrait une fin de saisie et retirerait son compte normalement.
   mkfifo /tmp/c6/tube 2>/dev/null; sleep 30 > /tmp/c6/tube & i=$!
-  admin @$SECURITE/05_c6_creer_compte.sql C6_MDP_BRUTAL ROLE_C6_ANALYSTE < /tmp/c6/tube > /dev/null 2>&1 & pid=$!
+  ( [ -n "$PDB_ADMIN" ] && export ORACLE_PDB_SID=$PDB_ADMIN
+    exec sqlplus -s / as sysdba @$SECURITE/05_c6_creer_compte.sql C6_MDP_BRUTAL ROLE_C6_ANALYSTE ) < /tmp/c6/tube > /dev/null 2>&1 & pid=$!
   for n in $(seq 1 60); do [ "$(etat C6_MDP_BRUTAL)" = absent ] || break; done
-  pkill -KILL -P $pid 2>/dev/null; kill -KILL $pid $i 2>/dev/null; wait $pid $i 2>/dev/null
-  t=$(etat C6_MDP_BRUTAL); [[ "$t" == *" LOCKED droits 0" ]]; constat $? "arret brutal pendant PASSWORD : compte ${t#* }, inutilisable"
+  kill -KILL $pid 2>/dev/null; wait $pid 2>/dev/null; code=$?; kill $i 2>/dev/null; wait $i 2>/dev/null
+  t=$(etat C6_MDP_BRUTAL); [ $code = 137 ] && [[ "$t" == *" LOCKED droits 0" ]]
+  constat $? "arret brutal de SQL*Plus pendant PASSWORD (code $code) : compte ${t#* }, inutilisable"
   [ "$t" = absent ] || inscrire C6_MDP_BRUTAL
 
   # Erreurs avant toute creation, et comptes existants.
