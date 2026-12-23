@@ -1,6 +1,7 @@
 #!/bin/bash
 # Dans le conteneur Oracle, avec le compte du projet :
 #   bash /outils/executer_sql.sh tests/validation/xxx.sql   execute un script du depot
+#   bash /outils/executer_sql.sh sql/xxx.sql PARAM         le meme, avec parametres
 #   bash /outils/executer_sql.sh                            ouvre une session SQL*Plus
 set -euo pipefail
 export NLS_LANG=AMERICAN_AMERICA.AL32UTF8
@@ -15,4 +16,5 @@ if [ ! -f "$script" ]; then
   exit 1
 fi
 cd "$(dirname "$script")"     # les scripts s'appellent entre eux avec @@
-exec sqlplus -L -s "$connexion" "@$(basename "$script")" </dev/null
+shift
+exec sqlplus -L -s "$connexion" "@$(basename "$script")" "$@" </dev/null
