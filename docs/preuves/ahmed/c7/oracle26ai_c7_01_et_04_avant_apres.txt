@@ -1,0 +1,121 @@
+Service : oracle
+Trace enregistree le : 2026-12-23 14:37:38 +0100 ; heures ci-dessous en UTC
+Contenu : demonstrations c7_01 et c7_04, reexecutees juste apres les captures
+
+Droits abusifs : GRANT
+
+================ AVANT activation
+
+COMPTE           SERVICE    VERSION                                                                                   
+---------------- ---------- --------------------------------------------------                                        
+C7_AGENT_ANGERS  freepdb1   Oracle AI Database 26ai Free Release 23.26.4.0.0 -                                        
+
+1 row selected.
+
+13:37:44 C7_AGENT_ANGERS> @@&demo..sql
+13:37:44 C7_AGENT_ANGERS> -- C7 : meme compte, memes droits, memes requetes, avant puis apres activation
+13:37:44 C7_AGENT_ANGERS> SET FEEDBACK 1
+13:37:44 C7_AGENT_ANGERS> SELECT id_commande, id_panier, nb_places, statut FROM COOP_C7.COMMANDE ORDER BY 1;
+
+   ID_COMMANDE      ID_PANIER  NB_PLACES STATUT                                                                       
+-------------- -------------- ---------- ---------                                                                    
+             1  9000000000002          2 CONFIRMEE                                                                    
+             2  9000000000003          1 CONFIRMEE                                                                    
+             3  9000000000004          1 CONFIRMEE                                                                    
+             4  9000000000003          2 CONFIRMEE                                                                    
+
+4 rows selected.
+
+13:37:44 C7_AGENT_ANGERS> SELECT prenom_source AS prenom, email_source, telephone_source FROM COOP_C7.CLIENT_SOURCE;
+
+PRENOM     EMAIL_SOURCE             TELEPHONE_SOURCE                                                                  
+---------- ------------------------ ----------------                                                                  
+Camille    camille@example.test     0200000001                                                                        
+Dominique  dominique@example.test   0200000002                                                                        
+
+2 rows selected.
+
+13:37:44 C7_AGENT_ANGERS> SELECT COUNT(*) AS trouve_par_courriel FROM COOP_C7.CLIENT_SOURCE
+13:37:44   2   WHERE email_source = 'camille@example.test';
+
+TROUVE_PAR_COURRIEL                                                                                                   
+-------------------                                                                                                   
+                  1                                                                                                   
+
+1 row selected.
+
+13:37:44 C7_AGENT_ANGERS> SET ECHO OFF
+
+================ activation, puis verification
+Activee : C7_COMMANDE_SITE sur COMMANDE
+Activee : C7_PANIER_SITE sur PANIER
+Activee : C7_CLIENT_CONTACT sur CLIENT_SOURCE
+Activee : C7_PERSONNE_CONTACT sur PERSONNE
+Compte SYS, schema controle COOP_C7
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+Option "Fine-grained access control" : TRUE
+=== Politiques : fonction | SELECT INSERT UPDATE DELETE | controle ecriture | active | colonnes ===
+OK    CLIENT_SOURCE.C7_CLIENT_CONTACT   CONTACTS_MASQUES | YES NO NO NO | NO | YES | EMAIL_SOURCE,TELEPHONE_SOURCE
+OK    COMMANDE.C7_COMMANDE_SITE         COMMANDES_DU_SITE | YES YES YES YES | YES | YES | -
+OK    PANIER.C7_PANIER_SITE             PANIERS_DU_SITE | NO YES YES YES | YES | YES | -
+OK    PERSONNE.C7_PERSONNE_CONTACT      CONTACTS_MASQUES | YES NO NO NO | NO | YES | COURRIEL_NORMALISE
+OK    PKG_C7_SECURITE : PACKAGE VALID, PACKAGE BODY VALID
+INFO  C7_AGENT_ANGERS     ROLE_C7_AGENT_SITE      1 site(s)
+INFO  C7_AGENT_LAVAL      ROLE_C7_AGENT_SITE      1 site(s)
+INFO  C7_ANALYSTE         ROLE_C7_ANALYSTE        4 site(s)
+INFO  C7_AUDITEUR         ROLE_C7_AUDITEUR        0 site(s)
+INFO  C7_OPERATEUR        ROLE_C7_OPERATEUR       4 site(s)
+INFO  Non filtres : proprietaire COOP_C7 ; EXEMPT ACCESS POLICY : GSMADMIN_INTERNAL, GSMUSER_ROLE, OGG_CAPTURE, SYS
+C7 politiques : 4 actives, conformes, aucune en trop.
+
+================ APRES activation
+
+COMPTE           SERVICE    VERSION                                                                                   
+---------------- ---------- --------------------------------------------------                                        
+C7_AGENT_ANGERS  freepdb1   Oracle AI Database 26ai Free Release 23.26.4.0.0 -                                        
+
+1 row selected.
+
+13:37:44 C7_AGENT_ANGERS> @@&demo..sql
+13:37:44 C7_AGENT_ANGERS> -- C7 : meme compte, memes droits, memes requetes, avant puis apres activation
+13:37:44 C7_AGENT_ANGERS> SET FEEDBACK 1
+13:37:44 C7_AGENT_ANGERS> SELECT id_commande, id_panier, nb_places, statut FROM COOP_C7.COMMANDE ORDER BY 1;
+
+   ID_COMMANDE      ID_PANIER  NB_PLACES STATUT                                                                       
+-------------- -------------- ---------- ---------                                                                    
+             1  9000000000002          2 CONFIRMEE                                                                    
+
+1 row selected.
+
+13:37:44 C7_AGENT_ANGERS> SELECT prenom_source AS prenom, email_source, telephone_source FROM COOP_C7.CLIENT_SOURCE;
+
+PRENOM     EMAIL_SOURCE             TELEPHONE_SOURCE                                                                  
+---------- ------------------------ ----------------                                                                  
+Camille                                                                                                               
+Dominique                                                                                                             
+
+2 rows selected.
+
+13:37:44 C7_AGENT_ANGERS> SELECT COUNT(*) AS trouve_par_courriel FROM COOP_C7.CLIENT_SOURCE
+13:37:44   2   WHERE email_source = 'camille@example.test';
+
+TROUVE_PAR_COURRIEL                                                                                                   
+-------------------                                                                                                   
+                  0                                                                                                   
+
+1 row selected.
+
+13:37:44 C7_AGENT_ANGERS> SET ECHO OFF
+
+Sessions de demonstration ouvertes : 0, transactions en cours : 0
+Supprime : compte C7_AGENT_ANGERS
+Supprime : compte C7_AGENT_LAVAL
+Supprime : compte C7_ANALYSTE
+Supprime : compte C7_AUDITEUR
+Supprime : compte C7_OPERATEUR
+Supprime : role   ROLE_C7_AGENT_SITE
+Supprime : role   ROLE_C7_ANALYSTE
+Supprime : role   ROLE_C7_AUDITEUR
+Supprime : role   ROLE_C7_OPERATEUR
+Supprime : compte COOP_C7
+Comptes et roles C7 restants : 0

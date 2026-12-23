@@ -1,0 +1,80 @@
+Service : oracle
+Trace enregistree le : 2026-12-23 14:37:37 +0100 ; heures ci-dessous en UTC
+Contenu : demonstration c7_03, compte C7_AGENT_ANGERS (meme execution que la capture)
+
+
+COMPTE           SERVICE    VERSION                                                                                   
+---------------- ---------- --------------------------------------------------                                        
+C7_AGENT_ANGERS  freepdb1   Oracle AI Database 26ai Free Release 23.26.4.0.0 -                                        
+
+1 row selected.
+
+13:36:56 C7_AGENT_ANGERS> @@&demo..sql
+13:36:56 C7_AGENT_ANGERS> -- C7 : l'agent d'Angers a recu par erreur des droits complets sur COMMANDE
+13:36:56 C7_AGENT_ANGERS> SET FEEDBACK 1
+13:36:56 C7_AGENT_ANGERS> SELECT privilege, table_name FROM USER_TAB_PRIVS_RECD WHERE table_name IN ('COMMANDE', 'PKG_COMMANDE_GROUPEE');
+
+PRIVILEGE        TABLE_NAME                                                                                           
+---------------- ----------------------                                                                               
+DELETE           COMMANDE                                                                                             
+INSERT           COMMANDE                                                                                             
+SELECT           COMMANDE                                                                                             
+UPDATE           COMMANDE                                                                                             
+EXECUTE          PKG_COMMANDE_GROUPEE                                                                                 
+
+5 rows selected.
+
+13:36:56 C7_AGENT_ANGERS> -- Seule sa commande apparait ; celles de Laval n'existent pas pour lui
+13:36:56 C7_AGENT_ANGERS> SELECT id_commande, id_panier, nb_places, statut FROM COOP_C7.COMMANDE;
+
+   ID_COMMANDE      ID_PANIER  NB_PLACES STATUT                                                                       
+-------------- -------------- ---------- ---------                                                                    
+             1  9000000000002          2 CONFIRMEE                                                                    
+
+1 row selected.
+
+13:36:56 C7_AGENT_ANGERS> UPDATE COOP_C7.COMMANDE SET statut = 'ANNULEE' WHERE id_panier = 9000000000003;
+
+0 rows updated.
+
+13:36:56 C7_AGENT_ANGERS> DELETE FROM COOP_C7.COMMANDE WHERE id_panier <> 9000000000002;
+
+0 rows deleted.
+
+13:36:56 C7_AGENT_ANGERS> UPDATE COOP_C7.PANIER SET id_site = 3 WHERE id_panier = 9000000000002;
+UPDATE COOP_C7.PANIER SET id_site = 3 WHERE id_panier = 9000000000002
+               *
+ERROR at line 1:
+ORA-28115: policy with check option violation
+Help: https://docs.oracle.com/error-help/db/ora-28115/ 
+
+
+13:36:56 C7_AGENT_ANGERS> -- Package multi-sites : Angers et Laval
+13:36:56 C7_AGENT_ANGERS> DECLARE
+13:36:56   2    l COOP_C7.PKG_COMMANDE_GROUPEE.t_lignes := COOP_C7.PKG_COMMANDE_GROUPEE.t_lignes();
+13:36:56   3  BEGIN
+13:36:56   4    l.EXTEND(2);
+13:36:56   5    l(1).id_client_source := 9000000000002; l(1).id_panier := 9000000000002; l(1).nb_places := 1;
+13:36:56   6    l(2).id_client_source := 9000000000002; l(2).id_panier := 9000000000003; l(2).nb_places := 1;
+13:36:56   7    COOP_C7.PKG_COMMANDE_GROUPEE.passer_commande(l, :groupe);
+13:36:56   8  END;
+13:36:56   9  /
+DECLARE
+*
+ERROR at line 1:
+ORA-20105: R06 panier inexistant (9000000000003)
+ORA-06512: at "COOP_C7.PKG_COMMANDE_GROUPEE", line 206
+ORA-06512: at "COOP_C7.PKG_COMMANDE_GROUPEE", line 117
+ORA-06512: at "COOP_C7.PKG_COMMANDE_GROUPEE", line 162
+ORA-06512: at line 7 
+
+
+13:36:56 C7_AGENT_ANGERS> SELECT COUNT(*) AS commandes_visibles FROM COOP_C7.COMMANDE;
+
+COMMANDES_VISIBLES                                                                                                    
+------------------                                                                                                    
+                 1                                                                                                    
+
+1 row selected.
+
+13:36:56 C7_AGENT_ANGERS> SET ECHO OFF

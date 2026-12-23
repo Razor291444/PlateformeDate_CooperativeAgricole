@@ -1,0 +1,242 @@
+Service : oracle
+Trace enregistree le : 2026-12-23 14:46:31 +0100 ; heures ci-dessous en UTC
+Contenu : tests C7 complets (meme execution que la capture C7_05)
+
+OK : proprietaire jetable COOP_C7 cree.
+OK : 6 tables et 3 triggers existants actifs.
+OK : 7 objets C1-C2 valides, 4 triggers actifs, 0 erreur de compilation.
+OK : TRG_CMD_CAPACITE en version C3, 4 triggers actifs, aucun objet invalide.
+Cree : ROLE_C7_ANALYSTE
+Cree : ROLE_C7_AGENT_SITE
+Cree : ROLE_C7_OPERATEUR
+Cree : ROLE_C7_AUDITEUR
+OK : 7 vues valides et table COMPTE_SITE.
+
+Package created.
+
+No errors.
+
+Package body created.
+
+No errors.
+Cree : C7_ANALYSTE, role ROLE_C7_ANALYSTE, mot de passe verifie
+Cree : C7_AGENT_ANGERS, role ROLE_C7_AGENT_SITE, mot de passe verifie
+Cree : C7_AGENT_LAVAL, role ROLE_C7_AGENT_SITE, mot de passe verifie
+Cree : C7_OPERATEUR, role ROLE_C7_OPERATEUR, mot de passe verifie
+Cree : C7_AUDITEUR, role ROLE_C7_AUDITEUR, mot de passe verifie
+Jeu d'essai cree : capacites Angers 10, Laval 5, Le Mans 3.
+Places confirmees : Angers 2/10, Laval 3/5, Le Mans 1/3.
+
+################ C6 seul : usage normal, puis droits abusifs
+OK    A matrice C6 avant C7 : C6 matrice : 13 droits reels, 13 attendus, aucun ecart.
+OK    B contenu des vues C6 releve pour les cinq comptes
+Droits abusifs : GRANT
+
+################ C7_AGENT_ANGERS @c7_1_avant.sql
+Compte C7_AGENT_ANGERS, service freepdb1, connexion n. 81151, roles actifs : ROLE_C7_AGENT_SITE
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+OK    D avant : par sa vue C6 : Angers a Angers
+OK    D avant : table COMMANDE, tous les sites visibles : Angers 1, Laval 2, Le Mans 1
+OK    D avant : courriels et telephones lisibles : 2 et 2
+OK    D avant : annuler les commandes de Laval : 2 ligne(s)
+OK    D avant : inserer une commande a Laval : 1 ligne(s)
+OK    D avant : changer le site de son panier : 1 ligne(s)
+OK    D avant : package sur Angers et Laval : Angers 2, Laval 3, Le Mans 1
+C7 avant activation : les 7 controles sont passes.
+OK    E aucun effet sur les tables de COOP_C7
+
+################ activation
+Activee : C7_COMMANDE_SITE sur COMMANDE
+Activee : C7_PANIER_SITE sur PANIER
+Activee : C7_CLIENT_CONTACT sur CLIENT_SOURCE
+Activee : C7_PERSONNE_CONTACT sur PERSONNE
+Compte SYS, schema controle COOP_C7
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+Option "Fine-grained access control" : TRUE
+=== Politiques : fonction | SELECT INSERT UPDATE DELETE | controle ecriture | active | colonnes ===
+OK    CLIENT_SOURCE.C7_CLIENT_CONTACT   CONTACTS_MASQUES | YES NO NO NO | NO | YES | EMAIL_SOURCE,TELEPHONE_SOURCE
+OK    COMMANDE.C7_COMMANDE_SITE         COMMANDES_DU_SITE | YES YES YES YES | YES | YES | -
+OK    PANIER.C7_PANIER_SITE             PANIERS_DU_SITE | NO YES YES YES | YES | YES | -
+OK    PERSONNE.C7_PERSONNE_CONTACT      CONTACTS_MASQUES | YES NO NO NO | NO | YES | COURRIEL_NORMALISE
+OK    PKG_C7_SECURITE : PACKAGE VALID, PACKAGE BODY VALID
+INFO  C7_AGENT_ANGERS     ROLE_C7_AGENT_SITE      1 site(s)
+INFO  C7_AGENT_LAVAL      ROLE_C7_AGENT_SITE      1 site(s)
+INFO  C7_ANALYSTE         ROLE_C7_ANALYSTE        4 site(s)
+INFO  C7_AUDITEUR         ROLE_C7_AUDITEUR        0 site(s)
+INFO  C7_OPERATEUR        ROLE_C7_OPERATEUR       4 site(s)
+INFO  Non filtres : proprietaire COOP_C7 ; EXEMPT ACCESS POLICY : GSMADMIN_INTERNAL, GSMUSER_ROLE, OGG_CAPTURE, SYS
+C7 politiques : 4 actives, conformes, aucune en trop.
+OK    A deuxieme activation refusee (ORA-20912), rien n'est remplace
+
+################ C7_AGENT_ANGERS @c7_2_agent.sql
+Compte C7_AGENT_ANGERS, service freepdb1, connexion n. 81154, roles actifs : ROLE_C7_AGENT_SITE
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+OK    B sa vue C6 : Angers a Angers, 1
+OK    C table COMMANDE : Angers 1
+OK    C commandes de Laval demandees : 0
+OK    F vue de tous les sites donnee par erreur : Angers 1
+OK    C coordonnees de CLIENT_SOURCE : 2 clients, 0 courriel, 0 telephone
+OK    C courriel de PERSONNE : 2 personnes, 0 courriel
+OK    F deviner un courriel par une condition : 0
+OK    F identifiant et schema courant changes : Angers 1
+OK    F retirer la politique : ORA-06550: line 1, column 7: PLS-00201: identifier 'SYS.DBMS_RLS' must be declared
+OK    F s'ajouter un site : ORA-00942: table or view "COOP_C7"."COMPTE_SITE" does not exist
+OK    F appeler les regles : ORA-06550: line 1, column 37: PLS-00201: identifier 'COOP_C7.PKG_C7_SECURITE' must be declared
+OK    E annuler les commandes de Laval : 0 ligne(s)
+OK    E supprimer les commandes de Laval et du Mans : 0 ligne(s)
+OK    E inserer une commande a Laval : ORA-01403: no data found [dans TRG_CMD_CAPACITE]
+OK    E deplacer sa commande vers Laval : ORA-01403: no data found [dans TRG_CMD_CAPACITE]
+OK    E donner son panier a Laval : ORA-28115: policy with check option violation
+OK    E augmenter la capacite de Laval : 0 ligne(s)
+OK    B inserer une commande a Angers : 1 ligne(s)
+OK    E Angers, 9 places de plus (C3) : ORA-20003: R12: capacite du panier depassee
+OK    E Angers, capacite ramenee a 1 (Ruben) : ORA-20005: R12: capacite inferieure aux places deja confirmees
+OK    F package, Angers et Laval : ORA-20105: R06 panier inexistant (9000000000003)
+OK    E package refuse, rien a Angers : Angers 1
+OK    B package, Angers seul : Angers 2
+C7 agent Angers : les 23 controles sont passes.
+OK    E aucun effet sur les tables de COOP_C7
+
+################ C7_AGENT_LAVAL @c7_3_autre_profil.sql Laval 2
+Compte C7_AGENT_LAVAL, service freepdb1, connexion n. 81157, roles actifs : ROLE_C7_AGENT_SITE
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+OK    C table COMMANDE : Laval 2
+OK    C coordonnees de CLIENT_SOURCE : 2 clients, 0 courriel, 0 telephone
+C7 C7_AGENT_LAVAL : les 2 controles sont passes.
+OK    E aucun effet sur les tables de COOP_C7
+
+################ C7_ANALYSTE @c7_3_autre_profil.sql Angers 1, Laval 2, Le Mans 1
+Compte C7_ANALYSTE, service freepdb1, connexion n. 81160, roles actifs : ROLE_C7_ANALYSTE
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+OK    C table COMMANDE : Angers 1, Laval 2, Le Mans 1
+OK    C coordonnees de CLIENT_SOURCE : 2 clients, 0 courriel, 0 telephone
+C7 C7_ANALYSTE : les 2 controles sont passes.
+OK    E aucun effet sur les tables de COOP_C7
+
+################ C7_AUDITEUR @c7_3_autre_profil.sql -
+Compte C7_AUDITEUR, service freepdb1, connexion n. 81163, roles actifs : ROLE_C7_AUDITEUR
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+OK    C table COMMANDE : -
+OK    B journal d'audit : 4
+C7 C7_AUDITEUR : les 2 controles sont passes.
+OK    E aucun effet sur les tables de COOP_C7
+
+################ COOP_C7 @c7_5_proprietaire.sql
+Compte COOP_C7, service freepdb1, connexion n. 81166, roles actifs : aucun
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+OK    F proprietaire, table COMMANDE : Angers 1, Laval 2, Le Mans 1
+OK    F proprietaire, coordonnees : 2 et 2
+C7 proprietaire : les 2 controles sont passes.
+OK    E aucun effet sur les tables de COOP_C7
+OK    F limite, administrateur non filtre : vu par SYS : 4 commandes, 2 courriels
+
+################ C6 avec C7, droits abusifs retires
+Droits abusifs : REVOKE
+OK    A matrice C6 avec C7 : C6 matrice : 13 droits reels, 13 attendus, aucun ecart.
+-- C7_ANALYSTE
+V_PANIER_DISPO          3 ligne(s), empreinte 3389025488
+V_STAT_VENTES           3 ligne(s), empreinte 1160536672
+-- C7_AGENT_ANGERS
+V_COMMANDE_SITE         1 ligne(s), empreinte 605103033
+V_PANIER_SITE           1 ligne(s), empreinte 3712147146
+-- C7_AGENT_LAVAL
+V_COMMANDE_SITE         2 ligne(s), empreinte 4742878403
+V_PANIER_SITE           1 ligne(s), empreinte 740461224
+-- C7_OPERATEUR
+V_CLIENT_OPERATEUR      2 ligne(s), empreinte 3781944521
+V_COMMANDE_OPERATEUR    4 ligne(s), empreinte 11791551721
+V_PANIER_DISPO          3 ligne(s), empreinte 3389025488
+-- C7_AUDITEUR
+V_AUDIT_COMMANDE        4 ligne(s), empreinte 8938122983
+OK    B vues C6 : contenu identique avant et apres C7 pour les cinq comptes
+
+################ C7_OPERATEUR @c7_4_operateur.sql normal
+Compte C7_OPERATEUR, service freepdb1, connexion n. 81175, roles actifs : ROLE_C7_OPERATEUR
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+OK    B toutes les commandes : Angers 1, Laval 2, Le Mans 1
+OK    E Laval, 3 places pour 2 restantes : ORA-20107: R12 capacite depassee : panier 9000000000003 (site 3), capacite 5, deja confirmees 3, demandees par le groupe
+OK    B package sur trois sites : Angers 2, Laval 3, Le Mans 2
+OK    B places restantes : Angers 7, Laval 0, Le Mans 1
+OK    E Laval, une place de plus : ORA-20107: R12 capacite depassee : panier 9000000000003 (site 3), capacite 5, deja confirmees 5, demandees par le groupe
+OK    E ecriture directe : ORA-00942: table or view "COOP_C7"."COMMANDE" does not exist
+C7 operateur normal : les 6 controles sont passes.
+OK    E aucun effet sur les tables de COOP_C7
+
+################ C7_OPERATEUR @c7_4_operateur.sql sans_site
+Compte C7_OPERATEUR, service freepdb1, connexion n. 81179, roles actifs : ROLE_C7_OPERATEUR
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+OK    F operateur sans site : commandes visibles : 0
+OK    F operateur sans site : package : ORA-20105: R06 panier inexistant (9000000000002)
+OK    F operateur sans site : demande au-dela de la capacite : ORA-20105: R06 panier inexistant (9000000000003)
+C7 operateur sans_site : les 3 controles sont passes.
+OK    E aucun effet sur les tables de COOP_C7
+
+################ panne de la fonction de securite
+Droits abusifs : GRANT
+Compte C7_AGENT_ANGERS, service freepdb1, connexion n. 81184, roles actifs : ROLE_C7_AGENT_SITE
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+OK    F fonction absente : table COMMANDE : ORA-28110: The VPD policy function or package "COOP_C7.PKG_C7_SECURITE" has error.
+OK    F fonction absente : vue C6 : ORA-28110: The VPD policy function or package "COOP_C7.PKG_C7_SECURITE" has error.
+C7 fonction absente : les 2 controles sont passes.
+OK    A la verification signale la fonction absente
+
+################ C7_AGENT_LAVAL @c7_3_autre_profil.sql Laval 2
+Compte C7_AGENT_LAVAL, service freepdb1, connexion n. 81187, roles actifs : ROLE_C7_AGENT_SITE
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+OK    C table COMMANDE : Laval 2
+OK    C coordonnees de CLIENT_SOURCE : 2 clients, 0 courriel, 0 telephone
+C7 C7_AGENT_LAVAL : les 2 controles sont passes.
+OK    E aucun effet sur les tables de COOP_C7
+
+################ retour arriere cible
+OK    A la verification signale une politique en trop
+Retiree : C7_CLIENT_CONTACT sur CLIENT_SOURCE
+Retiree : C7_COMMANDE_SITE sur COMMANDE
+Retiree : C7_PANIER_SITE sur PANIER
+Retiree : C7_PERSONNE_CONTACT sur PERSONNE
+C7 : 4 politique(s) retiree(s).
+Autres politiques du schema, conservees : 1
+OK    G politique etrangere conservee et active, politiques C7 retirees
+OK    G retrait limite aux quatre politiques C7
+
+################ C7_AGENT_ANGERS @c7_1_avant.sql
+Compte C7_AGENT_ANGERS, service freepdb1, connexion n. 81191, roles actifs : ROLE_C7_AGENT_SITE
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+OK    D avant : par sa vue C6 : Angers a Angers
+OK    D avant : table COMMANDE, tous les sites visibles : Angers 1, Laval 2, Le Mans 1
+OK    D avant : courriels et telephones lisibles : 2 et 2
+OK    D avant : annuler les commandes de Laval : 2 ligne(s)
+OK    D avant : inserer une commande a Laval : 1 ligne(s)
+OK    D avant : changer le site de son panier : 1 ligne(s)
+OK    D avant : package sur Angers et Laval : Angers 2, Laval 3, Le Mans 1
+C7 avant activation : les 7 controles sont passes.
+OK    E aucun effet sur les tables de COOP_C7
+Droits abusifs : REVOKE
+
+################ nettoyage du jeu d'essai
+Nettoyage du jeu d'essai C1-C2 : 3 panier(s), 2 client(s), 4 commande(s), 2/2
+groupe(s) inscrit(s) retires.
+
+PL/SQL procedure successfully completed.
+
+OK    G aucune donnee d'essai restante
+C7 lanceur : les 20 controles sont passes.
+
+################ FIN
+OK    7 secret(s) cherche(s) dans V$SQL et l'audit, aucun retrouve (temoin retrouve)
+Sessions de demonstration ouvertes : 0, transactions en cours : 0
+Supprime : compte C7_AGENT_ANGERS
+Supprime : compte C7_AGENT_LAVAL
+Supprime : compte C7_ANALYSTE
+Supprime : compte C7_AUDITEUR
+Supprime : compte C7_OPERATEUR
+Supprime : role   ROLE_C7_AGENT_SITE
+Supprime : role   ROLE_C7_ANALYSTE
+Supprime : role   ROLE_C7_AUDITEUR
+Supprime : role   ROLE_C7_OPERATEUR
+Supprime : compte COOP_C7
+Comptes et roles C7 restants : 0
+Schema COOP avant : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190
+Schema COOP apres : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190
+OK : donnees du projet inchangees.
+C7 : tous les tests sont passes.

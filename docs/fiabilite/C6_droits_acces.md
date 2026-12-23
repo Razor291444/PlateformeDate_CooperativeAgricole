@@ -96,7 +96,7 @@ Le mot de passe n'est jamais copié dans un texte SQL, une ligne de commande ou 
 | Mot de passe refusé par Oracle, par exemple plus de 30 octets sur 11g | Compte retiré, erreur d'Oracle affichée |
 | Connexion impossible avec ce mot de passe | Compte retiré |
 | Saisie coupée ou signal d'arrêt | Compte retiré |
-| Arrêt brutal du processus | Il peut rester un compte sans aucun droit, donc inutilisable : le supprimer |
+| Arrêt brutal du processus | Il peut rester un compte sans aucun droit, donc inutilisable : le supprimer (test corrigé pendant C7, voir `correctif_test_arret_brutal.txt`) |
 | Nom déjà pris | Rien n'est modifié |
 
 Une suppression exige le nom **et** le numéro interne du compte créé : un homonyme n'est jamais touché.
@@ -140,7 +140,10 @@ Les captures `C6_01` à `C6_07` et les fichiers `*_tests_c6.txt` datent d'avant 
 
 **Les tests savent échouer.** Trois droits abusifs ajoutés exprès sur 11g (`PUBLIC`, compte direct, privilège système) ont tous été signalés, par les tests et par la matrice. Sortie non conservée.
 
-**Non-régression :** C1, C2, C3, N1 à N3, C4 et C5 relancés avec succès sur les deux versions, avant le correctif des mots de passe. Il ne touche aucun de leurs scripts.
+**Non-régression :**
+
+- C1, C2, C3 et N1 à N3 ont été relancés avec succès sur les deux versions avant le correctif des mots de passe, qui ne modifie pas leurs scripts. Ils l'ont été de nouveau sur 26ai pendant C7.
+- C4 et C5 **ont été modifiés** par ce correctif : `COOP_C4` et `COOP_C5` ont leur propre mot de passe. Ils ont ensuite été relancés avec succès sur les deux versions (`*_correctif_comptes.txt`).
 
 ```powershell
 docker compose up -d --wait oracle
@@ -165,11 +168,11 @@ Le nettoyage s'appuie sur un registre qui note le nom **et le numéro interne** 
 - **Saisie au clavier.** Les tests fournissent les réponses par un programme. La saisie manuelle dans un terminal n'a pas été testée.
 - **Mots de passe des tests.** Les lanceurs de test et les outils de `storage-data` passent encore le mot de passe à SQL\*Plus sur sa ligne de commande, visible par les processus du même conteneur pendant l'exécution. `05_c6_creer_compte.sh` ne le fait pas.
 - **Traces examinées.** La recherche porte sur les sorties, les fichiers de test, `V$SQL` et l'audit de la dernière heure, pas sur les fichiers internes d'Oracle ou un vidage mémoire.
-- **Une vue ne protège que ce chemin d'accès.** Le propriétaire et les administrateurs voient tout. Un `GRANT` ajouté plus tard sur une table contournerait les vues : relancer `04_c6_verifier.sql` après tout changement.
+- **Une vue ne protège que ce chemin d'accès.** Le propriétaire et les administrateurs voient tout. Un `GRANT` ajouté plus tard sur une table contournerait les vues : relancer `04_c6_verifier.sql` après tout changement. Sur 26ai, [C7](C7_securite_par_ligne.md) ajoute une protection pour ce cas.
 - **Aucun profil n'annule une commande.** Il n'existe pas de procédure d'annulation métier (voir C5). Cette opération reste réservée au propriétaire du schéma.
 - **L'opérateur est de confiance.** Il voit le nom de tous les clients et peut réserver pour n'importe lequel.
 - **Les agrégats ne garantissent pas l'anonymat.** Une ligne de statistiques fondée sur une seule commande en révèle le montant, sans dire de qui.
 - **Pas d'identifiant pseudonymisé.** L'ADR-01 l'évoque pour les analystes. Ils n'ont ici que des agrégats, ce qui est plus restrictif : les analyses par client ne leur sont pas possibles.
 - **Compte supprimé :** retirer aussi sa ligne de `COMPTE_SITE`, sinon un futur compte du même nom hériterait du site.
 - **Performances des vues** sur les 369 745 commandes : non mesurées.
-- La protection supplémentaire (sécurité par ligne, masquage ou audit unifié) relève de C7.
+- La protection supplémentaire demandée par le sujet est décrite dans [C7_securite_par_ligne.md](C7_securite_par_ligne.md).

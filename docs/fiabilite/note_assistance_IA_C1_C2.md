@@ -1,4 +1,4 @@
-# Note sur l'assistance IA : C1 à C6
+# Note sur l'assistance IA : C1 à C7
 
 Un assistant IA (Claude, d'Anthropic, via Claude Code) a été utilisé pour cette contribution, à la demande d'Ahmed Moubarak LAHLYAL.
 
@@ -12,7 +12,8 @@ Un assistant IA (Claude, d'Anthropic, via Claude Code) a été utilisé pour cet
 - pour C4 : conception et exécution de la démonstration à deux sessions, variante non protégée, documentation et passage proposé pour le rapport ;
 - pour C5 : analyse de la couverture existante, tests d'erreur et d'annulation, documentation et passage proposé pour le rapport ;
 - pour C6 : lecture du sujet et du guide, proposition des profils et de la matrice, scripts de rôles et de vues, tests avec des comptes jetables, documentation et passage proposé pour le rapport ;
-- captures C1 à C6 : l'assistant a lancé les commandes et photographié les fenêtres de terminal par script.
+- pour C7 : comparaison des mécanismes proposés par le sujet, choix de la sécurité par ligne, scripts, tests, documentation et passage proposé pour le rapport ;
+- captures C1 à C7 : l'assistant a lancé les commandes et photographié les fenêtres de terminal par script.
 
 **Défini par Ahmed**
 
@@ -21,9 +22,9 @@ Un assistant IA (Claude, d'Anthropic, via Claude Code) a été utilisé pour cet
 
 **Fiabilité des résultats**
 
-Les fichiers de `docs/preuves/ahmed/` sont des sorties réelles, non retouchées. Les tests ont révélé deux erreurs dans la première version du code, corrigées ensuite : un code d'erreur de verrouillage propre à Oracle 26ai et un nom trop long pour Oracle 11g. La revue a ensuite identifié un nettoyage de test trop large, corrigé lui aussi. La revue de C6 a relevé que le script de création de compte copiait le mot de passe dans une chaîne PL/SQL ; il a été réécrit et testé. Le même correctif a été appliqué aux tests C4 et C5, et l'assistant a changé le mot de passe local de `COOP` dans les deux bases, à la demande d'Ahmed, sans l'afficher.
+Les fichiers de `docs/preuves/ahmed/` sont des sorties réelles, non retouchées. Les tests ont révélé deux erreurs dans la première version du code, corrigées ensuite : un code d'erreur de verrouillage propre à Oracle 26ai et un nom trop long pour Oracle 11g. La revue a ensuite identifié un nettoyage de test trop large, corrigé lui aussi. La revue de C6 a relevé que le script de création de compte copiait le mot de passe dans une chaîne PL/SQL ; il a été réécrit et testé. Le même correctif a été appliqué aux tests C4 et C5, et l'assistant a changé le mot de passe local de `COOP` dans les deux bases, à la demande d'Ahmed, sans l'afficher. Pendant C7, un test C6 d'arrêt brutal s'est révélé peu fiable ; il a été corrigé et relancé.
 
-Les captures sont des images de fenêtres réelles, sans retouche ; seule la marge vide a été rognée. Les profils et les données visibles par chaque rôle C6 sont une proposition, à valider par l'équipe. Les passages du rapport sont des propositions : Ahmed doit les relire et se les approprier.
+Les captures sont des images de fenêtres réelles, sans retouche ; seule la marge vide a été rognée. Les profils et les données visibles par chaque rôle C6, ainsi que le mécanisme retenu pour C7, sont une proposition, à valider par l'équipe. Les passages du rapport sont des propositions : Ahmed doit les relire et se les approprier.
 
 Pour C3, les tests n'ont été faits qu'avec une seule session, et une limite connue sur `MERGE` est documentée.
 
