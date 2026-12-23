@@ -1,0 +1,67 @@
+Oracle :  Oracle Database 11g Express Edition Release 11.2.0.2.0 - 64bit Production 
+Execution : 2026-12-23 09:23:09 UTC
+Script : tests/validation/c2_commande_groupee_test.sql
+
+Jeu d'essai cree : capacites Angers 10, Laval 5, Le Mans 3.
+
+=== A. Groupe realisable sur trois sites ; l'appelant valide ===
+
+ ID_GROUPE ID_COMMANDE VILLE           ID_PANIER  NB_PLACES    MONTANT STATUT
+---------- ----------- ---------- -------------- ---------- ---------- ----------
+      2516      370100 Le Mans     9000000000004          2         16 CONFIRMEE
+      2516      370101 Angers      9000000000002          4         50 CONFIRMEE
+      2516      370102 Laval       9000000000003          1         20 CONFIRMEE
+OK A : groupe 2516, 3 commandes, 3 sites, 7 places, montant 86, 3 traces d'audit.
+
+=== B, C, D, E. Refus : code attendu et aucune ecriture ===
+REFUSE B  Angers possible, Le Mans plein
+       ORA-20107: R12 capacite depassee : panier 9000000000004 (site 4), capacite 3, deja confirmees 2, demandees par le groupe 2
+REFUSE C1 panier inexistant
+       ORA-20105: R06 panier inexistant (8999999999999)
+REFUSE C2 client inexistant
+       ORA-20104: Ligne 2 : R06 client source inexistant (8999999999999)
+REFUSE D1 quantite nulle
+       ORA-20102: Ligne 2 : R09 quantite invalide (0), entier >= 1 attendu
+REFUSE D2 quantite fractionnaire
+       ORA-20102: Ligne 2 : R09 quantite invalide (1.5), entier >= 1 attendu
+REFUSE D3 quantite absente
+       ORA-20102: Ligne 2 : R09 quantite invalide (NULL), entier >= 1 attendu
+REFUSE D4 montant negatif
+       ORA-20103: Ligne 2 : R07 montant invalide (-20), valeur >= 0 a deux decimales au plus attendue
+REFUSE D5 montant a trois decimales
+       ORA-20103: Ligne 2 : R07 montant invalide (20.005), valeur >= 0 a deux decimales au plus attendue
+REFUSE D6 date posterieure au debut
+       ORA-20106: Ligne 2 : R08 date de commande 2030-06-01 10:00:01 posterieure au debut du panier 2030-06-01 10:00:00
+REFUSE D7 client absent
+       ORA-20101: Ligne 2 : identifiant client ou panier absent ou invalide
+REFUSE D8 demande vide
+       ORA-20100: Commande groupee refusee : aucune ligne demandee
+REFUSE E1 Laval 2 + 3 places pour 4 restantes
+       ORA-20107: R12 capacite depassee : panier 9000000000003 (site 3), capacite 5, deja confirmees 1, demandees par le groupe 5
+OK B, C, D, E1 : 12 refus, aucune ecriture.
+
+=== E2. Cumul exactement egal aux places restantes : accepte ===
+OK E2 : 2 + 2 places pour 4 restantes.
+
+=== F et I. Echecs apres une operation anterieure de l'appelant ===
+REFUSE F capacite : ORA-20107: R12 capacite depassee : panier 9000000000004 (site 4), capacite 3, deja confirmees 2, demandees par le groupe 2
+OK F capacite : 1 operation(s) anterieure(s) et leur trace intactes, rien du groupe.
+OK F : le point de sauvegarde de l'appelant reste utilisable.
+REFUSE I erreur a la 2e insertion : ORA-00001: unique constraint (COOP_C1C2.PK_COMMANDE) violated
+OK I erreur a la 2e insertion : 2 operation(s) anterieure(s) et leur trace intactes, rien du groupe.
+
+=== G. ROLLBACK de l'appelant apres un succes ===
+Avant ROLLBACK : groupe=1 commandes=2 traces=2
+Apres ROLLBACK : groupe=0 commandes=0 traces=0
+OK G
+
+=== H. Paniers historiques en sur-reservation : aucune place ajoutee ===
+Exemple : ORA-20107: R12 capacite depassee : panier 530 (site 3), capacite 72, deja confirmees 75, demandees par le groupe 1
+OK H : 31/31 groupes refuses ; places confirmees inchangees (667694).
+
+=== Nettoyage et retour a l'etat initial ===
+Jeu d'essai C1-C2 supprime.
+Avant : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 TRIGGERS=4
+Apres : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 TRIGGERS=4
+OK : etat initial retrouve. C2 : tous les controles sont passes.
+exit 0

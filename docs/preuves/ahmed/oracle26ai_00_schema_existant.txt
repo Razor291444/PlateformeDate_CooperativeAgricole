@@ -1,0 +1,44 @@
+Script : tests/validation/oracle_verify_schema.sql
+ACCEPTE: 6 tables, 40 contraintes nommees et 3 triggers valides; 0 ligne.
+
+PL/SQL procedure successfully completed.
+
+exit 0
+
+Script : tests/validation/oracle_constraints_test.sql
+ACCEPTE: plusieurs personnes peuvent avoir un courriel absent.
+ACCEPTE: commande valide, montant nul et quantite entiere.
+REFUSE: R07 montant negatif [CK_CMD_AMOUNT_NONNEG]
+REFUSE: R09 quantite fractionnaire [CK_CMD_QTY_POS]
+REFUSE: R10 statut hors domaine [CK_CMD_STATUS]
+REFUSE: R06 client inexistant [FK_CMD_CLIENT]
+REFUSE: R08 date apres debut [ORA-20001]
+REFUSE: R12 depassement de capacite [ORA-20003]
+REFUSE: R08 modification du debut invalide [ORA-20004]
+REFUSE: R12 capacite reduite sous les reservations [ORA-20005]
+REFUSE: courriel normalise duplique [UQ_PERS_EMAIL_NORM]
+REFUSE: courriel non normalise [CK_PERS_EMAIL_NORM]
+REFUSE: R01 role hors domaine [CK_SITE_ROLE]
+REFUSE: PK site dupliquee [PK_SITE]
+REFUSE: R02 site source inexistant [FK_CS_SITE]
+REFUSE: R05 capacite nulle [CK_PANIER_CAPACITE_POS]
+REFUSE: R05 capacite fractionnaire [CK_PANIER_CAPACITE_POS]
+REFUSE: auto-parrainage [CK_PERS_PARRAIN_DIFF]
+REFUSE: groupe multi-sites, rollback complet requis [ORA-20003]
+ACCEPTE: aucune commande partielle ne subsiste apres rollback du groupe.
+
+PL/SQL procedure successfully completed.
+
+
+Rollback complete.
+
+Tests termines ; toutes les donnees de test ont ete annulees.
+exit 0
+
+Script : tests/validation/oracle_verify_schema.sql
+ACCEPTE: 6 tables, 40 contraintes nommees et 3 triggers valides; 0 ligne.
+
+PL/SQL procedure successfully completed.
+
+exit 0
+
