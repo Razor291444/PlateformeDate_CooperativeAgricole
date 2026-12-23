@@ -60,7 +60,7 @@ Ordre, après le schéma, le chargement, C1-C2 puis C3 :
 | 1 | `01_c6_roles.sql ROLE_COOP` | Administrateur |
 | 2 | `02_c6_vues.sql` | Propriétaire |
 | 3 | `03_c6_privileges.sql ROLE_COOP` | Propriétaire |
-| 4 | `05_c6_creer_compte.sql <COMPTE> <ROLE>`, une fois par personne | Administrateur |
+| 4 | `05_c6_creer_compte.sh <COMPTE> <ROLE>`, une fois par personne | Administrateur |
 | 5 | Pour un agent : `INSERT INTO COMPTE_SITE` | Propriétaire |
 | 6 | `04_c6_verifier.sql COOP ROLE_COOP` | Administrateur |
 
@@ -70,7 +70,7 @@ Avec `docker/storage-data`, Oracle 26ai. Sur 11g, retirer `ORACLE_PDB_SID=FREEPD
 docker compose exec oracle bash -c 'ORACLE_PDB_SID=FREEPDB1 sqlplus -s / as sysdba @/projet/sql/08_security/01_c6_roles.sql ROLE_COOP </dev/null'
 docker compose exec oracle bash /outils/executer_sql.sh sql/08_security/02_c6_vues.sql
 docker compose exec oracle bash /outils/executer_sql.sh sql/08_security/03_c6_privileges.sql ROLE_COOP
-docker compose exec oracle bash -c 'ORACLE_PDB_SID=FREEPDB1 sqlplus -s / as sysdba @/projet/sql/08_security/05_c6_creer_compte.sql AGENT_ANGERS ROLE_COOP_AGENT_SITE'
+docker compose exec oracle bash /projet/sql/08_security/05_c6_creer_compte.sh AGENT_ANGERS ROLE_COOP_AGENT_SITE
 docker compose exec oracle bash -c 'ORACLE_PDB_SID=FREEPDB1 sqlplus -s / as sysdba @/projet/sql/08_security/04_c6_verifier.sql COOP ROLE_COOP </dev/null'
 ```
 
@@ -79,25 +79,33 @@ La quatrième commande demande le mot de passe deux fois, sans l'afficher. Pour 
 - Les scripts 1 et 5 s'arrêtent sans rien créer si un nom est déjà pris : un rôle ou un compte Oracle est commun à toute la base.
 - Les scripts 2 et 3 peuvent être relancés.
 
-### Saisie du mot de passe
+### Création d'un compte et mot de passe
 
-`05_c6_creer_compte.sql` utilise la commande `PASSWORD` de SQL\*Plus. Le mot de passe n'est jamais copié dans une variable `&`, une chaîne ou un bloc PL/SQL.
+`05_c6_creer_compte.sh` crée un compte utilisable, ou rien :
 
-1. Le compte est créé verrouillé et sans mot de passe, avec son rôle.
-2. `PASSWORD` demande le mot de passe et sa confirmation.
-3. Si Oracle l'accepte, le compte est ouvert. Sinon il est supprimé et le script s'arrête en erreur.
+1. Le mot de passe est saisi deux fois, sans affichage.
+2. Le compte est créé verrouillé et sans droit. Le mot de passe est défini par la commande `PASSWORD` de SQL\*Plus.
+3. Une vraie authentification est tentée alors que le compte n'a encore aucun droit. Oracle répond `ORA-01045` si le mot de passe est bon, `ORA-01017` s'il est faux.
+4. Le rôle est accordé seulement si le mot de passe est reconnu.
 
-Si la saisie est interrompue, il reste un compte verrouillé, sans mot de passe : le supprimer avant de recommencer.
+Le mot de passe n'est jamais copié dans un texte SQL, une ligne de commande ou un fichier.
 
-**Caractères acceptés :** apostrophe, espace, accents, `€` et `& ; @ / \ $ % # ! ? * ( ) < > | ~ ^ - _ . , : [ ] { } = +` ainsi que l'accent grave. À la connexion avec SQL\*Plus, taper entre guillemets doubles un mot de passe qui contient un espace ou `@`.
+| Situation | Résultat |
+|---|---|
+| Mot de passe vide, saisies différentes, guillemet double | Refus avant toute création, sur les deux versions |
+| Mot de passe refusé par Oracle, par exemple plus de 30 octets sur 11g | Compte retiré, erreur d'Oracle affichée |
+| Connexion impossible avec ce mot de passe | Compte retiré |
+| Saisie coupée ou signal d'arrêt | Compte retiré |
+| Arrêt brutal du processus | Il peut rester un compte sans aucun droit, donc inutilisable : le supprimer |
+| Nom déjà pris | Rien n'est modifié |
 
-**Non pris en charge :** le guillemet double, et plus de 30 octets sur 11g (un caractère accentué en compte deux).
+Une suppression exige le nom **et** le numéro interne du compte créé : un homonyme n'est jamais touché.
 
-**Correctif après revue.** La première version copiait la saisie dans le bloc avec `'&mdp'`. Trois défauts ont été reproduits sur les deux versions :
+**Caractères acceptés :** apostrophe, espace, accents, `€` et `& ; @ / \ $ % # ! ? * ( ) < > | ~ ^ - _ . , : [ ] { } = +` ainsi que l'accent grave. Un caractère accentué compte pour deux octets, `€` pour trois. À la connexion avec SQL\*Plus, taper entre guillemets doubles un mot de passe qui contient un espace ou `@`.
 
-- une apostrophe faisait échouer le bloc ;
-- `Aa1'||USER||'…` était **exécuté** : le compte recevait un autre mot de passe que celui saisi, sans message ;
-- même sans caractère spécial, le mot de passe restait lisible dans `V$SQL` pour un administrateur.
+**Guillemet double.** Oracle 26ai le refuse. Oracle 11g l'accepte, mais SQL\*Plus ne peut plus se connecter : le lanceur le refuse donc partout. Si `05_c6_creer_compte.sql` est lancé seul, le compte reste **verrouillé et sans rôle**, et le script indique l'étape restante.
+
+**Historique du défaut.** La première version copiait la saisie dans un bloc avec `'&mdp'`. Une apostrophe faisait échouer le bloc, `Aa1'||USER||'…` était exécuté, et le mot de passe restait lisible dans `V$SQL`. Les scripts de test C4 et C5 faisaient de même avec le mot de passe du compte `COOP`. Ils utilisent maintenant un mot de passe aléatoire propre à chaque compte jetable, et celui de `COOP` a été changé dans les deux bases.
 
 Ces scripts ont été exécutés avec le préfixe `ROLE_C6` dans `COOP_C6`. La forme des commandes ci-dessus a été vérifiée avec le script 4 seulement, en lecture : il signale bien les 13 droits manquants sur `COOP`.
 
@@ -122,13 +130,13 @@ Ces scripts ont été exécutés avec le préfixe `ROLE_C6` dans `COOP_C6`. La f
 | I. Journal d'audit | Lu par l'auditeur seul, modifiable par aucun compte métier | Conforme ; le compte `C6_OPERATEUR` y figure | `*_tests_c6.txt` |
 | J. Administration | `ORA-01031` pour créer un objet ou un compte ; transmission de rôle refusée | Conforme | `C6_06` |
 | K. Droits réels | 13 droits, liste exacte des objets accessibles, plus rien après `SET ROLE NONE` | Conforme | `C6_01`, `C6_03` |
-| L. Création de compte | Caractères spéciaux acceptés tels quels ; refus sans compte restant ; aucun secret affiché ou conservé | Conforme, connexion et rôle vérifiés | `C6_08`, `*_correctif_mdp_*.txt` |
+| L. Création de compte | Caractères spéciaux acceptés tels quels ; refus sans compte restant ; aucun secret affiché ou conservé | Conforme, connexion et rôle vérifiés | `C6_09`, `*_correctif_comptes.txt` |
 
-**Total : 228 contrôles réussis sur chaque version**, plus la comparaison de la matrice : 196 sur les droits et 32 sur les mots de passe pour 26ai, 195 et 33 pour 11g.
+**Total : 234 contrôles réussis sur 26ai et 235 sur 11g**, plus la comparaison de la matrice. Droits : 196 et 195. Mots de passe : 38 et 40.
 
 **Recherche des secrets.** Chaque mot de passe de test contient un jeton aléatoire unique. Il est recherché dans la sortie du script, `V$SQL`, l'audit Oracle de la dernière heure et les fichiers du test : aucun n'est retrouvé. Un texte témoin, lui, est bien retrouvé, ce qui prouve que la recherche fonctionne.
 
-Les captures `C6_01` à `C6_07` et les fichiers `*_tests_c6.txt` datent d'avant ce correctif, qui ne change ni les rôles, ni les vues, ni les droits. Les mêmes tests ont été relancés après : fichiers `*_correctif_mdp_2_apres.txt`.
+Les captures `C6_01` à `C6_07` et les fichiers `*_tests_c6.txt` datent d'avant ce correctif, qui ne change ni les rôles, ni les vues, ni les droits. `C6_08` et `*_correctif_mdp_2_apres.txt` montrent la version suivante, sans contrôle de connexion. La version actuelle est dans `C6_09` et `*_correctif_comptes.txt`.
 
 **Les tests savent échouer.** Trois droits abusifs ajoutés exprès sur 11g (`PUBLIC`, compte direct, privilège système) ont tous été signalés, par les tests et par la matrice. Sortie non conservée.
 
@@ -147,15 +155,16 @@ docker compose stop oracle
 
 | À conserver pour le projet | Temporaire, retiré après les tests |
 |---|---|
-| Les cinq scripts de `sql/08_security/` et, une fois installés, les quatre rôles, les sept vues et `COMPTE_SITE` | `COOP_C6`, les rôles `ROLE_C6_*`, les cinq comptes `C6_*`, leurs données et leurs mots de passe |
+| Les scripts de `sql/08_security/` et, une fois installés, les quatre rôles, les sept vues et `COMPTE_SITE` | `COOP_C6`, les rôles `ROLE_C6_*`, les cinq comptes `C6_*`, leurs données et leurs mots de passe |
 
 Le nettoyage s'appuie sur un registre qui note le nom **et le numéro interne** de chaque compte et rôle créé. Un homonyme créé par quelqu'un d'autre n'est pas supprimé : vérifié sur 11g.
 
 ## 6. Limites
 
 - **Oracle 11g : un lecteur peut verrouiller une table.** Le droit `SELECT` autorise `LOCK TABLE` sur une vue, ce qui peut bloquer les réservations. Constaté sur 11g. Sur 26ai, `READ` l'empêche. Il n'y a pas d'équivalent sur 11g.
-- **Oracle 11g : guillemet double.** 11g l'accepte dans un mot de passe, alors que 26ai le refuse. Le compte est créé, mais SQL\*Plus ne permet pas de se connecter avec. Le script l'annonce avant la saisie, sans pouvoir le refuser, car il ne voit jamais le mot de passe.
-- **Saisie au clavier.** Les tests répondent aux invites par un programme. La saisie manuelle dans un terminal n'a pas été testée.
+- **Saisie au clavier.** Les tests fournissent les réponses par un programme. La saisie manuelle dans un terminal n'a pas été testée.
+- **Mots de passe des tests.** Les lanceurs de test et les outils de `storage-data` passent encore le mot de passe à SQL\*Plus sur sa ligne de commande, visible par les processus du même conteneur pendant l'exécution. `05_c6_creer_compte.sh` ne le fait pas.
+- **Traces examinées.** La recherche porte sur les sorties, les fichiers de test, `V$SQL` et l'audit de la dernière heure, pas sur les fichiers internes d'Oracle ou un vidage mémoire.
 - **Une vue ne protège que ce chemin d'accès.** Le propriétaire et les administrateurs voient tout. Un `GRANT` ajouté plus tard sur une table contournerait les vues : relancer `04_c6_verifier.sql` après tout changement.
 - **Aucun profil n'annule une commande.** Il n'existe pas de procédure d'annulation métier (voir C5). Cette opération reste réservée au propriétaire du schéma.
 - **L'opérateur est de confiance.** Il voit le nom de tous les clients et peut réserver pour n'importe lequel.

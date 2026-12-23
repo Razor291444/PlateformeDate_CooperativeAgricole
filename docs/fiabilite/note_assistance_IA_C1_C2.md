@@ -21,7 +21,7 @@ Un assistant IA (Claude, d'Anthropic, via Claude Code) a été utilisé pour cet
 
 **Fiabilité des résultats**
 
-Les fichiers de `docs/preuves/ahmed/` sont des sorties réelles, non retouchées. Les tests ont révélé deux erreurs dans la première version du code, corrigées ensuite : un code d'erreur de verrouillage propre à Oracle 26ai et un nom trop long pour Oracle 11g. La revue a ensuite identifié un nettoyage de test trop large, corrigé lui aussi. La revue de C6 a relevé que le script de création de compte copiait le mot de passe dans une chaîne PL/SQL ; il a été réécrit et testé.
+Les fichiers de `docs/preuves/ahmed/` sont des sorties réelles, non retouchées. Les tests ont révélé deux erreurs dans la première version du code, corrigées ensuite : un code d'erreur de verrouillage propre à Oracle 26ai et un nom trop long pour Oracle 11g. La revue a ensuite identifié un nettoyage de test trop large, corrigé lui aussi. La revue de C6 a relevé que le script de création de compte copiait le mot de passe dans une chaîne PL/SQL ; il a été réécrit et testé. Le même correctif a été appliqué aux tests C4 et C5, et l'assistant a changé le mot de passe local de `COOP` dans les deux bases, à la demande d'Ahmed, sans l'afficher.
 
 Les captures sont des images de fenêtres réelles, sans retouche ; seule la marge vide a été rognée. Les profils et les données visibles par chaque rôle C6 sont une proposition, à valider par l'équipe. Les passages du rapport sont des propositions : Ahmed doit les relire et se les approprier.
 

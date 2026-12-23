@@ -1,0 +1,37 @@
+Service : oracle (26ai)
+Trace enregistree le : 2026-12-23 14:23:43 +0100 ; heures ci-dessous en UTC
+Contenu : comptes COOP_C4 et COOP_C5 etrangers, crees sans marqueur : ils doivent etre conserves
+
+--- COOP_C4 etranger : tout, puis supprimer
+ORA-20949: Le compte COOP_C4 existe deja : lancer "supprimer" s'il vient d'un
+ORA-20940: Le compte COOP_C4 ne vient pas de cette demonstration : rien n'est
+OK : donnees du projet inchangees.
+C4 : ECHEC
+ORA-20940: Le compte COOP_C4 ne vient pas de cette demonstration : rien n'est
+OK    COOP_C4 etranger conserve, meme numero interne
+--- COOP_C5 etranger : tout, puis supprimer
+ORA-20932: Le compte COOP_C5 existe deja : lancer "supprimer" s'il vient d'un
+ORA-20933: Le compte COOP_C5 ne vient pas des tests C5 : rien n'est supprime
+OK : donnees du projet inchangees.
+C5 : ECHEC
+ORA-20933: Le compte COOP_C5 ne vient pas des tests C5 : rien n'est supprime
+OK    COOP_C5 etranger conserve, meme numero interne
+
+Service : oracle11g
+Trace enregistree le : 2026-12-23 14:23:43 +0100 ; heures ci-dessous en UTC
+Contenu : meme essai
+
+--- COOP_C4 etranger : tout, puis supprimer
+ORA-20949: Le compte COOP_C4 existe deja : lancer "supprimer" s'il vient d'un
+ORA-20940: Le compte COOP_C4 ne vient pas de cette demonstration : rien n'est
+OK : donnees du projet inchangees.
+C4 : ECHEC
+ORA-20940: Le compte COOP_C4 ne vient pas de cette demonstration : rien n'est
+OK    COOP_C4 etranger conserve, meme numero interne
+--- COOP_C5 etranger : tout, puis supprimer
+ORA-20932: Le compte COOP_C5 existe deja : lancer "supprimer" s'il vient d'un
+ORA-20933: Le compte COOP_C5 ne vient pas des tests C5 : rien n'est supprime
+OK : donnees du projet inchangees.
+C5 : ECHEC
+ORA-20933: Le compte COOP_C5 ne vient pas des tests C5 : rien n'est supprime
+OK    COOP_C5 etranger conserve, meme numero interne

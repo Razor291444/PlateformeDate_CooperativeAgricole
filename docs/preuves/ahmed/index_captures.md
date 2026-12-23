@@ -4,7 +4,7 @@ Ces captures concernent les tâches **C1 à C6 du membre C**. Elles n'ont pas de
 
 Ce sont des images de vraies fenêtres Windows Terminal, prises pendant l'exécution le 23 décembre 2026 sur **Oracle AI Database 26ai Free 23.26.4**. Seule la marge vide autour de la fenêtre a été rognée. Les heures affichées sont en UTC (heure de Paris moins une heure).
 
-Chaque image a sa trace texte de la même exécution (`oracle26ai_…txt`), et l'équivalent sur 11g (`oracle11g_…txt`), dans le même dossier. Les traces de `C4_07` et `C5_06` sont dans `c4/` et `c5/`, fichiers `*_non_regression.txt`. Les tests complets de C5 et C6 sont dans `c5/*_tests_c5.txt` et `c6/*_tests_c6.txt`. Pour `C6_08`, voir `c6/*_correctif_mdp_1_avant.txt` et `_2_apres.txt` : mêmes tests, exécutés juste avant la capture. Pour `C6_01`, la trace vient de la même commande, relancée juste après la capture.
+Chaque image a sa trace texte de la même exécution (`oracle26ai_…txt`), et l'équivalent sur 11g (`oracle11g_…txt`), dans le même dossier. Les traces de `C4_07` et `C5_06` sont dans `c4/` et `c5/`, fichiers `*_non_regression.txt`. Les tests complets de C5 et C6 sont dans `c5/*_tests_c5.txt` et `c6/*_tests_c6.txt`. Pour `C6_09`, voir `c4/`, `c5/` et `c6/`, fichiers `*_correctif_comptes.txt` (même exécution). `C6_08` montre une version antérieure du script de création de compte. Pour `C6_08`, voir `c6/*_correctif_mdp_1_avant.txt` et `_2_apres.txt` : mêmes tests, exécutés juste avant la capture. Pour `C6_01`, la trace vient de la même commande, relancée juste après la capture.
 
 | Fichier | Scénario | Ce que l'image démontre | Légende proposée |
 |---|---|---|---|
@@ -36,5 +36,6 @@ Chaque image a sa trace texte de la même exécution (`oracle26ai_…txt`), et l
 | [c6/C6_06_package_ou_ecriture_refuse.png](c6/C6_06_package_ou_ecriture_refuse.png) | Analyste et opérateur, refus | À gauche, package refusé à l'analyste ; à droite, écritures directes refusées à l'opérateur | Aucun autre chemin d'écriture |
 | [c6/C6_07_bilan_tests.png](c6/C6_07_bilan_tests.png) | Bilan | Contrôles de chaque compte, matrice sans écart, aucun compte restant, données du projet inchangées | Tests C6 réussis et environnement nettoyé |
 | [c6/C6_08_mots_de_passe.png](c6/C6_08_mots_de_passe.png) | Création de comptes | Apostrophe et caractères spéciaux acceptés, connexion et rôle vérifiés ; refus clairs, sans compte restant ; aucun secret retrouvé | Un mot de passe spécial ne casse ni ne révèle rien |
+| [c6/C6_09_synthese_c4_c5_c6.png](c6/C6_09_synthese_c4_c5_c6.png) | Synthèse après le correctif des comptes | C4, C5 et C6 relancés avec des mots de passe propres à chaque compte ; aucun secret retrouvé ; données inchangées | C4, C5 et C6 réussis après la sécurisation des mots de passe |
 
 **Pour le rapport :** `C4_02` et `C4_04` suffisent à montrer l'avant et l'après. Les images C4 sont larges ; prévoir une page en paysage. Pour C5, `C5_02` et `C5_04` sont les plus parlantes ; pour C6, `C6_01`, `C6_03` et `C6_04`.

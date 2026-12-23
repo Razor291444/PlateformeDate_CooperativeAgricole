@@ -60,6 +60,7 @@ H2 est un mauvais usage montré exprès. Aucun script du projet ne procède ains
 
 Les erreurs volontaires n'ont pas leur place dans le schéma partagé. Les tests créent donc un compte jetable, `COOP_C5`, avec les scripts du projet : schéma de Ruben (adaptation 11g de Yasmine sur 11g), C1-C2, puis C3. Le jeu d'essai et le nettoyage sont ceux de C1-C2.
 
+- **Mot de passe :** `COOP_C5` a le sien, tiré au hasard et absent de tout texte SQL. Avant le correctif demandé en revue de C6, c'était celui de `COOP`.
 - **Erreur volontaire :** deux triggers propres à `COOP_C5` lèvent `ORA-20930` à l'écriture choisie. Le package n'est pas modifié.
 - **Avant tout `ROLLBACK` :** après un refus, le contenu de `GROUPE`, `COMMANDE` et `AUDIT_COMMANDE` est comparé ligne par ligne avec celui d'avant l'appel.
 - **Erreur exacte :** chaque refus exige un code et un message précis. Une autre erreur, comme un objet absent, compte comme un échec.

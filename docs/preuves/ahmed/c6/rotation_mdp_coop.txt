@@ -1,0 +1,31 @@
+Service : oracle et oracle11g
+Trace enregistree le : 2026-12-23 14:23:43 +0100 ; heures ci-dessous en UTC
+Contenu : rotation du mot de passe COOP ; aucun secret dans cette trace
+
+== Avant
+storage-data_oracle26ai-donnees cree 2026-12-23T09:37:52Z
+storage-data_oracle11g-donnees cree 2026-12-23T09:37:52Z
+CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190
+CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190
+
+== Rotation (changer_mdp_projet.sh)
+-- oracle
+OK : connexion de COOP reussie avec le nouveau mot de passe.
+-- oracle11g
+OK : connexion de COOP reussie avec le nouveau mot de passe.
+
+== Apres mise a jour de .env et recreation des conteneurs
+storage-data_oracle26ai-donnees cree 2026-12-23T09:37:52Z
+storage-data_oracle11g-donnees cree 2026-12-23T09:37:52Z
+CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190
+CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190
+
+== Controle : etat du compte et connexions
+-- oracle
+COOP : OPEN, change le 23/12/2026 13:17 UTC
+mot de passe de .env : connexion reussie
+autre mot de passe : ORA-01017
+-- oracle11g
+COOP : OPEN, change le 23/12/2026 13:17 UTC
+mot de passe de .env : connexion reussie
+autre mot de passe : ORA-01017

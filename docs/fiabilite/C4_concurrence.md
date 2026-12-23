@@ -11,6 +11,7 @@ La version actuelle du projet empêche ce cas. Pour montrer l'anomalie, une **va
 ## 2. Environnement de démonstration
 
 - `COOP_C4` est créé avec les scripts du projet : schéma de Ruben (adaptation 11g de Yasmine sur 11g), C1-C2, puis C3. Il est supprimé à la fin.
+- Son mot de passe est tiré au hasard à chaque installation et n'apparaît dans aucun texte SQL. Avant le correctif demandé en revue de C6, c'était celui de `COOP`.
 - Son jeu est synthétique. Le panier 101 (Angers) a une capacité de 5 et 4 places confirmées : il reste **une place**. Le panier 102 (Laval) a 5 places libres.
 - Chaque session est un processus SQL\*Plus, donc une connexion Oracle distincte. Le numéro de session (SID, série) est affiché et comparé.
 - Les données du projet (`COOP`) ne sont pas touchées : leur empreinte est comparée avant et après.
