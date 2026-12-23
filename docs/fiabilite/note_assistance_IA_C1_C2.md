@@ -1,4 +1,4 @@
-# Note sur l'assistance IA : C1 à C4
+# Note sur l'assistance IA : C1 à C5
 
 Un assistant IA (Claude, d'Anthropic, via Claude Code) a été utilisé pour cette contribution, à la demande d'Ahmed Moubarak LAHLYAL.
 
@@ -10,7 +10,8 @@ Un assistant IA (Claude, d'Anthropic, via Claude Code) a été utilisé pour cet
 - configuration, vérification et documentation de l'environnement `docker/storage-data` ;
 - pour C3 : analyse et réécriture de `TRG_CMD_CAPACITE`, tests, preuves, documentation et note à Ruben ;
 - pour C4 : conception et exécution de la démonstration à deux sessions, variante non protégée, documentation et passage proposé pour le rapport ;
-- captures C1 à C4 : l'assistant a lancé les commandes et photographié les fenêtres de terminal par script.
+- pour C5 : analyse de la couverture existante, tests d'erreur et d'annulation, documentation et passage proposé pour le rapport ;
+- captures C1 à C5 : l'assistant a lancé les commandes et photographié les fenêtres de terminal par script.
 
 **Défini par Ahmed**
 
@@ -21,7 +22,7 @@ Un assistant IA (Claude, d'Anthropic, via Claude Code) a été utilisé pour cet
 
 Les fichiers de `docs/preuves/ahmed/` sont des sorties réelles, non retouchées. Les tests ont révélé deux erreurs dans la première version du code, corrigées ensuite : un code d'erreur de verrouillage propre à Oracle 26ai et un nom trop long pour Oracle 11g. La revue a ensuite identifié un nettoyage de test trop large, corrigé lui aussi.
 
-Les captures sont des images de fenêtres réelles, sans retouche ; seule la marge vide a été rognée. Le passage du rapport est une proposition : Ahmed doit le relire et se l'approprier.
+Les captures sont des images de fenêtres réelles, sans retouche ; seule la marge vide a été rognée. Les passages du rapport sont des propositions : Ahmed doit les relire et se les approprier.
 
 Pour C3, les tests n'ont été faits qu'avec une seule session, et une limite connue sur `MERGE` est documentée.
 

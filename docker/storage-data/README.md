@@ -56,10 +56,11 @@ docker compose exec oracle bash /outils/executer_sql.sh tests/validation/c1_c2_n
 docker compose exec oracle bash /outils/executer_sql.sh tests/validation/c3_capacite_test.sql
 ```
 
-Démonstration C4 à deux sessions, puis relance de tous les tests précédents :
+Démonstration C4 à deux sessions, tests C5 d'erreur et d'annulation, puis relance des tests C1 à C3 :
 
 ```powershell
 docker compose exec oracle bash /projet/tests/concurrency/executer_c4.sh tout
+docker compose exec oracle bash /projet/tests/validation/c5/executer_c5.sh tout
 docker compose exec oracle bash /projet/tests/validation/executer_non_regression.sh
 ```
 

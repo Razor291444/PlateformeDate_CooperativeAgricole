@@ -1,10 +1,10 @@
-# Index des captures C1 à C4 (Ahmed)
+# Index des captures C1 à C5 (Ahmed)
 
-Ces captures concernent les tâches **C1 à C4 du membre C**. Elles n'ont pas de rapport avec les contrôles C1 à C9 de Yasmine.
+Ces captures concernent les tâches **C1 à C5 du membre C**. Elles n'ont pas de rapport avec les contrôles C1 à C9 de Yasmine.
 
 Ce sont des images de vraies fenêtres Windows Terminal, prises pendant l'exécution le 23 décembre 2026 sur **Oracle AI Database 26ai Free 23.26.4**. Seule la marge vide autour de la fenêtre a été rognée. Les heures affichées sont en UTC (heure de Paris moins une heure).
 
-Chaque image a sa trace texte de la même exécution (`oracle26ai_…txt`), et l'équivalent sur 11g (`oracle11g_…txt`), dans le même dossier. Les traces de `C4_07` sont dans `c4/*_non_regression.txt`.
+Chaque image a sa trace texte de la même exécution (`oracle26ai_…txt`), et l'équivalent sur 11g (`oracle11g_…txt`), dans le même dossier. Les traces de `C4_07` et `C5_06` sont dans `c4/` et `c5/`, fichiers `*_non_regression.txt`. Les tests complets de C5 sont dans `c5/*_tests_c5.txt`.
 
 | Fichier | Scénario | Ce que l'image démontre | Légende proposée |
 |---|---|---|---|
@@ -22,5 +22,11 @@ Chaque image a sa trace texte de la même exécution (`oracle26ai_…txt`), et l
 | [c4/C4_06_delai_verrou.png](c4/C4_06_delai_verrou.png) | `delai` | B abandonne après 10,0 s avec `ORA-20108`, sans réservation partielle | L'attente est limitée à 10 secondes |
 | [c4/C4_07_non_regression.png](c4/C4_07_non_regression.png) | Non-régression | C1, C2, C3 et N1 à N3 relancés avec succès | Tests précédents toujours réussis |
 | [c4/C4_08_trigger_seul.png](c4/C4_08_trigger_seul.png) | `trigger` (ajout) | Même code non protégé, triggers actifs : B reçoit `ORA-20003` | Le trigger protège aussi une écriture directe |
+| [c5/C5_01_groupe_refuse.png](c5/C5_01_groupe_refuse.png) | Groupe refusé | 4 places demandées au Mans pour 3 : `ORA-20107` ; rien à Angers ni à Laval, avant tout `ROLLBACK` | Une ligne impossible refuse tout le groupe |
+| [c5/C5_02_erreur_pendant_creation.png](c5/C5_02_erreur_pendant_creation.png) | Erreur pendant la création | Au moment de l'erreur : 1 groupe, 1 commande, 1 trace. Après : 0, 0, 0 | Erreur après une première écriture : tout est annulé |
+| [c5/C5_03_rollback_appelant.png](c5/C5_03_rollback_appelant.png) | `ROLLBACK` de l'appelant | Groupe présent dans la transaction, absent après `ROLLBACK`, places rendues | L'appelant peut annuler une réservation non validée |
+| [c5/C5_04_annulation_metier.png](c5/C5_04_annulation_metier.png) | Annulation métier | 3 commandes `ANNULEE`, places libérées, 3 traces `UPDATE` ; rien n'est supprimé | Annuler un groupe validé en gardant son historique |
+| [c5/C5_05_operation_anterieure_preservee.png](c5/C5_05_operation_anterieure_preservee.png) | Opération antérieure | Le groupe échoue ; la commande écrite avant, sa trace et le point de sauvegarde sont intacts | L'échec du groupe ne touche pas au travail de l'appelant |
+| [c5/C5_06_non_regression.png](c5/C5_06_non_regression.png) | Non-régression | C1, C2, C3, N1 à N3 et les cinq scénarios C4 relancés avec succès | Tests précédents toujours réussis |
 
-**Pour le rapport :** `C4_02` et `C4_04` suffisent à montrer l'avant et l'après. Les images C4 sont larges ; prévoir une page en paysage.
+**Pour le rapport :** `C4_02` et `C4_04` suffisent à montrer l'avant et l'après. Les images C4 sont larges ; prévoir une page en paysage. Pour C5, `C5_02` et `C5_04` sont les plus parlantes.
