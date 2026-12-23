@@ -21,6 +21,23 @@ notepad .env
 
 Choisir `ORACLE_PASSWORD` et `APP_USER_PASSWORD` : lettres et chiffres, en commençant par une lettre. `.env` est ignoré par Git. Ces mots de passe ne servent qu'à la **création** d'une base : modifier `.env` ensuite ne les change pas dans Oracle.
 
+### Changer le mot de passe du projet
+
+Dans chaque base, donner le même nouveau mot de passe (12 à 30 lettres et chiffres). La saisie n'est pas affichée :
+
+```powershell
+docker compose exec oracle bash /outils/changer_mdp_projet.sh
+docker compose exec oracle11g bash /outils/changer_mdp_projet.sh
+```
+
+Reporter ensuite ce mot de passe dans `.env` (`APP_USER_PASSWORD`), puis recréer les conteneurs. Les volumes et les données restent :
+
+```powershell
+docker compose up -d --wait oracle oracle11g
+```
+
+Mettre aussi à jour les connexions enregistrées, par exemple dans SQL Developer.
+
 Télécharger les images sans rien démarrer :
 
 ```powershell
