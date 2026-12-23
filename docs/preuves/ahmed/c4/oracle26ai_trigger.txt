@@ -1,0 +1,136 @@
+Service : oracle (gvenzl/oracle-free:23-slim)
+Trace enregistree le : 2026-12-23 11:38:02 +0100 ; heures ci-dessous en UTC
+Contenu : scenario C4 trigger, meme execution que les captures
+
+======== SESSION A
+10:35:29 SESSION A> @@c4_&scenario._&role..sql
+10:35:29 SESSION A> -- TRIGGER : meme variante SANS verrou ni relecture, mais triggers actifs.
+10:35:29 SESSION A> EXEC C4_OUTILS.IDENTITE('A')
+ROLE A | compte COOP_C4 | service freepdb1 | SID 51, serie 21583
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+10:35:29.333  le 23/12/2026, heure du serveur (UTC+00:00)
+10:35:29 SESSION A> ALTER SESSION SET ISOLATION_LEVEL = READ COMMITTED;
+10:35:29 SESSION A> SELECT trigger_name, status FROM USER_TRIGGERS WHERE trigger_name LIKE 'TRG_CMD%' ORDER BY 1;
+
+TRIGGER_NAME       STATUS
+------------------ --------
+TRG_CMD_AUDIT      ENABLED
+TRG_CMD_CAPACITE   ENABLED
+TRG_CMD_R08        ENABLED
+10:35:29 SESSION A> -- 1. A lit les places restantes
+10:35:29 SESSION A> SELECT * FROM C4_PLACES WHERE id_panier = 101;
+
+  ID_PANIER VILLE      CAPACITE CONFIRMEES  RESTANTES
+----------- -------- ---------- ---------- ----------
+        101 Angers            5          4          1
+10:35:29 SESSION A> EXEC :lues := C4_SANS_PROTECTION.LIRE(101)
+10:35:29 SESSION A> EXEC C4_OUTILS.SIGNALER('A_LU')
+10:35:29.395  signal envoye : A_LU
+10:35:29 SESSION A> EXEC C4_OUTILS.ATTENDRE('B_LU')
+10:35:29.447  signal recu   : B_LU
+10:35:29 SESSION A> -- 3. A reserve : les triggers verrouillent le panier
+10:35:29 SESSION A> EXEC C4_SANS_PROTECTION.RESERVER('A', 1, 101, :lues)
+10:35:29 SESSION A> EXEC C4_OUTILS.SIGNALER('A_RESERVE')
+10:35:29.469  signal envoye : A_RESERVE
+10:35:29 SESSION A> EXEC C4_OUTILS.OBSERVER_ATTENTE('B')
+10:35:29.577  la session B (SID 177) attend la mienne (SID 51)
+              evenement Oracle : enq: TX - row lock contention
+10:35:29 SESSION A> EXEC C4_OUTILS.PAUSE(&pause)
+10:35:32 SESSION A> -- 5. A valide
+10:35:32 SESSION A> COMMIT;
+10:35:32 SESSION A> EXEC C4_OUTILS.ATTENDRE('B_FIN')
+10:35:32.596  signal recu   : B_FIN
+10:35:32 SESSION A> -- 7. Etat final : une seule reservation, capacite respectee
+10:35:32 SESSION A> SELECT * FROM C4_RESERVATIONS ORDER BY 1;
+
+ID_COMMANDE ID_GROUPE CLIENT         ID_PANIER  NB_PLACES STATUT
+----------- --------- ------------ ----------- ---------- ----------
+         12         7 Client de A          101          1 CONFIRMEE
+10:35:32 SESSION A> SELECT * FROM C4_PLACES WHERE id_panier = 101;
+
+  ID_PANIER VILLE      CAPACITE CONFIRMEES  RESTANTES
+----------- -------- ---------- ---------- ----------
+        101 Angers            5          5          0
+10:35:32 SESSION A> SPOOL OFF
+
+======== SESSION B
+10:35:29 SESSION B> @@c4_&scenario._&role..sql
+10:35:29 SESSION B> -- TRIGGER : meme variante SANS verrou ni relecture, mais triggers actifs.
+10:35:29 SESSION B> EXEC C4_OUTILS.IDENTITE('B')
+ROLE B | compte COOP_C4 | service freepdb1 | SID 177, serie 7329
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+10:35:29.430  le 23/12/2026, heure du serveur (UTC+00:00)
+10:35:29 SESSION B> ALTER SESSION SET ISOLATION_LEVEL = READ COMMITTED;
+10:35:29 SESSION B> SELECT trigger_name, status FROM USER_TRIGGERS WHERE trigger_name LIKE 'TRG_CMD%' ORDER BY 1;
+
+TRIGGER_NAME       STATUS
+------------------ --------
+TRG_CMD_AUDIT      ENABLED
+TRG_CMD_CAPACITE   ENABLED
+TRG_CMD_R08        ENABLED
+10:35:29 SESSION B> -- 2. B lit aussi la derniere place
+10:35:29 SESSION B> SELECT * FROM C4_PLACES WHERE id_panier = 101;
+
+  ID_PANIER VILLE      CAPACITE CONFIRMEES  RESTANTES
+----------- -------- ---------- ---------- ----------
+        101 Angers            5          4          1
+10:35:29 SESSION B> EXEC :lues := C4_SANS_PROTECTION.LIRE(101)
+10:35:29 SESSION B> EXEC C4_OUTILS.SIGNALER('B_LU')
+10:35:29.447  signal envoye : B_LU
+10:35:29 SESSION B> EXEC C4_OUTILS.ATTENDRE('A_LU')
+10:35:29.448  signal recu   : A_LU
+10:35:29 SESSION B> EXEC C4_OUTILS.ATTENDRE('A_RESERVE')
+10:35:29.469  signal recu   : A_RESERVE
+10:35:29 SESSION B> -- 4. B tente avec sa valeur perimee : attente, puis refus par le trigger C3
+10:35:29 SESSION B> EXEC C4_OUTILS.CHRONO_DEBUT
+10:35:29.471  debut de la tentative
+10:35:29 SESSION B> WHENEVER SQLERROR CONTINUE
+10:35:29 SESSION B> EXEC C4_SANS_PROTECTION.RESERVER('B', 2, 101, :lues)
+BEGIN C4_SANS_PROTECTION.RESERVER('B', 2, 101, :lues); END;
+
+*
+ERROR at line 1:
+ORA-20003: R12: capacite du panier depassee
+ORA-06512: at "COOP_C4.TRG_CMD_CAPACITE", line 62
+ORA-04088: error during execution of trigger 'COOP_C4.TRG_CMD_CAPACITE'
+ORA-06512: at "COOP_C4.C4_SANS_PROTECTION", line 17
+ORA-06512: at line 1
+
+
+10:35:32 SESSION B> WHENEVER SQLERROR EXIT FAILURE ROLLBACK
+10:35:32 SESSION B> EXEC C4_OUTILS.CHRONO_FIN
+10:35:32.588  fin de la tentative, duree 3.1 s
+10:35:32 SESSION B> -- 6. Rien ne subsiste cote B
+10:35:32 SESSION B> SELECT (SELECT COUNT(*) FROM COMMANDE WHERE id_client_source = 2) AS commandes_b,
+10:35:32   2         (SELECT COUNT(*) FROM AUDIT_COMMANDE WHERE utilisateur_appli = 'C4_B') AS traces_b
+10:35:32   3    FROM DUAL;
+
+COMMANDES_B   TRACES_B
+----------- ----------
+          0          0
+10:35:32 SESSION B> ROLLBACK;
+10:35:32 SESSION B> EXEC C4_OUTILS.SIGNALER('B_FIN')
+10:35:32.596  signal envoye : B_FIN
+10:35:32 SESSION B> SPOOL OFF
+
+======== CONTROLE
+OK    deux sessions distinctes : A = SID 51, serie 21583 ; B = SID 177, serie 7329
+OK    erreur attendue : ORA-20003  ; observee : ORA-20003 
+OK    Oracle signale que B attend A
+OK    duree de la tentative de B : 3.1 s
+OK    places confirmees a Angers (capacite 5) : 5
+OK    places confirmees a Laval (capacite 5) : 0
+OK    commandes validees par A : 1
+OK    commandes validees par B : 0
+OK    groupes : 1
+OK    groupes sans commande : 0
+OK    traces INSERT de A : 1
+OK    traces INSERT de B : 0
+OK    traces en tout : 1
+OK    operation anterieure de B validee : 0
+OK    autres sessions COOP_C4 ouvertes : 0
+OK    transactions COOP_C4 en cours : 0
+OK    objets COOP_C4 verrouilles : 0
+OK    apres nettoyage : places a Angers : 4
+OK    apres nettoyage : lignes restantes (la commande initiale) : 1
+C4 trigger : REUSSI

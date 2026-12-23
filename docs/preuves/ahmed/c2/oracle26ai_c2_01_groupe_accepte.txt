@@ -1,0 +1,45 @@
+Service : oracle (gvenzl/oracle-free:23-slim)
+Trace enregistree le : 2026-12-23 11:38:10 +0100 ; heures ci-dessous en UTC
+Contenu : demonstration c2_01_groupe_accepte
+
+
+COMPTE   SERVICE    VERSION                                                                                           
+-------- ---------- -------------------------------------------------------------------------------------             
+COOP     freepdb1   Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free               
+
+1 row selected.
+
+10:36:46 COOP> @@&demo..sql
+10:36:46 COOP> -- C2 : un groupe, trois commandes sur trois sites
+10:36:46 COOP> DECLARE
+10:36:46   2    l PKG_COMMANDE_GROUPEE.t_lignes := PKG_COMMANDE_GROUPEE.t_lignes();
+10:36:46   3  BEGIN
+10:36:46   4    l.EXTEND(3);
+10:36:46   5    l(1).id_client_source := 9000000000001; l(1).id_panier := 9000000000002; l(1).nb_places := 2;
+10:36:46   6    l(2).id_client_source := 9000000000001; l(2).id_panier := 9000000000003; l(2).nb_places := 3;
+10:36:46   7    l(3).id_client_source := 9000000000002; l(3).id_panier := 9000000000004; l(3).nb_places := 1;
+10:36:46   8    PKG_COMMANDE_GROUPEE.passer_commande(l, :groupe);
+10:36:46   9  END;
+10:36:46  10  /
+
+PL/SQL procedure successfully completed.
+
+10:36:46 COOP> SELECT c.id_groupe, c.id_commande, s.ville, c.id_panier, x.nom_source AS client, c.nb_places, c.montant, c.statut
+10:36:46   2    FROM COMMANDE c JOIN PANIER p ON p.id_panier = c.id_panier
+10:36:46   3    JOIN SITE s ON s.id_site = p.id_site JOIN CLIENT_SOURCE x ON x.id_client_source = c.id_client_source
+10:36:46   4   WHERE c.id_groupe = :groupe ORDER BY c.id_commande;
+
+ ID_GROUPE    ID_COMMANDE VILLE         ID_PANIER CLIENT              NB_PLACES    MONTANT STATUT                     
+---------- -------------- -------- -------------- ------------------ ---------- ---------- ---------                  
+      2534         370308 Angers    9000000000002 TEST_C1C2 client 1          2         25 CONFIRMEE                  
+      2534         370309 Laval     9000000000003 TEST_C1C2 client 1          3         60 CONFIRMEE                  
+      2534         370310 Le Mans   9000000000004 TEST_C1C2 client 2          1          8 CONFIRMEE                  
+
+3 rows selected.
+
+10:36:46 COOP> -- L'appelant decide : ici, annulation pour ne rien laisser dans la base
+10:36:46 COOP> ROLLBACK;
+
+Rollback complete.
+
+10:36:46 COOP> SET ECHO OFF
