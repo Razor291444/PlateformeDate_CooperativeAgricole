@@ -1,0 +1,147 @@
+Service : oracle11g (gvenzl/oracle-xe:11-slim)
+Execution : 2026-12-23 11:53:50 +0100
+$ docker compose exec oracle11g bash /projet/tests/validation/c5/executer_c5.sh tout
+
+OK : compte jetable COOP_C5 cree.
+OK : 6 tables et 3 triggers existants actifs.
+OK : 7 objets C1-C2 valides, 4 triggers actifs, 0 erreur de compilation.
+OK : TRG_CMD_CAPACITE en version C3, 4 triggers actifs, aucun objet invalide.
+OK : outils de test C5 installes, objets valides, triggers metier actifs.
+
+################ c5_1_creation_annulation.sql
+Compte COOP_C5, connexion Oracle n. 100412
+Jeu d'essai cree : capacites Angers 10, Laval 5, Le Mans 3.
+
+=== A. Groupe de reference sur trois sites, valide ===
+OK    A : code : 0
+OK    A : commandes : 1 groupe : Angers 2 CONFIRMEE, Laval 3 CONFIRMEE, Le Mans 1 CONFIRMEE
+OK    A : traces INSERT : - - > CONFIRMEE 2, - - > CONFIRMEE 3, - - > CONFIRMEE 1
+OK    A : places : Angers 2/10, Laval 3/5, Le Mans 1/3
+
+=== B. Angers et Laval possibles, Le Mans impossible ===
+ORA-20107: R12 capacite depassee : panier 9000000000004 (site 4), capacite 3, deja confirmees 1, demandees par le groupe 3
+OK    B : code d'erreur : -20107
+OK    B : message attendu, aucun groupe rendu
+OK    B : groupes, commandes, traces : contenu identique, ligne par ligne
+OK    B : places : Angers 2/10, Laval 3/5, Le Mans 1/3
+OK    B : apres COMMIT de l'appelant : contenu identique, ligne par ligne
+
+=== C. References et valeurs invalides, apres une ligne valable ===
+ORA-20104: Ligne 2 : R06 client source inexistant (8999999999999)
+OK    C client inexistant : code d'erreur : -20104
+OK    C client inexistant : message attendu, aucun groupe rendu
+OK    C client inexistant : groupes, commandes, traces : contenu identique, ligne par ligne
+OK    C client inexistant : places : Angers 2/10, Laval 3/5, Le Mans 1/3
+ORA-20105: R06 panier inexistant (8999999999999)
+OK    C panier inexistant : code d'erreur : -20105
+OK    C panier inexistant : message attendu, aucun groupe rendu
+OK    C panier inexistant : groupes, commandes, traces : contenu identique, ligne par ligne
+OK    C panier inexistant : places : Angers 2/10, Laval 3/5, Le Mans 1/3
+ORA-20102: Ligne 2 : R09 quantite invalide (0), entier >= 1 attendu
+OK    C quantite invalide : code d'erreur : -20102
+OK    C quantite invalide : message attendu, aucun groupe rendu
+OK    C quantite invalide : groupes, commandes, traces : contenu identique, ligne par ligne
+OK    C quantite invalide : places : Angers 2/10, Laval 3/5, Le Mans 1/3
+ORA-20103: Ligne 2 : R07 montant invalide (-20), valeur >= 0 a deux decimales au plus attendue
+OK    C montant invalide : code d'erreur : -20103
+OK    C montant invalide : message attendu, aucun groupe rendu
+OK    C montant invalide : groupes, commandes, traces : contenu identique, ligne par ligne
+OK    C montant invalide : places : Angers 2/10, Laval 3/5, Le Mans 1/3
+ORA-20106: Ligne 2 : R08 date de commande 2030-06-01 10:00:01 posterieure au debut du panier 2030-06-01 10:00:00
+OK    C date incoherente : code d'erreur : -20106
+OK    C date incoherente : message attendu, aucun groupe rendu
+OK    C date incoherente : groupes, commandes, traces : contenu identique, ligne par ligne
+OK    C date incoherente : places : Angers 2/10, Laval 3/5, Le Mans 1/3
+
+=== D. Erreur apres une premiere commande reellement ecrite ===
+Avant l'appel              : groupes 1, commandes 3, traces 3
+ORA-20930: Erreur volontaire du test C5
+OK    D : code d'erreur : -20930
+OK    D : message attendu, aucun groupe rendu
+OK    D : groupes, commandes, traces : contenu identique, ligne par ligne
+OK    D : places : Angers 2/10, Laval 3/5, Le Mans 1/3
+OK    D : ecrit au moment de l'erreur : groupes 2, commandes 4, traces 4
+OK    D : apres l'erreur : groupes 1, commandes 3, traces 3
+
+=== E. Operations anterieures de l'appelant ===
+ORA-20107: R12 capacite depassee : panier 9000000000004 (site 4), capacite 3, deja confirmees 1, demandees par le groupe 3
+OK    E refus de capacite : code d'erreur : -20107
+OK    E refus de capacite : message attendu, aucun groupe rendu
+OK    E refus de capacite : groupes, commandes, traces : contenu identique, ligne par ligne
+OK    E refus de capacite : places : Angers 4/10, Laval 3/5, Le Mans 1/3
+OK    E : commande anterieure de l'appelant : 2 place(s), 2 trace(s)
+ORA-20930: Erreur volontaire du test C5
+OK    E erreur en cours d'ecriture : code d'erreur : -20930
+OK    E erreur en cours d'ecriture : message attendu, aucun groupe rendu
+OK    E erreur en cours d'ecriture : groupes, commandes, traces : contenu identique, ligne par ligne
+OK    E erreur en cours d'ecriture : places : Angers 4/10, Laval 3/5, Le Mans 1/3
+OK    E : commande anterieure de l'appelant : 2 place(s), 2 trace(s)
+OK    E : retour au point de sauvegarde de l'appelant : 1 place(s), 1 trace(s)
+OK    E : apres ROLLBACK de l'appelant : contenu identique, ligne par ligne
+
+=== F. ROLLBACK de l'appelant apres une reservation reussie ===
+OK    F : code : 0
+OK    F : dans la transaction : 1 groupe : Angers 4 CONFIRMEE, Laval 2 CONFIRMEE
+OK    F : traces : - - > CONFIRMEE 4, - - > CONFIRMEE 2
+OK    F : places : Angers 6/10, Laval 5/5, Le Mans 1/3
+OK    F : apres ROLLBACK : 0 groupe : aucune commande
+OK    F : traces apres ROLLBACK : aucune
+OK    F : places apres ROLLBACK : Angers 2/10, Laval 3/5, Le Mans 1/3
+OK    F : tables apres ROLLBACK : contenu identique, ligne par ligne
+
+=== H. Erreur pendant l'annulation metier du groupe de reference ===
+OK    H1 un seul UPDATE : code : -20930
+OK    H1 un seul UPDATE : sans ROLLBACK : contenu identique, ligne par ligne
+OK    H2 boucle non protegee : code : -20930
+OK    H2 boucle non protegee : annulation PARTIELLE dans la transaction : 1 groupe : Angers 2 ANNULEE, Laval 3 CONFIRMEE, Le Mans 1 CONFIRMEE
+OK    H2 : apres ROLLBACK de l'appelant : contenu identique, ligne par ligne
+OK    H3 boucle protegee : code : -20930
+OK    H3 boucle protegee : groupe : 1 groupe : Angers 2 CONFIRMEE, Laval 3 CONFIRMEE, Le Mans 1 CONFIRMEE
+OK    H3 boucle protegee : places : Angers 3/10, Laval 3/5, Le Mans 1/3
+OK    H3 : tables et operation anterieure : contenu identique, ligne par ligne
+OK    H3 : apres ROLLBACK de l'appelant : contenu identique, ligne par ligne
+
+=== G. Annulation metier reussie, dans une nouvelle transaction ===
+OK    G : commandes annulees : 3
+OK    G : places liberees : Angers 0/10, Laval 0/5, Le Mans 0/3
+C5 connexion 1 (A a H) : les 67 controles sont passes.
+
+################ c5_2_relecture_reutilisation.sql
+Compte COOP_C5, connexion Oracle n. 100414
+
+=== G. Relecture depuis une nouvelle connexion ===
+OK    G : groupe et commandes conserves : 1 groupe : Angers 2 ANNULEE, Laval 3 ANNULEE, Le Mans 1 ANNULEE
+OK    G : traces UPDATE : CONFIRMEE 2 > ANNULEE 2, CONFIRMEE 3 > ANNULEE 3, CONFIRMEE 1 > ANNULEE 1
+OK    G : traces INSERT d'origine : - - > CONFIRMEE 2, - - > CONFIRMEE 3, - - > CONFIRMEE 1
+OK    G : places : Angers 0/10, Laval 0/5, Le Mans 0/3
+OK    G : totaux : groupes 1, commandes 3, traces 6
+
+=== I. Reutilisation des places liberees ===
+OK    I : code : 0
+OK    I : nouveau groupe : 1 groupe : Laval 5 CONFIRMEE, Le Mans 3 CONFIRMEE
+OK    I : places : Angers 0/10, Laval 5/5, Le Mans 3/3
+ORA-20107: R12 capacite depassee : panier 9000000000004 (site 4), capacite 3, deja confirmees 3, demandees par le groupe 1
+OK    I une place de plus : code d'erreur : -20107
+OK    I une place de plus : message attendu, aucun groupe rendu
+OK    I une place de plus : groupes, commandes, traces : contenu identique, ligne par ligne
+OK    I une place de plus : places : Angers 0/10, Laval 5/5, Le Mans 3/3
+OK    I reconfirmer l'ancien groupe : code : -20003
+OK    I reconfirmer l'ancien groupe : tables : contenu identique, ligne par ligne
+C5 connexion 2 (G relu, I) : les 14 controles sont passes.
+
+################ c5_3_nettoyage.sql
+Compte COOP_C5, connexion Oracle n. 100415
+OK    Etat valide final : groupes 2, commandes 5, traces 8
+OK    Places finales : Angers 0/10, Laval 5/5, Le Mans 3/3
+Nettoyage du jeu d'essai C1-C2 : 3 panier(s), 2 client(s), 5 commande(s), 2/2 groupe(s) inscrit(s) retires.
+OK    Apres nettoyage : tables vides : contenu identique, ligne par ligne
+OK    Apres nettoyage : paniers, clients, personnes, registre : 0
+C5 connexion 3 (nettoyage) : les 4 controles sont passes.
+
+################ FIN
+Sessions COOP_C5 ouvertes : 0, transactions en cours : 0
+OK : compte COOP_C5 supprime.
+Schema COOP avant : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190
+Schema COOP apres : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190
+OK : donnees du projet inchangees.
+C5 : tous les scenarios sont passes.

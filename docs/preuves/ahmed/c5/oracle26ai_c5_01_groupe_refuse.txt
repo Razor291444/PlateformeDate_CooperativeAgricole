@@ -1,0 +1,65 @@
+Service : oracle (gvenzl/oracle-free:23-slim)
+Trace enregistree le : 2026-12-23 11:56:54 +0100 ; heures ci-dessous en UTC
+Contenu : demonstration c5_01_groupe_refuse
+
+
+COMPTE   SERVICE    VERSION                                                                                           
+-------- ---------- -------------------------------------------------------------------------------------             
+COOP_C5  freepdb1   Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free               
+
+1 row selected.
+
+10:54:18 COOP_C5> @@&demo..sql
+10:54:18 COOP_C5> -- C5 : Angers et Laval possibles, 4 places au Mans pour une capacite de 3
+10:54:18 COOP_C5> SELECT * FROM C5_PLACES ORDER BY id_panier;
+
+     ID_PANIER VILLE      CAPACITE CONFIRMEES  RESTANTES                                                              
+-------------- -------- ---------- ---------- ----------                                                              
+ 9000000000002 Angers           10          0         10                                                              
+ 9000000000003 Laval             5          0          5                                                              
+ 9000000000004 Le Mans           3          0          3                                                              
+
+3 rows selected.
+
+10:54:18 COOP_C5> DECLARE
+10:54:18   2    l PKG_COMMANDE_GROUPEE.t_lignes := PKG_COMMANDE_GROUPEE.t_lignes();
+10:54:18   3  BEGIN
+10:54:18   4    l.EXTEND(3);
+10:54:18   5    l(1).id_client_source := 9000000000001; l(1).id_panier := 9000000000002; l(1).nb_places := 2;
+10:54:18   6    l(2).id_client_source := 9000000000001; l(2).id_panier := 9000000000003; l(2).nb_places := 1;
+10:54:18   7    l(3).id_client_source := 9000000000002; l(3).id_panier := 9000000000004; l(3).nb_places := 4;
+10:54:18   8    PKG_COMMANDE_GROUPEE.passer_commande(l, :groupe);
+10:54:18   9  END;
+10:54:18  10  /
+DECLARE
+*
+ERROR at line 1:
+ORA-20107: R12 capacite depassee : panier 9000000000004 (site 4), capacite 3, deja confirmees 0, demandees par le
+groupe 4
+ORA-06512: at "COOP_C5.PKG_COMMANDE_GROUPEE", line 206
+ORA-06512: at "COOP_C5.PKG_COMMANDE_GROUPEE", line 136
+ORA-06512: at "COOP_C5.PKG_COMMANDE_GROUPEE", line 162
+ORA-06512: at line 8 
+
+
+10:54:18 COOP_C5> -- Avant tout ROLLBACK de l'appelant : aucune reservation partielle
+10:54:18 COOP_C5> SELECT (SELECT COUNT(*) FROM GROUPE) AS groupes, (SELECT COUNT(*) FROM COMMANDE) AS commandes,
+10:54:18   2         (SELECT COUNT(*) FROM AUDIT_COMMANDE) AS traces FROM DUAL;
+
+   GROUPES  COMMANDES     TRACES                                                                                      
+---------- ---------- ----------                                                                                      
+         0          0          0                                                                                      
+
+1 row selected.
+
+10:54:18 COOP_C5> SELECT * FROM C5_PLACES ORDER BY id_panier;
+
+     ID_PANIER VILLE      CAPACITE CONFIRMEES  RESTANTES                                                              
+-------------- -------- ---------- ---------- ----------                                                              
+ 9000000000002 Angers           10          0         10                                                              
+ 9000000000003 Laval             5          0          5                                                              
+ 9000000000004 Le Mans           3          0          3                                                              
+
+3 rows selected.
+
+10:54:18 COOP_C5> SET ECHO OFF

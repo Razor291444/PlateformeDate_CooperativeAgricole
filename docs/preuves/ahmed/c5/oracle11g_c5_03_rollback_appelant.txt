@@ -1,0 +1,59 @@
+Service : oracle11g (gvenzl/oracle-xe:11-slim)
+Trace enregistree le : 2026-12-23 11:57:07 +0100 ; heures ci-dessous en UTC
+Contenu : demonstration c5_03_rollback_appelant
+
+
+COMPTE   SERVICE    VERSION                                                                                           
+-------- ---------- -------------------------------------------------------------------------------------             
+COOP_C5  XE         Oracle Database 11g Express Edition Release 11.2.0.2.0 - 64bit Production                         
+
+1 row selected.
+
+10:56:31 COOP_C5> @@&demo..sql
+10:56:31 COOP_C5> -- C5 : l'appel reussit, puis l'appelant fait ROLLBACK
+10:56:31 COOP_C5> DECLARE
+10:56:31   2    l PKG_COMMANDE_GROUPEE.t_lignes := PKG_COMMANDE_GROUPEE.t_lignes();
+10:56:31   3  BEGIN
+10:56:31   4    l.EXTEND(2);
+10:56:31   5    l(1).id_client_source := 9000000000001; l(1).id_panier := 9000000000002; l(1).nb_places := 4;
+10:56:31   6    l(2).id_client_source := 9000000000002; l(2).id_panier := 9000000000003; l(2).nb_places := 2;
+10:56:31   7    PKG_COMMANDE_GROUPEE.passer_commande(l, :groupe);
+10:56:31   8  END;
+10:56:31   9  /
+
+PL/SQL procedure successfully completed.
+
+10:56:31 COOP_C5> SELECT id_groupe, id_commande, id_panier, nb_places, statut FROM COMMANDE WHERE id_groupe = :groupe;
+
+ ID_GROUPE    ID_COMMANDE      ID_PANIER  NB_PLACES STATUT                                                            
+---------- -------------- -------------- ---------- ---------                                                         
+         2              2  9000000000002          4 CONFIRMEE                                                         
+         2              3  9000000000003          2 CONFIRMEE                                                         
+
+2 rows selected.
+
+10:56:31 COOP_C5> SELECT C5_OUTILS.COMPTE AS dans_la_transaction, C5_OUTILS.PLACES AS places FROM DUAL;
+
+DANS_LA_TRANSACTION                      PLACES                                                                       
+---------------------------------------- ---------------------------------------------                                
+groupes 1, commandes 2, traces 2         Angers 4/10, Laval 2/5, Le Mans 0/3                                          
+
+1 row selected.
+
+10:56:32 COOP_C5> ROLLBACK;
+
+Rollback complete.
+
+10:56:32 COOP_C5> SELECT id_groupe, id_commande, id_panier, nb_places, statut FROM COMMANDE WHERE id_groupe = :groupe;
+
+no rows selected
+
+10:56:32 COOP_C5> SELECT C5_OUTILS.COMPTE AS apres_rollback, C5_OUTILS.PLACES AS places FROM DUAL;
+
+APRES_ROLLBACK                           PLACES                                                                       
+---------------------------------------- ---------------------------------------------                                
+groupes 0, commandes 0, traces 0         Angers 0/10, Laval 0/5, Le Mans 0/3                                          
+
+1 row selected.
+
+10:56:32 COOP_C5> SET ECHO OFF
