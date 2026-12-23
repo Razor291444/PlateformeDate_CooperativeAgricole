@@ -6,7 +6,8 @@ Un assistant IA (Claude, d'Anthropic, via Claude Code) a été utilisé pour cet
 
 - lecture du dépôt et des travaux de Ruben et Yasmine ;
 - rédaction des scripts SQL et PL/SQL, des tests et de la documentation C1-C2 ;
-- exécution des tests sur Oracle et enregistrement des sorties.
+- exécution des tests sur Oracle et enregistrement des sorties ;
+- configuration, vérification et documentation de l'environnement `docker/storage-data`.
 
 **Défini par Ahmed**
 

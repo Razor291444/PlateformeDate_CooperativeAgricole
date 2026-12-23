@@ -23,6 +23,8 @@ Aucun fichier de Ruben ou de Yasmine n'est modifié.
 
 ## 2. Exécution
 
+Le plus simple est l'environnement [`docker/storage-data`](../../docker/storage-data/README.md), qui charge les données et lance ces scripts. Sans lui, utiliser le kit :
+
 Depuis la racine du dépôt, avec le conteneur du kit (`oracle-bdd`) et un schéma dédié déjà chargé. SQL\*Plus demande le mot de passe.
 
 ```powershell
@@ -201,3 +203,4 @@ Deux vérifications ponctuelles, sans sortie conservée :
 
 - Si `TRG_CMD_AUDIT` existe déjà lors d'un rechargement, le désactiver avant et le réactiver après, puis relancer `00_installer_c1_c2.sql`.
 - Si `03_load_target.sql` s'arrête pendant l'insertion des commandes, `TRG_CMD_R08` et `TRG_CMD_CAPACITE` restent désactivés : les réactiver à la main.
+- Sous Windows, Git peut extraire les CSV et les `.ctl` en CRLF. Chargés tels quels dans un conteneur Linux, ils ont donné 0 panier chargé, puis `ORA-01400` sur `SITE.ROLE`. `docker/storage-data` retire les retours chariot avant de charger ; un `.gitattributes` commun réglerait la cause.

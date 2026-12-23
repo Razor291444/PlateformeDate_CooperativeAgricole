@@ -1,0 +1,21 @@
+Service : cluster MongoDB
+Execution : 2026-12-23 10:42:00 +0100
+up : code 0
+Initialise : cfg-rs
+Initialise : shard1-rs
+Initialise : shard2-rs
+Initialise : shard3-rs
+Shards : shard1-rs, shard2-rs, shard3-rs
+init : code 0
+Deja initialise : cfg-rs
+Deja initialise : shard1-rs
+Deja initialise : shard2-rs
+Deja initialise : shard3-rs
+Shards : shard1-rs, shard2-rs, shard3-rs
+init relance : code 0
+Version 8.0.40
+Document temoin ecrit
+Redemarrage : code 0
+Documents temoins relus : 1
+Shards : shard1-rs 1, shard2-rs 1, shard3-rs 1
+Base temoin supprimee ; bases : admin, config
