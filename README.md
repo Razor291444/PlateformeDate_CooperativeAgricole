@@ -63,13 +63,13 @@ l’assemblage du rapport. Livrable principal : **L2**.
 Responsable des transactions, des triggers, des droits SQL et de
 l’intégration. Livrables : **L4 et sécurité de L5**.
 
-- [ ] **24/12 — C1 :** Créer au moins deux triggers, dont un journal d’audit, et préparer leurs démonstrations.
-- [ ] **25/12 — C2 :** Développer le package et la procédure de commande groupée multi-sites, avec acceptation ou annulation complète.
-- [ ] **25/12 — C3 :** Empêcher les nouvelles sur-réservations et démontrer un cas accepté et un dépassement refusé.
-- [ ] **26/12 — C4 :** Reproduire une anomalie avec deux sessions, appliquer une correction et fournir les preuves avant/après.
-- [ ] **26/12 — C5 :** Tester les erreurs et annulations ; vérifier l’absence de réservation partielle.
-- [ ] **25/12 — C6 :** Créer les rôles, privilèges et vues de restriction ; fournir la matrice des droits.
-- [ ] **26/12 — C7 :** Implémenter la protection supplémentaire prévue par le kit et démontrer les accès autorisés et refusés.
+- [x] **24/12 — C1 :** Créer au moins deux triggers, dont un journal d’audit, et préparer leurs démonstrations.
+- [x] **25/12 — C2 :** Développer le package et la procédure de commande groupée multi-sites, avec acceptation ou annulation complète.
+- [x] **25/12 — C3 :** Empêcher les nouvelles sur-réservations et démontrer un cas accepté et un dépassement refusé.
+- [x] **26/12 — C4 :** Reproduire une anomalie avec deux sessions, appliquer une correction et fournir les preuves avant/après.
+- [x] **26/12 — C5 :** Tester les erreurs et annulations ; vérifier l’absence de réservation partielle.
+- [x] **25/12 — C6 :** Créer les rôles, privilèges et vues de restriction ; fournir la matrice des droits.
+- [x] **26/12 — C7 :** Implémenter la protection supplémentaire prévue par le kit et démontrer les accès autorisés et refusés.
 - [ ] **26/12 :** Contribuer à l’ADR sur les commandes groupées et fournir sa partie du rapport avec ses preuves.
 - [ ] **27/12 — C8 :** Finaliser l’ordre d’exécution et coordonner une installation complète sur un kit neuf.
 
