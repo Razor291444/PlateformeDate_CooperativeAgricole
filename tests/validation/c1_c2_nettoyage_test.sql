@@ -46,6 +46,7 @@ BEGIN
     v_lignes(2).id_client_source := 9000000000002;
     v_lignes(2).id_panier := 9000000000003; v_lignes(2).nb_places := 1;
     PKG_COMMANDE_GROUPEE.passer_commande(v_lignes, v_groupe);
+    INSERT INTO ESSAI_C1C2_GROUPE (id_groupe) VALUES (v_groupe);
     -- Une commande d'essai rejoint aussi le groupe etranger, qui doit survivre.
     INSERT INTO COMMANDE (id_commande, id_client_source, id_panier, id_groupe,
                           date_commande, nb_places, montant, statut)
@@ -100,11 +101,63 @@ END;
 /
 
 PROMPT
+PROMPT === N3. Groupe etranger VIDE rejoint par une commande de test ===
+DECLARE
+    v_nb NUMBER;
+BEGIN
+    -- Le panier etranger de N2 libere l'identifiant du jeu d'essai.
+    DELETE FROM COMMANDE       WHERE id_commande = 9000000000501;
+    DELETE FROM AUDIT_COMMANDE WHERE id_commande = 9000000000501;
+    DELETE FROM PANIER WHERE id_panier = 9000000000002 AND libelle = 'Panier etranger';
+    INSERT INTO GROUPE (id_groupe) VALUES (9000000000503);
+    COMMIT;
+    SELECT COUNT(*) INTO v_nb FROM COMMANDE WHERE id_groupe = 9000000000503;
+    DBMS_OUTPUT.PUT_LINE('Groupe etranger 9000000000503 cree avant le jeu d''essai, commandes : ' || v_nb);
+END;
+/
+@@c1_c2_etat.sql etat_etranger
+@@c1_c2_jeu_essai.sql
+VARIABLE groupe_test NUMBER
+DECLARE
+    v_lignes PKG_COMMANDE_GROUPEE.t_lignes := PKG_COMMANDE_GROUPEE.t_lignes();
+BEGIN
+    INSERT INTO COMMANDE (id_commande, id_client_source, id_panier, id_groupe,
+                          date_commande, nb_places, montant, statut)
+    VALUES (9000000000101, 9000000000001, 9000000000004, 9000000000503,
+            TIMESTAMP '2030-05-01 09:00:00', 1, 8, 'CONFIRMEE');
+    v_lignes.EXTEND(1);
+    v_lignes(1).id_client_source := 9000000000001;
+    v_lignes(1).id_panier := 9000000000002; v_lignes(1).nb_places := 1;
+    PKG_COMMANDE_GROUPEE.passer_commande(v_lignes, :groupe_test);
+    INSERT INTO ESSAI_C1C2_GROUPE (id_groupe) VALUES (:groupe_test);
+    COMMIT;
+    DBMS_OUTPUT.PUT_LINE('Commande de test rattachee au groupe etranger ; groupe '
+        || :groupe_test || ' cree par le test.');
+END;
+/
+@@c1_c2_nettoyage.sql
+@@c1_c2_etat.sql etat_apres
+DECLARE
+    v_etranger NUMBER;
+    v_test     NUMBER;
+BEGIN
+    SELECT COUNT(*) INTO v_etranger FROM GROUPE WHERE id_groupe = 9000000000503;
+    SELECT COUNT(*) INTO v_test     FROM GROUPE WHERE id_groupe = :groupe_test;
+    DBMS_OUTPUT.PUT_LINE('Apres nettoyage : groupe etranger=' || v_etranger
+        || ' groupe cree par le test=' || v_test);
+    IF v_etranger <> 1 OR v_test <> 0 OR :etat_apres <> :etat_etranger THEN
+        RAISE_APPLICATION_ERROR(-20978, 'ECHEC N3 : propriete des groupes non respectee');
+    END IF;
+    DBMS_OUTPUT.PUT_LINE('OK N3 : groupe etranger conserve, groupe du test retire.');
+END;
+/
+
+PROMPT
 PROMPT === Retrait des donnees creees par ce test et retour a l'etat initial ===
 BEGIN
     DELETE FROM COMMANDE       WHERE id_commande IN (9000000000500, 9000000000501);
     DELETE FROM AUDIT_COMMANDE WHERE id_commande IN (9000000000500, 9000000000501);
-    DELETE FROM GROUPE         WHERE id_groupe = 9000000000500;
+    DELETE FROM GROUPE         WHERE id_groupe IN (9000000000500, 9000000000503);
     DELETE FROM PANIER         WHERE id_panier = 9000000000005 AND libelle = 'TEST_C1C2 Angers';
     DELETE FROM PANIER         WHERE id_panier = 9000000000002 AND libelle = 'Panier etranger';
     DELETE FROM CLIENT_SOURCE  WHERE id_client_source = 9000000000500;

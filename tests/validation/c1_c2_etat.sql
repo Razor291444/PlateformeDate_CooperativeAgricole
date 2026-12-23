@@ -20,6 +20,8 @@ BEGIN
                                    || '|' || TO_CHAR(date_commande, 'YYYYMMDDHH24MISS')))
                                   FROM COMMANDE)
         || ' AUDIT='        || (SELECT COUNT(*) || '/' || NVL(SUM(id_audit), 0) FROM AUDIT_COMMANDE)
+        || ' REGISTRE='     || (SELECT COUNT(*) FROM USER_TABLES
+                                 WHERE table_name = 'ESSAI_C1C2_GROUPE')
         || ' TRIGGERS='     || (SELECT COUNT(*) FROM USER_TRIGGERS
                                  WHERE status = 'ENABLED'
                                    AND trigger_name IN ('TRG_CMD_R08', 'TRG_CMD_CAPACITE',

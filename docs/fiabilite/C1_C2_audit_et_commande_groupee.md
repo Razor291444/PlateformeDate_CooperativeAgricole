@@ -42,7 +42,9 @@ Taper `EXIT` entre deux scripts. Un script de test s'arrête au premier écart a
 
 - Une ligne n'appartient au jeu d'essai que si son identifiant **et** son marqueur (libellé, nom ou courriel `test_c1c2`) correspondent exactement. Le nettoyage n'utilise aucune plage d'identifiants.
 - Si un identifiant prévu est déjà pris par une donnée étrangère, le jeu d'essai est refusé (`ORA-20977`) et rien n'est modifié. **Ne pas supprimer cette donnée** : exécuter les tests dans un autre schéma.
-- `c1_c2_nettoyage_test.sql` vérifie ces deux points.
+- Un groupe n'est supprimé que si un test l'a inscrit dans la table temporaire d'essai `ESSAI_C1C2_GROUPE`, dans la transaction qui l'a créé. Tout autre groupe est conservé, même s'il devient vide. Le jeu d'essai crée cette table et le nettoyage la retire.
+- Un nouveau test qui valide un groupe par `COMMIT` doit donc l'y inscrire.
+- `c1_c2_nettoyage_test.sql` vérifie ces règles.
 
 `00_installer_c1_c2.sql` appelle dans l'ordre :
 
@@ -173,8 +175,11 @@ Le volume de données du kit n'a pas été utilisé, pour préserver son contenu
 | C2 I | Erreur à la deuxième insertion | Groupe et première commande annulés |
 | Nettoyage N1 | Données étrangères à identifiants élevés | 6 lignes sur 6 conservées ; 0 sur 6 avec l'ancien script |
 | Nettoyage N2 | Panier étranger portant un identifiant du jeu | Jeu d'essai refusé, aucune donnée modifiée |
+| Nettoyage N3 | Groupe étranger vide rejoint par une commande de test | Groupe étranger conservé, groupe du test retiré ; l'ancien script supprimait les deux |
 
 **Correctif après revue :** la première version du nettoyage supprimait toute donnée d'identifiant supérieur ou égal à 9000000000000. C1 et C2 ont été relancés après la correction.
+
+**Second correctif après revue :** la propriété des groupes était déduite de leurs commandes ; elle est maintenant établie par le registre (N3). Toute la suite a été relancée sur les deux versions : fichiers `correctif_n3_*.txt`.
 
 Après chaque script, l'empreinte des tables est identique à celle de départ. Les séquences, elles, ont avancé.
 

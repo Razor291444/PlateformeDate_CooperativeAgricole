@@ -39,6 +39,7 @@ BEGIN
     v_lignes(3).id_client_source := 9000000000002; v_lignes(3).id_panier := 9000000000003;
     v_lignes(3).nb_places := 1; v_lignes(3).montant := 20; -- date courante
     PKG_COMMANDE_GROUPEE.passer_commande(v_lignes, :id_groupe);
+    INSERT INTO ESSAI_C1C2_GROUPE (id_groupe) VALUES (:id_groupe); -- pour le nettoyage
     COMMIT;
 END;
 /

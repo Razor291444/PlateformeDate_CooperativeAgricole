@@ -1,0 +1,40 @@
+Service : conteneur de test isole (gvenzl/oracle-free:23-slim)
+Execution : 2026-12-23 10:56:38 +0100
+Script : c1_c2_nettoyage_test.sql avec l'ancien c1_c2_nettoyage.sql (commit d10ccec, avant correctif N3),
+         complete du seul retrait de la table ESSAI_C1C2_GROUPE
+
+=== N1. Donnees etrangeres a identifiants eleves, puis nettoyage ===
+Cree : 1 personne, 1 client, 1 panier, 1 groupe, 1 commande et sa trace.
+Jeu d'essai cree : capacites Angers 10, Laval 5, Le Mans 3.
+Nettoyage du jeu d'essai C1-C2 : 3 panier(s), 2 client(s), 3 commande(s), 1 groupe(s) retires.
+Lignes etrangeres encore presentes : 6/6
+OK N1 : jeu d'essai retire, donnees etrangeres intactes.
+
+=== N2. Collision : un panier etranger porte un identifiant du jeu ===
+Refus attendu (ORA-20977) :
+DECLARE
+*
+ERROR at line 1:
+ORA-20977: Collision : 1 element(s) etranger(s) utilisent des identifiants du jeu d'essai. Rien n'a ete modifie. Ne supprimez pas ces donnees : executez les tests dans un autre
+schema.
+ORA-06512: at line 65
+
+
+Nettoyage lance malgre tout :
+Nettoyage du jeu d'essai C1-C2 : 0 panier(s), 0 client(s), 0 commande(s), 0 groupe(s) retires.
+OK N2 : jeu d'essai refuse, aucune donnee modifiee.
+
+=== N3. Groupe etranger VIDE rejoint par une commande de test ===
+Groupe etranger 9000000000503 cree avant le jeu d'essai, commandes : 0
+Jeu d'essai cree : capacites Angers 10, Laval 5, Le Mans 3.
+Commande de test rattachee au groupe etranger ; groupe 2532 cree par le test.
+Nettoyage du jeu d'essai C1-C2 : 3 panier(s), 2 client(s), 2 commande(s), 2 groupe(s) retires.
+Apres nettoyage : groupe etranger=0 groupe cree par le test=0
+DECLARE
+*
+ERROR at line 1:
+ORA-20978: ECHEC N3 : propriete des groupes non respectee
+ORA-06512: at line 10
+
+
+exit 1

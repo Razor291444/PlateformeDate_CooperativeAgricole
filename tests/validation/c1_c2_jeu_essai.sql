@@ -8,13 +8,27 @@
  *   CLIENT_SOURCE  9000000000001, ...002        nom       TEST_C1C2 client N
  *   PANIER         9000000000002, ...003, ...004 libelle  TEST_C1C2 <ville>
  *
+ * GROUPE n'a pas de colonne pour porter un marqueur. Les tests inscrivent donc
+ * chaque groupe qu'ils creent dans la table ESSAI_C1C2_GROUPE, dans la
+ * transaction qui cree le groupe. Cette table est creee ici et retiree par le
+ * nettoyage ; elle est reconnue a son nom ET a son commentaire.
+ *
  * Si un identifiant prevu est deja pris, le script s'arrete sans rien ecrire.
  */
 SET SERVEROUTPUT ON
 DECLARE
     v_etrangers NUMBER;
     v_essai     NUMBER;
+    v_registre  NUMBER;
+    v_table     NUMBER;
 BEGIN
+    SELECT COUNT(*) INTO v_table
+      FROM USER_OBJECTS WHERE object_name = 'ESSAI_C1C2_GROUPE';
+    SELECT COUNT(*) INTO v_registre
+      FROM USER_TAB_COMMENTS
+     WHERE table_name = 'ESSAI_C1C2_GROUPE'
+       AND comments = 'Jeu d''essai C1-C2 : groupes crees par les tests';
+
     -- Identifiants prevus, occupes par des lignes sans le marqueur du jeu.
     -- Les commandes 9000000000101 a 104 et 201 sont inserees par les tests.
     SELECT (SELECT COUNT(*) FROM PERSONNE
@@ -45,6 +59,11 @@ BEGIN
       INTO v_essai
       FROM DUAL;
 
+    v_essai := v_essai + v_registre;
+    IF v_table > 0 AND v_registre = 0 THEN
+        v_etrangers := v_etrangers + 1;     -- objet etranger du meme nom
+    END IF;
+
     -- Sans jeu d'essai en place, toute commande ou trace portant un identifiant
     -- prevu est etrangere elle aussi.
     IF v_etrangers = 0 AND v_essai = 0 THEN
@@ -62,13 +81,17 @@ BEGIN
 
     IF v_etrangers > 0 THEN
         RAISE_APPLICATION_ERROR(-20977, 'Collision : ' || v_etrangers
-            || ' ligne(s) etrangere(s) utilisent des identifiants du jeu d''essai. '
+            || ' element(s) etranger(s) utilisent des identifiants du jeu d''essai. '
             || 'Rien n''a ete modifie. Ne supprimez pas ces donnees : '
             || 'executez les tests dans un autre schema.');
     ELSIF v_essai > 0 THEN
         RAISE_APPLICATION_ERROR(-20973,
             'Reste d''un essai C1-C2 interrompu : lancer c1_c2_nettoyage.sql puis recommencer');
     END IF;
+
+    EXECUTE IMMEDIATE 'CREATE TABLE ESSAI_C1C2_GROUPE (id_groupe NUMBER(19,0) PRIMARY KEY)';
+    EXECUTE IMMEDIATE q'[COMMENT ON TABLE ESSAI_C1C2_GROUPE IS
+        'Jeu d''essai C1-C2 : groupes crees par les tests']';
 
     INSERT INTO PERSONNE (id_personne, courriel_normalise)
     VALUES (9000000000001, 'test_c1c2_1@example.test');
