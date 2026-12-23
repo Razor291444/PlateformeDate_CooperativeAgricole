@@ -1,4 +1,4 @@
-# Note sur l'assistance IA : C1 et C2
+# Note sur l'assistance IA : C1, C2 et C3
 
 Un assistant IA (Claude, d'Anthropic, via Claude Code) a été utilisé pour cette contribution, à la demande d'Ahmed Moubarak LAHLYAL.
 
@@ -7,7 +7,8 @@ Un assistant IA (Claude, d'Anthropic, via Claude Code) a été utilisé pour cet
 - lecture du dépôt et des travaux de Ruben et Yasmine ;
 - rédaction des scripts SQL et PL/SQL, des tests et de la documentation C1-C2 ;
 - exécution des tests sur Oracle et enregistrement des sorties ;
-- configuration, vérification et documentation de l'environnement `docker/storage-data`.
+- configuration, vérification et documentation de l'environnement `docker/storage-data` ;
+- pour C3 : analyse et réécriture de `TRG_CMD_CAPACITE`, tests, preuves, documentation et note à Ruben.
 
 **Défini par Ahmed**
 
@@ -17,5 +18,7 @@ Un assistant IA (Claude, d'Anthropic, via Claude Code) a été utilisé pour cet
 **Fiabilité des résultats**
 
 Les fichiers de `docs/preuves/ahmed/` sont des sorties réelles, non retouchées. Les tests ont révélé deux erreurs dans la première version du code, corrigées ensuite : un code d'erreur de verrouillage propre à Oracle 26ai et un nom trop long pour Oracle 11g. La revue a ensuite identifié un nettoyage de test trop large, corrigé lui aussi.
+
+Pour C3, les tests n'ont été faits qu'avec une seule session, et une limite connue sur `MERGE` est documentée.
 
 Les commits portent l'identité Git d'Ahmed, responsable de cette contribution. Cette attribution ne remplace pas la présente déclaration. La relecture par un autre membre reste à faire.

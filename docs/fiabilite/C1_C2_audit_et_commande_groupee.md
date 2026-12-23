@@ -201,7 +201,7 @@ Deux vérifications ponctuelles, sans sortie conservée :
 
 **Ruben**
 
-- `TRG_CMD_CAPACITE` refuse d'annuler une commande si le panier reste en sur-réservation après l'annulation. Constaté sur 9 des 31 paniers historiques, à la fin de la démonstration C1. Ce n'est pas bloquant pour C1-C2, donc non corrigé. Piste : ne contrôler la capacité que si l'opération augmente les places confirmées.
+- `TRG_CMD_CAPACITE` refuse d'annuler une commande si le panier reste en sur-réservation après l'annulation. Constaté sur 9 des 31 paniers historiques, à la fin de la démonstration C1. Corrigé depuis par C3 : voir [C3_capacite_paniers.md](C3_capacite_paniers.md).
 - Pour tester C1-C2 dans `ci-oracle.yml`, l'utilisateur `COOP_CI` aura besoin de `CREATE PROCEDURE`.
 
 **Yasmine**

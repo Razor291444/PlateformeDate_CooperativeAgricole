@@ -45,13 +45,15 @@ Charger le schéma et les CSV, une fois par base :
 docker compose exec oracle bash /outils/charger_donnees.sh
 ```
 
-Installer et tester C1-C2 :
+Installer et tester C1-C2, puis C3 :
 
 ```powershell
 docker compose exec oracle bash /outils/executer_sql.sh sql/06_transactions/00_installer_c1_c2.sql
+docker compose exec oracle bash /outils/executer_sql.sh sql/06_transactions/08_installer_c3.sql
 docker compose exec oracle bash /outils/executer_sql.sh tests/validation/c1_triggers_audit_demo.sql
 docker compose exec oracle bash /outils/executer_sql.sh tests/validation/c2_commande_groupee_test.sql
 docker compose exec oracle bash /outils/executer_sql.sh tests/validation/c1_c2_nettoyage_test.sql
+docker compose exec oracle bash /outils/executer_sql.sh tests/validation/c3_capacite_test.sql
 ```
 
 Le dépôt est monté en lecture seule : un script modifié est utilisable tout de suite. Ouvrir une session SQL\*Plus :
