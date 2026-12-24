@@ -185,6 +185,8 @@ La décomposition en `SITE`, `PERSONNE`, `CLIENT_SOURCE`, `PANIER`, `GROUPE` et 
 
 Les relations obtenues sont en 3NF sous les dépendances indiquées : les attributs non-clés dépendent de la clé, de toute la clé et de rien d'autre qu'une clé. Le parrainage est une FK réflexive et n'ajoute pas de données historiques. La liste des sites d'un groupe est dérivée des commandes et paniers, afin d'éviter une copie incohérente de cette association.
 
+Une seule copie calculée est ajoutée volontairement à ce modèle, pour le suivi commercial : voir [Dénormalisation mesurée](./04_denormalisation_mesuree.md).
+
 ## 6. Cas d'acceptation et de refus à matérialiser dans les tests
 
 | Cas | Résultat attendu | Preuve / mécanisme |
