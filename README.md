@@ -55,7 +55,7 @@ l’assemblage du rapport. Livrable principal : **L2**.
 - [✅] **24/12 — B4 :** Conserver les rejets, leurs motifs, les corrections, les correspondances d’identifiants et le journal de chargement.
 - [✅] **25/12 — B5 :** Vérifier les neuf contrôles C1 à C9 et fournir les valeurs obtenues avec neuf captures.
 - [✅] **25/12 — B6 :** Produire les dix requêtes métier avec les techniques imposées, leurs résultats et leurs interprétations.
-- [ ] **24/12 :** Préparer avec Amine les exports nécessaires aux moteurs NoSQL.
+- [✅] **24/12 :** Préparer avec Amine les exports nécessaires aux moteurs NoSQL.
 - [ ] **27/12 — B7 :** Finaliser la procédure d’import et assembler les contributions dans un rapport homogène.
 
 ### Membre C — Ahmed : Fiabilité et sécurité
