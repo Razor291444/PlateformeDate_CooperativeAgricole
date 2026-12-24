@@ -1,6 +1,7 @@
 /*
  * a5_etat.sql  (Ahmed Moubarak LAHLYAL) : empreinte des six tables et des objets du
- * projet, hors objets A5. Lecture seule. Comparee avant et apres la demonstration.
+ * schema. Lecture seule. Comparee avant et apres la demonstration : aucun objet n'est
+ * mis de cote d'apres son nom.
  */
 SET SERVEROUTPUT ON FORMAT WRAPPED TAB OFF FEEDBACK OFF LINESIZE 200
 WHENEVER SQLERROR EXIT FAILURE ROLLBACK
@@ -21,7 +22,7 @@ BEGIN
     SELECT COUNT(*), NULL INTO n, h FROM (SELECT p.id_panier FROM PANIER p JOIN COMMANDE c ON c.id_panier = p.id_panier
            WHERE c.statut = 'CONFIRMEE' GROUP BY p.id_panier, p.capacite HAVING SUM(c.nb_places) > p.capacite); ligne('Sur-reserves');
     SELECT COUNT(*), SUM(ORA_HASH(object_type||'|'||object_name||'|'||status)) INTO n, h FROM USER_OBJECTS
-     WHERE object_name NOT LIKE 'A5\_%' ESCAPE '\' AND object_name NOT LIKE 'V\_A5\_%' ESCAPE '\' AND object_type NOT LIKE 'LOB%'; ligne('Objets');
+     WHERE object_type NOT LIKE 'LOB%'; ligne('Objets');
     SELECT COUNT(*), SUM(ORA_HASH(trigger_name||'|'||status)) INTO n, h FROM USER_TRIGGERS; ligne('Triggers');
 END;
 /

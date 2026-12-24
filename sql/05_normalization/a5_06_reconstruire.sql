@@ -3,8 +3,12 @@
  * A5 / L3 : jointure des six relations obtenues par a5_05. Memes colonnes, meme ordre
  * que le fichier a plat. Chaque jointure suit une cle etrangere vers une cle primaire :
  * elle trouve une seule ligne, donc n'ajoute rien. Seul le groupe peut manquer.
+ *   @a5_06_reconstruire.sql <JETON>
  */
+SET VERIFY OFF
 WHENEVER SQLERROR EXIT FAILURE ROLLBACK
+DEFINE JETON = '&1'
+@@a5_inscrire.sql AVANT V_A5_RECONSTRUITE VIEW
 CREATE VIEW V_A5_RECONSTRUITE AS
 SELECT o.id_commande, o.date_commande, o.nb_places, o.montant, o.statut, g.id_groupe,
        c.id_client_source, c.nom_source, c.prenom_source, c.email_source, c.telephone_source, c.ville_source, c.date_inscription_source,
@@ -19,3 +23,4 @@ SELECT o.id_commande, o.date_commande, o.nb_places, o.montant, o.statut, g.id_gr
   JOIN A5_SITE sc         ON sc.id_site         = c.id_site_origine
   JOIN A5_PANIER p        ON p.id_panier        = o.id_panier
   JOIN A5_SITE sp         ON sp.id_site         = p.id_site;
+@@a5_inscrire.sql APRES V_A5_RECONSTRUITE VIEW

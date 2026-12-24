@@ -11,13 +11,17 @@
  * SITE est lu deux fois : client_site_* (origine du client) et panier_site_*
  * (site du panier, donc de la commande).
  *
+ *   @a5_01_creer_vue_plate.sql <JETON>      apres a5_00_demarrer.sql
+ *
  * Vue de demonstration : elle contient des donnees personnelles. Aucun GRANT.
  * Sans rapport avec MV_CA_SITE_MOIS (A6), qui est un agregat.
  */
 SET LINESIZE 160 TAB OFF FEEDBACK ON
+SET VERIFY OFF
 WHENEVER SQLERROR EXIT FAILURE ROLLBACK
+DEFINE JETON = '&1'
 
--- CREATE sans OR REPLACE : s'arrete si le nom est deja pris.
+@@a5_inscrire.sql AVANT V_A5_COMMANDE_PLATE VIEW
 CREATE VIEW V_A5_COMMANDE_PLATE AS
 SELECT -- commande
        o.id_commande,
@@ -26,7 +30,7 @@ SELECT -- commande
        o.montant                  AS commande_montant,
        o.statut                   AS commande_statut,
        o.id_groupe,
-       -- client source, tel que fourni
+       -- client source, tel que charge
        o.id_client_source,
        c.nom_source               AS client_nom,
        c.prenom_source            AS client_prenom,
@@ -61,3 +65,4 @@ SELECT -- commande
   JOIN SITE sc         ON sc.id_site         = c.id_site_origine
   JOIN PANIER p        ON p.id_panier        = o.id_panier
   JOIN SITE sp         ON sp.id_site         = p.id_site;
+@@a5_inscrire.sql APRES V_A5_COMMANDE_PLATE VIEW
