@@ -1,0 +1,28 @@
+2026-12-24 16:36:29 UTC | /projet/tests/integration/executer_neo4j.sh
+=== Graphe compare a Oracle ===
+OK    personnes : 20472
+OK    paniers : 22857
+OK    achats : 340340
+OK    achats en double : 0
+OK    proprietes d'une personne : un numero, aucune coordonnee : id
+OK    contraintes d'unicite : 2
+
+=== 02_recommander.cypher (Amine) ===
+client, nb_paniers, panier, ville, debut, clients_en_commun
+9610, 37, "Panier fromage 21083", "Laval", "2026-12-29T20:00:00", 6
+9610, 37, "Panier fruits 1368", "Laval", "2026-12-29T19:30:00", 5
+9610, 37, "Panier viande 3537", "Laval", "2026-12-31T18:30:00", 5
+9610, 37, "Panier mixte 22609", "Laval", "2026-12-28T15:30:00", 5
+9610, 37, "Panier viande 7557", "Laval", "2026-12-24T09:15:00", 4
+
+=== Meme question, reponse d'Oracle ===
+9610,37,Panier fromage 21083,Laval,2026-12-29T20:00:00,6
+9610,37,Panier fruits 1368,Laval,2026-12-29T19:30:00,5
+9610,37,Panier viande 3537,Laval,2026-12-31T18:30:00,5
+9610,37,Panier mixte 22609,Laval,2026-12-28T15:30:00,5
+9610,37,Panier viande 7557,Laval,2026-12-24T09:15:00,4
+OK    recommandations : 5
+OK    lignes differentes entre Neo4j et Oracle : 0
+
+NEO4J : tout est passe.
+code de sortie : 0

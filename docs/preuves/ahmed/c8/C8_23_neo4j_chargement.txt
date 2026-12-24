@@ -1,0 +1,9 @@
+2026-12-24 16:35:53 UTC | /projet/scripts/installation/installer_neo4j.sh
+element, nombre
+"personnes", 20472
+"paniers", 22857
+"achats", 340340
+Charge  : graphe achats 340340 personnes 20472 paniers 22857
+Attendu : graphe achats 340340 personnes 20472 paniers 22857
+NEO4J : INSTALLATION TERMINEE.
+code de sortie : 0

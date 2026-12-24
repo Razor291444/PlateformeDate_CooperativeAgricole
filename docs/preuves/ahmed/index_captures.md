@@ -2,7 +2,7 @@
 
 Ces captures concernent les tâches **C1 à C7 du membre C**. Elles n'ont pas de rapport avec les contrôles C1 à C9 de Yasmine.
 
-Ce sont des images de vraies fenêtres Windows Terminal, prises pendant l'exécution le 23 décembre 2026 (C8_08 à C8_21 : le 24) sur **Oracle AI Database 26ai Free 23.26.4**. Seule la marge vide autour de la fenêtre a été rognée. Les heures affichées sont en UTC (heure de Paris moins une heure).
+Ce sont des images de vraies fenêtres Windows Terminal, prises pendant l'exécution le 23 décembre 2026 (C8_08 à C8_23 : le 24) sur **Oracle AI Database 26ai Free 23.26.4**. Seule la marge vide autour de la fenêtre a été rognée. Les heures affichées sont en UTC (heure de Paris moins une heure).
 
 Chaque image a sa trace texte de la même exécution (`oracle26ai_…txt`), et l'équivalent sur 11g (`oracle11g_…txt`), dans le même dossier. C7 n'existe pas sur 11g : `c7/oracle11g_indisponible.txt` le constate. Les traces de `C7_01` et `C7_04` viennent d'une réexécution faite juste après les captures. Les traces de `C4_07` et `C5_06` sont dans `c4/` et `c5/`, fichiers `*_non_regression.txt`. Les tests complets de C5 et C6 sont dans `c5/*_tests_c5.txt` et `c6/*_tests_c6.txt`. Pour `C6_09`, voir `c4/`, `c5/` et `c6/`, fichiers `*_correctif_comptes.txt` (même exécution). `C6_08` montre une version antérieure du script de création de compte. Pour `C6_08`, voir `c6/*_correctif_mdp_1_avant.txt` et `_2_apres.txt` : mêmes tests, exécutés juste avant la capture. Pour `C6_01`, la trace vient de la même commande, relancée juste après la capture.
 
@@ -57,5 +57,7 @@ Chaque image a sa trace texte de la même exécution (`oracle26ai_…txt`), et l
 | [c8/C8_13_mongodb_mesures.png](c8/C8_13_mongodb_mesures.png) | MongoDB | Totaux identiques à Oracle ; mesures d'Amine relancées | Les collections contiennent les mêmes commandes |
 | [c8/C8_14_toutes_les_suites.png](c8/C8_14_toutes_les_suites.png) | Toutes les suites | C1 à C7, A5, A6, vérification finale et relance refusée | Rien ne casse quand tout est installé ensemble |
 | [c8/C8_21_panne_d_un_shard.png](c8/C8_21_panne_d_un_shard.png) | Panne d'un shard | Script d'Amine : avant, pendant et après l'arrêt de `shard3a` | Une partie des données devient illisible, pas tout |
+| [c8/C8_22_installation_avec_neo4j.png](c8/C8_22_installation_avec_neo4j.png) | Installation de référence | 27 étapes en 87 s, exports MongoDB et Neo4j compris | Tout ce qui est livré s'installe en une commande |
+| [c8/C8_23_neo4j.png](c8/C8_23_neo4j.png) | Neo4j | Graphe et recommandation d'Amine identiques aux valeurs d'Oracle | Deux moteurs, la même réponse |
 
 **Pour le rapport :** `C4_02` et `C4_04` suffisent à montrer l'avant et l'après. Les images C4 sont larges ; prévoir une page en paysage. Pour C5, `C5_02` et `C5_04` sont les plus parlantes ; pour C6, `C6_01`, `C6_03` et `C6_04` ; pour C7, `C7_04` suffit à montrer l'effet ; pour C8, `C8_02` et `C8_05`.

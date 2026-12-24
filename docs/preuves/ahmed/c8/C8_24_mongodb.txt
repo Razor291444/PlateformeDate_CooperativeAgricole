@@ -1,0 +1,79 @@
+2026-12-24 16:35:32 UTC | MongoDB, projet neuf coop-commun-d
+demarrage : code 0
+Initialise : cfg-rs
+Initialise : shard1-rs
+Initialise : shard2-rs
+Initialise : shard3-rs
+Shards : shard1-rs, shard2-rs, shard3-rs
+Collections shardees :
+  coop.cmd_hache  cle {"_id":"hashed"}
+  coop.cmd_site  cle {"id_site":1}
+  coop.cmd_site_commande  cle {"id_site":1,"_id":1}
+cmd_site : 369745 documents, 369745 attendus
+cmd_site_commande : 369745 documents, 369745 attendus
+cmd_hache : 369745 documents, 369745 attendus
+catalogue_paniers : 22857 documents, 22857 attendus
+Attente de la fin de la repartition (5 minutes au plus)
+Repartition terminee pour les trois collections.
+MONGODB : INSTALLATION TERMINEE.
+=== Totaux : chaque collection comparee a Oracle ===
+OK    cmd_site, lignes differentes d'Oracle (sites, statuts, places, montants) : 0
+OK    cmd_site_commande, lignes differentes d'Oracle (sites, statuts, places, montants) : 0
+OK    cmd_hache, lignes differentes d'Oracle (sites, statuts, places, montants) : 0
+OK    catalogue_paniers, lignes differentes d'Oracle : 0
+OK    paniers sur-reserves (places restantes negatives) : 31
+OK    champs personnels (nom, prenom, courriel, telephone) : 0
+
+=== 02_mesurer_repartition.js (Amine) ===
+
+coop.cmd_hache : 369745 commandes
+  shard1-rs : 123034 commandes,  33.3 %, 1 morceau(x)
+  shard2-rs : 123183 commandes,  33.3 %, 1 morceau(x)
+  shard3-rs : 123528 commandes,  33.4 %, 1 morceau(x)
+  Repartition terminee : oui
+
+coop.cmd_site : 369745 commandes
+  shard1-rs : 369745 commandes, 100.0 %, 3 morceau(x)
+  shard2-rs :      0 commandes,   0.0 %, 0 morceau(x)
+  shard3-rs :      0 commandes,   0.0 %, 0 morceau(x)
+  Repartition terminee : oui
+
+coop.cmd_site_commande : 369745 commandes
+  shard1-rs : 167625 commandes,  45.3 %, 1 morceau(x)
+  shard2-rs : 101060 commandes,  27.3 %, 4 morceau(x)
+  shard3-rs : 101060 commandes,  27.3 %, 4 morceau(x)
+  Repartition terminee : oui
+OK    repartitions terminees : 3
+OK    collections de 369745 commandes : 3
+
+=== 03_mesurer_requetes.js (Amine) ===
+
+cmd_hache
+  Commande 555       : 1 shard(s) interroge(s), 1 resultat(s)
+  Commandes de Laval : 3 shard(s) interroge(s), 81766 resultat(s)
+
+cmd_site
+  Commande 555       : 1 shard(s) interroge(s), 1 resultat(s)
+  Commandes de Laval : 1 shard(s) interroge(s), 81766 resultat(s)
+
+cmd_site_commande
+  Commande 555       : 3 shard(s) interroge(s), 1 resultat(s)
+  Commandes de Laval : 3 shard(s) interroge(s), 81766 resultat(s)
+OK    commande 555 trouvee une fois par collection : 3
+OK    81766 commandes de Laval par collection : 3
+
+=== 04_catalogue_recherche.js (Amine) ===
+Catalogue : 22857 paniers
+Sans index : 22857 fiches lues pour 37 trouvees
+Avec index : 37 fiches lues pour 37 trouvees
+
+Les 5 premiers paniers :
+  2026-12-01T15:45  Panier légumes 20485  16 euros  10 place(s)
+  2026-12-02T14:45  Panier légumes 1841  20 euros  14 place(s)
+  2026-12-03T15:45  Panier légumes 8312  20 euros  21 place(s)
+  2026-12-04T10:30  Panier légumes 14830  16 euros  37 place(s)
+  2026-12-04T17:30  Panier légumes 19560  20 euros  40 place(s)
+OK    fiches lues sans puis avec index, meme resultat : 22857 37 37 37
+
+MONGODB : tout est passe.
+code 0
