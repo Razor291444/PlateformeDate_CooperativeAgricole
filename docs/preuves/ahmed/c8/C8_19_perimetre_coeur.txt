@@ -1,0 +1,35 @@
+2026-12-24 16:21:45 UTC | projet neuf coop-coeur, proprietaire COOP_A5
+[ 1/27] Schema de Ruben                            [proprietaire]         OK    1 s
+[ 2/27] Staging de Yasmine                         [proprietaire]         OK    1 s
+[ 3/27] Chargement des quatre CSV                  [proprietaire]         OK   16 s
+[ 4/27] Audit des rejets                           [proprietaire]         OK    3 s
+[ 5/27] Transformation vers les tables cibles      [proprietaire]         OK    5 s
+[ 6/27] Controles du chargement, C1 a C9           [proprietaire]         OK    9 s
+[ 7/27] C1-C2 : audit, sequences, package          [proprietaire]         OK    1 s
+[ 8/27] C3 : trigger de capacite                   [proprietaire]         OK    0 s
+[ 9/27] C6 : roles                                 [admin]                OK    1 s
+[10/27] C6 : vues et COMPTE_SITE                   [proprietaire]         OK    1 s
+[11/27] C6 : privileges                            [proprietaire]         OK    0 s
+[12/27] C7 : regles de securite                    [proprietaire]         OK    0 s
+[13/27] Compte ANALYSTE_COOP                       [admin]                OK    1 s
+[14/27] Compte AGENT_ANGERS                        [admin]                OK    1 s
+[15/27] Compte AGENT_LAVAL                         [admin]                OK    0 s
+[16/27] Compte AGENT_LE_MANS                       [admin]                OK    0 s
+[17/27] Compte OPERATEUR_COOP                      [admin]                OK    1 s
+[18/27] Compte AUDITEUR_COOP                       [admin]                OK    0 s
+[19/27] Sites autorises des comptes                [proprietaire]         OK    0 s
+[20/27] C7 : activation des politiques             [admin]                OK    1 s
+[27/27] Verification finale                        [admin et proprietaire] OK    4 s
+        Chargement : les 25 controles sont passes.
+        Installation : les 13 controles sont passes.
+        C6 matrice : 13 droits reels, 13 attendus, aucun ecart.
+        C7 politiques : 4 actives, conformes, aucune en trop.
+        Perimetre coeur : index, vue materialisee et distribution non installes.
+INSTALLATION TERMINEE en 50 s. Schema COOP_A5, perimetre coeur, journaux dans /journal.
+=== Verification de l'installation C3 ===
+OK : TRG_CMD_CAPACITE en version C3, 4 triggers actifs, aucun objet invalide.
+VERIFICATION : conforme.
+DEJA INSTALLE : les 21 etapes sont terminees dans COOP_A5. Rien n'est modifie.
+code relance : 3
+PERIMETRE=complet demande COOP dans FREEPDB1, pas COOP_A5 dans FREEPDB1
+code perimetre complet demande : 2

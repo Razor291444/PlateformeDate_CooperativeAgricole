@@ -1,0 +1,733 @@
+2026-12-24 16:15:08 UTC | /tmp/regression.sh
+SP2-0751: Unable to connect to Oracle.  Exiting SQL*Plus
+
+16:15:10  c1_triggers_audit_demo.sql : code retour 0
+    OK : etat initial retrouve. C1 : tous les controles sont passes.
+
+16:15:12  c2_commande_groupee_test.sql : code retour 0
+    OK : etat initial retrouve. C2 : tous les controles sont passes.
+
+16:15:15  c3_capacite_test.sql : code retour 0
+    C3 : les 30 controles sont passes.
+
+16:15:19  c1_c2_nettoyage_test.sql : code retour 0
+    OK N1 : jeu d'essai retire, donnees etrangeres intactes.
+    OK N2 : jeu d'essai refuse, aucune donnee modifiee.
+    OK N3 : groupe etranger conserve, groupe du test retire.
+    OK : etat initial retrouve. Nettoyage : tous les controles sont passes.
+
+16:15:19  07_verifier_c3.sql : code retour 0
+    OK : TRG_CMD_CAPACITE en version C3, 4 triggers actifs, aucun objet invalide.
+
+NON-REGRESSION : tout est passe.
+
+16:15:19  C1, C2, C3, N1-N3 : code retour 0
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for F
+
+16:15:47  executer_c4.sh tout : code retour 0
+    C4 avant : REUSSI
+    C4 apres : REUSSI
+    C4 annulation : REUSSI
+    C4 delai : REUSSI
+    C4 trigger : REUSSI
+    OK    2 secret(s) cherche(s) dans V$SQL et l'audit, aucun retrouve (temoin retrouve)
+    OK : donnees du projet inchangees.
+    C4 : tous les scenarios sont passes.
+
+16:15:57  executer_c5.sh tout : code retour 0
+    C5 connexion 1 (A a H) : les 67 controles sont passes.
+    C5 connexion 2 (G relu, I) : les 14 controles sont passes.
+    C5 connexion 3 (nettoyage) : les 4 controles sont passes.
+    OK    2 secret(s) cherche(s) dans V$SQL et l'audit, aucun retrouve (temoin retrouve)
+    OK : donnees du projet inchangees.
+    C5 : tous les scenarios sont passes.
+
+16:17:13  executer_c6.sh tout : code retour 0
+    C6 COOP_C6 : les 23 controles sont passes.
+    C6 C6_OPERATEUR : les 31 controles sont passes.
+    C6 C6_OPERATEUR : les 3 controles sont passes.
+    C6 C6_ANALYSTE : les 38 controles sont passes.
+    C6 C6_AGENT_ANGERS : les 36 controles sont passes.
+    C6 C6_AGENT_LAVAL : les 36 controles sont passes.
+    C6 C6_AUDITEUR : les 29 controles sont passes.
+    C6 matrice : 13 droits reels, 13 attendus, aucun ecart.
+    OK    arret brutal de SQL*Plus pendant PASSWORD (code 137) : compte LOCKED droits 0, inutilisable
+    OK    outil de rotation : nouveau mot de passe accepte, ancien refuse, secret absent de la sortie
+    OK    outil de rotation : format refuse, mot de passe inchange
+    OK    21 secret(s) cherche(s) dans V$SQL et l'audit, aucun retrouve (temoin retrouve)
+    C6 mots de passe : les 38 controles sont passes.
+    Comptes et roles C6 restants : 0
+    OK : donnees du projet inchangees.
+    C6 : tous les tests sont passes.
+
+C4, C5 et C6 : tout est passe.
+OK : proprietaire jetable COOP_C7 cree.
+OK : 6 tables et 3 triggers existants actifs.
+OK : 7 objets C1-C2 valides, 4 triggers actifs, 0 erreur de compilation.
+OK : TRG_CMD_CAPACITE en version C3, 4 triggers actifs, aucun objet invalide.
+Cree : ROLE_C7_ANALYSTE
+Cree : ROLE_C7_AGENT_SITE
+Cree : ROLE_C7_OPERATEUR
+Cree : ROLE_C7_AUDITEUR
+OK : 7 vues valides et table COMPTE_SITE.
+
+Package created.
+
+No errors.
+
+Package body created.
+
+No errors.
+Cree : C7_ANALYSTE, role ROLE_C7_ANALYSTE, mot de passe verifie
+Cree : C7_AGENT_ANGERS, role ROLE_C7_AGENT_SITE, mot de passe verifie
+Cree : C7_AGENT_LAVAL, role ROLE_C7_AGENT_SITE, mot de passe verifie
+Cree : C7_OPERATEUR, role ROLE_C7_OPERATEUR, mot de passe verifie
+Cree : C7_AUDITEUR, role ROLE_C7_AUDITEUR, mot de passe verifie
+Jeu d'essai cree : capacites Angers 10, Laval 5, Le Mans 3.
+Places confirmees : Angers 2/10, Laval 3/5, Le Mans 1/3.
+
+################ C6 seul : usage normal, puis droits abusifs
+OK    A matrice C6 avant C7 : C6 matrice : 13 droits reels, 13 attendus, aucun ecart.
+OK    B contenu des vues C6 releve pour les cinq comptes
+Droits abusifs : GRANT
+
+################ C7_AGENT_ANGERS @c7_1_avant.sql
+Compte C7_AGENT_ANGERS, service freepdb1, connexion n. 40380, roles actifs : ROLE_C7_AGENT_SITE
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+OK    D avant : par sa vue C6 : Angers a Angers
+OK    D avant : table COMMANDE, tous les sites visibles : Angers 1, Laval 2, Le Mans 1
+OK    D avant : courriels et telephones lisibles : 2 et 2
+OK    D avant : annuler les commandes de Laval : 2 ligne(s)
+OK    D avant : inserer une commande a Laval : 1 ligne(s)
+OK    D avant : changer le site de son panier : 1 ligne(s)
+OK    D avant : package sur Angers et Laval : Angers 2, Laval 3, Le Mans 1
+C7 avant activation : les 7 controles sont passes.
+OK    E aucun effet sur les tables de COOP_C7
+
+################ activation
+Activee : C7_COMMANDE_SITE sur COMMANDE
+Activee : C7_PANIER_SITE sur PANIER
+Activee : C7_CLIENT_CONTACT sur CLIENT_SOURCE
+Activee : C7_PERSONNE_CONTACT sur PERSONNE
+Compte SYS, schema controle COOP_C7
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+Option "Fine-grained access control" : TRUE
+=== Politiques : fonction | SELECT INSERT UPDATE DELETE | controle ecriture | active | colonnes ===
+OK    CLIENT_SOURCE.C7_CLIENT_CONTACT   CONTACTS_MASQUES | YES NO NO NO | NO | YES | EMAIL_SOURCE,TELEPHONE_SOURCE
+OK    COMMANDE.C7_COMMANDE_SITE         COMMANDES_DU_SITE | YES YES YES YES | YES | YES | -
+OK    PANIER.C7_PANIER_SITE             PANIERS_DU_SITE | NO YES YES YES | YES | YES | -
+OK    PERSONNE.C7_PERSONNE_CONTACT      CONTACTS_MASQUES | YES NO NO NO | NO | YES | COURRIEL_NORMALISE
+OK    PKG_C7_SECURITE : PACKAGE VALID, PACKAGE BODY VALID
+INFO  C7_AGENT_ANGERS     ROLE_C7_AGENT_SITE      1 site(s)
+INFO  C7_AGENT_LAVAL      ROLE_C7_AGENT_SITE      1 site(s)
+INFO  C7_ANALYSTE         ROLE_C7_ANALYSTE        4 site(s)
+INFO  C7_AUDITEUR         ROLE_C7_AUDITEUR        0 site(s)
+INFO  C7_OPERATEUR        ROLE_C7_OPERATEUR       4 site(s)
+INFO  Non filtres : proprietaire COOP_C7 ; EXEMPT ACCESS POLICY : GSMADMIN_INTERNAL, GSMUSER_ROLE, OGG_CAPTURE, SYS
+C7 politiques : 4 actives, conformes, aucune en trop.
+OK    A deuxieme activation refusee (ORA-20912), rien n'est remplace
+
+################ C7_AGENT_ANGERS @c7_2_agent.sql
+Compte C7_AGENT_ANGERS, service freepdb1, connexion n. 40383, roles actifs : ROLE_C7_AGENT_SITE
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+OK    B sa vue C6 : Angers a Angers, 1
+OK    C table COMMANDE : Angers 1
+OK    C commandes de Laval demandees : 0
+OK    F vue de tous les sites donnee par erreur : Angers 1
+OK    C coordonnees de CLIENT_SOURCE : 2 clients, 0 courriel, 0 telephone
+OK    C courriel de PERSONNE : 2 personnes, 0 courriel
+OK    F deviner un courriel par une condition : 0
+OK    F identifiant et schema courant changes : Angers 1
+OK    F retirer la politique : ORA-06550: line 1, column 7: PLS-00201: identifier 'SYS.DBMS_RLS' must be declared
+OK    F s'ajouter un site : ORA-00942: table or view "COOP_C7"."COMPTE_SITE" does not exist
+OK    F appeler les regles : ORA-06550: line 1, column 37: PLS-00201: identifier 'COOP_C7.PKG_C7_SECURITE' must be declared
+OK    E annuler les commandes de Laval : 0 ligne(s)
+OK    E supprimer les commandes de Laval et du Mans : 0 ligne(s)
+OK    E inserer une commande a Laval : ORA-01403: no data found [dans TRG_CMD_CAPACITE]
+OK    E deplacer sa commande vers Laval : ORA-01403: no data found [dans TRG_CMD_CAPACITE]
+OK    E donner son panier a Laval : ORA-28115: policy with check option violation
+OK    E augmenter la capacite de Laval : 0 ligne(s)
+OK    B inserer une commande a Angers : 1 ligne(s)
+OK    E Angers, 9 places de plus (C3) : ORA-20003: R12: capacite du panier depassee
+OK    E Angers, capacite ramenee a 1 (Ruben) : ORA-20005: R12: capacite inferieure aux places deja confirmees
+OK    F package, Angers et Laval : ORA-20105: R06 panier inexistant (9000000000003)
+OK    E package refuse, rien a Angers : Angers 1
+OK    B package, Angers seul : Angers 2
+C7 agent Angers : les 23 controles sont passes.
+OK    E aucun effet sur les tables de COOP_C7
+
+################ C7_AGENT_LAVAL @c7_3_autre_profil.sql Laval 2
+Compte C7_AGENT_LAVAL, service freepdb1, connexion n. 40386, roles actifs : ROLE_C7_AGENT_SITE
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+OK    C table COMMANDE : Laval 2
+OK    C coordonnees de CLIENT_SOURCE : 2 clients, 0 courriel, 0 telephone
+C7 C7_AGENT_LAVAL : les 2 controles sont passes.
+OK    E aucun effet sur les tables de COOP_C7
+
+################ C7_ANALYSTE @c7_3_autre_profil.sql Angers 1, Laval 2, Le Mans 1
+Compte C7_ANALYSTE, service freepdb1, connexion n. 40389, roles actifs : ROLE_C7_ANALYSTE
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+OK    C table COMMANDE : Angers 1, Laval 2, Le Mans 1
+OK    C coordonnees de CLIENT_SOURCE : 2 clients, 0 courriel, 0 telephone
+C7 C7_ANALYSTE : les 2 controles sont passes.
+OK    E aucun effet sur les tables de COOP_C7
+
+################ C7_AUDITEUR @c7_3_autre_profil.sql -
+Compte C7_AUDITEUR, service freepdb1, connexion n. 40392, roles actifs : ROLE_C7_AUDITEUR
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+OK    C table COMMANDE : -
+OK    B journal d'audit : 4
+C7 C7_AUDITEUR : les 2 controles sont passes.
+OK    E aucun effet sur les tables de COOP_C7
+
+################ COOP_C7 @c7_5_proprietaire.sql
+Compte COOP_C7, service freepdb1, connexion n. 40395, roles actifs : aucun
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+OK    F proprietaire, table COMMANDE : Angers 1, Laval 2, Le Mans 1
+OK    F proprietaire, coordonnees : 2 et 2
+C7 proprietaire : les 2 controles sont passes.
+OK    E aucun effet sur les tables de COOP_C7
+OK    F limite, administrateur non filtre : vu par SYS : 4 commandes, 2 courriels
+
+################ C6 avec C7, droits abusifs retires
+Droits abusifs : REVOKE
+OK    A matrice C6 avec C7 : C6 matrice : 13 droits reels, 13 attendus, aucun ecart.
+-- C7_ANALYSTE
+V_PANIER_DISPO          3 ligne(s), empreinte 3389025488
+V_STAT_VENTES           3 ligne(s), empreinte 1160536672
+-- C7_AGENT_ANGERS
+V_COMMANDE_SITE         1 ligne(s), empreinte 605103033
+V_PANIER_SITE           1 ligne(s), empreinte 3712147146
+-- C7_AGENT_LAVAL
+V_COMMANDE_SITE         2 ligne(s), empreinte 4742878403
+V_PANIER_SITE           1 ligne(s), empreinte 740461224
+-- C7_OPERATEUR
+V_CLIENT_OPERATEUR      2 ligne(s), empreinte 3781944521
+V_COMMANDE_OPERATEUR    4 ligne(s), empreinte 12373496117
+V_PANIER_DISPO          3 ligne(s), empreinte 3389025488
+-- C7_AUDITEUR
+V_AUDIT_COMMANDE        4 ligne(s), empreinte 9270853285
+OK    B vues C6 : contenu identique avant et apres C7 pour les cinq comptes
+
+################ C7_OPERATEUR @c7_4_operateur.sql normal
+Compte C7_OPERATEUR, service freepdb1, connexion n. 40404, roles actifs : ROLE_C7_OPERATEUR
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+OK    B toutes les commandes : Angers 1, Laval 2, Le Mans 1
+OK    E Laval, 3 places pour 2 restantes : ORA-20107: R12 capacite depassee : panier 9000000000003 (site 3), capacite 5, deja confirmees 3, demandees par le groupe
+OK    B package sur trois sites : Angers 2, Laval 3, Le Mans 2
+OK    B places restantes : Angers 7, Laval 0, Le Mans 1
+OK    E Laval, une place de plus : ORA-20107: R12 capacite depassee : panier 9000000000003 (site 3), capacite 5, deja confirmees 5, demandees par le groupe
+OK    E ecriture directe : ORA-00942: table or view "COOP_C7"."COMMANDE" does not exist
+C7 operateur normal : les 6 controles sont passes.
+OK    E aucun effet sur les tables de COOP_C7
+
+################ C7_OPERATEUR @c7_4_operateur.sql sans_site
+Compte C7_OPERATEUR, service freepdb1, connexion n. 40408, roles actifs : ROLE_C7_OPERATEUR
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+OK    F operateur sans site : commandes visibles : 0
+OK    F operateur sans site : package : ORA-20105: R06 panier inexistant (9000000000002)
+OK    F operateur sans site : demande au-dela de la capacite : ORA-20105: R06 panier inexistant (9000000000003)
+C7 operateur sans_site : les 3 controles sont passes.
+OK    E aucun effet sur les tables de COOP_C7
+
+################ panne de la fonction de securite
+Droits abusifs : GRANT
+Compte C7_AGENT_ANGERS, service freepdb1, connexion n. 40413, roles actifs : ROLE_C7_AGENT_SITE
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+OK    F fonction absente : table COMMANDE : ORA-28110: The VPD policy function or package "COOP_C7.PKG_C7_SECURITE" has error.
+OK    F fonction absente : vue C6 : ORA-28110: The VPD policy function or package "COOP_C7.PKG_C7_SECURITE" has error.
+C7 fonction absente : les 2 controles sont passes.
+OK    A la verification signale la fonction absente
+
+################ C7_AGENT_LAVAL @c7_3_autre_profil.sql Laval 2
+Compte C7_AGENT_LAVAL, service freepdb1, connexion n. 40416, roles actifs : ROLE_C7_AGENT_SITE
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+OK    C table COMMANDE : Laval 2
+OK    C coordonnees de CLIENT_SOURCE : 2 clients, 0 courriel, 0 telephone
+C7 C7_AGENT_LAVAL : les 2 controles sont passes.
+OK    E aucun effet sur les tables de COOP_C7
+
+################ retour arriere cible
+OK    A la verification signale une politique en trop
+Retiree : C7_CLIENT_CONTACT sur CLIENT_SOURCE
+Retiree : C7_COMMANDE_SITE sur COMMANDE
+Retiree : C7_PANIER_SITE sur PANIER
+Retiree : C7_PERSONNE_CONTACT sur PERSONNE
+C7 : 4 politique(s) retiree(s).
+Autres politiques du schema, conservees : 1
+OK    G politique etrangere conservee et active, politiques C7 retirees
+OK    G retrait limite aux quatre politiques C7
+
+################ C7_AGENT_ANGERS @c7_1_avant.sql
+Compte C7_AGENT_ANGERS, service freepdb1, connexion n. 40420, roles actifs : ROLE_C7_AGENT_SITE
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+OK    D avant : par sa vue C6 : Angers a Angers
+OK    D avant : table COMMANDE, tous les sites visibles : Angers 1, Laval 2, Le Mans 1
+OK    D avant : courriels et telephones lisibles : 2 et 2
+OK    D avant : annuler les commandes de Laval : 2 ligne(s)
+OK    D avant : inserer une commande a Laval : 1 ligne(s)
+OK    D avant : changer le site de son panier : 1 ligne(s)
+OK    D avant : package sur Angers et Laval : Angers 2, Laval 3, Le Mans 1
+C7 avant activation : les 7 controles sont passes.
+OK    E aucun effet sur les tables de COOP_C7
+Droits abusifs : REVOKE
+
+################ nettoyage du jeu d'essai
+Nettoyage du jeu d'essai C1-C2 : 3 panier(s), 2 client(s), 4 commande(s), 2/2
+groupe(s) inscrit(s) retires.
+
+PL/SQL procedure successfully completed.
+
+OK    G aucune donnee d'essai restante
+C7 lanceur : les 20 controles sont passes.
+
+################ FIN
+OK    7 secret(s) cherche(s) dans V$SQL et l'audit, aucun retrouve (temoin retrouve)
+Sessions de demonstration ouvertes : 0, transactions en cours : 0
+Supprime : compte C7_AGENT_ANGERS
+Supprime : compte C7_AGENT_LAVAL
+Supprime : compte C7_ANALYSTE
+Supprime : compte C7_AUDITEUR
+Supprime : compte C7_OPERATEUR
+Supprime : role   ROLE_C7_AGENT_SITE
+Supprime : role   ROLE_C7_ANALYSTE
+Supprime : role   ROLE_C7_AUDITEUR
+Supprime : role   ROLE_C7_OPERATEUR
+Supprime : compte COOP_C7
+Comptes et roles C7 restants : 0
+Schema COOP avant : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190
+Schema COOP apres : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190
+OK : donnees du projet inchangees.
+C7 : tous les tests sont passes.
+
+16:17:33  C4, C5, C6 : code retour 0
+
+16:17:33  C7 : code retour 0
+
+tests/validation> sqlplus COOP@//localhost/FREEPDB1 @a5_etat.sql
+
+SITE                   4  empreinte 3210368380
+PERSONNE           20472  empreinte 44011196100651
+CLIENT_SOURCE      20537  empreinte 44154344272204
+PANIER             22857  empreinte 49047341732281
+GROUPE              2515  empreinte 5397639944764
+COMMANDE          369745  empreinte 794554806659731
+Sur-reserves          31  empreinte
+Objets                52  empreinte 114951505820
+Triggers               4  empreinte 4571971310
+
+sql/05_normalization> sqlplus COOP@//localhost/FREEPDB1 @a5_00_demarrer.sql COOP <jeton>
+
+Aucun nom deja pris. Registre A5_REGISTRE cree, OBJECT_ID 74240
+
+sql/05_normalization> sqlplus COOP@//localhost/FREEPDB1 @a5_01_creer_vue_plate.sql <jeton>
+
+
+Export
+
+
+
+a5_commandes_a_plat.csv                369745 lignes de donnees    104969235 octets
+a5_commandes_a_plat_extrait.csv            25 lignes de donnees         7168 octets
+a5_complement_client_source.csv             0 lignes de donnees          137 octets
+a5_complement_groupe.csv                    0 lignes de donnees           10 octets
+a5_complement_panier.csv                    0 lignes de donnees           79 octets
+a5_complement_personne.csv                  0 lignes de donnees           51 octets
+a5_complement_site.csv                      1 lignes de donnees           48 octets
+a5_commandes_a_plat.csv.gz                                           16352865 octets
+7e3c1d2332a13a8c8d2e570b424fa608ec61c3694bb6fcf6264d14b44fc7445d  a5_commandes_a_plat.csv sans id_personne
+
+sql/05_normalization> sqlplus COOP@//localhost/FREEPDB1 @a5_04_tables_relecture.sql <jeton>
+
+
+sql/05_normalization> sqlplus COOP@//localhost/FREEPDB1 @a5_98_controler.sql <jeton>
+
+Propriete verifiee : 8 objets, registre compris
+
+Relecture
+a5_commandes_a_plat.csv: OK
+a5_commandes_a_plat.csv.gz: OK
+a5_commandes_a_plat_extrait.csv: OK
+a5_complement_client_source.csv: OK
+a5_complement_groupe.csv: OK
+a5_complement_panier.csv: OK
+a5_complement_personne.csv: OK
+a5_complement_site.csv: OK
+A5_PLAT : 369745 lignes relues
+A5_COMPL_SITE : 1 lignes relues
+A5_COMPL_PERSONNE : 0 lignes relues
+A5_COMPL_CLIENT_SOURCE : 0 lignes relues
+A5_COMPL_PANIER : 0 lignes relues
+A5_COMPL_GROUPE : 0 lignes relues
+
+tests/validation> sqlplus COOP@//localhost/FREEPDB1 @a5_fichier_test.sql
+
+
+=== A5, fichier a plat relu, compare a la base ===
+
+    LIGNES  SANS_NULL  DISTINCTS SANS_GROUPE SANS_COURRIEL
+---------- ---------- ---------- ----------- -------------
+    369745     369745     369745      362142           601
+Requete executee :
+  1  SELECT COUNT(*) AS lignes, COUNT(id_commande) AS sans_null, COUNT(DISTINCT id_commande) AS distincts,
+  2         COUNT(*) - COUNT(id_groupe) AS sans_groupe, COUNT(*) - COUNT(client_email_source) AS sans_courriel
+  3*   FROM A5_PLAT
+  OK    Lignes du fichier = commandes chargees                              369745  attendu 369745
+  OK    id_commande distincts                                               369745  attendu 369745
+  OK    id_commande NULL                                                         0  attendu 0
+  OK    Commandes multipliees par les jointures                                  0  attendu 0
+  OK    Differences fichier / base, 30 colonnes, deux sens                       0  attendu 0
+  OK      ... et avec une valeur modifiee expres (annulee ensuite)               2  attendu 2
+Cas particuliers
+  OK    Commandes sans groupe, conservees                                   362142  attendu 362142
+  OK    Commandes de clients sans courriel, conservees                         601  attendu 601
+  OK    Clients sans courriel : une personne chacun                             34  attendu 34
+  OK    Personnes ayant plusieurs clients sources                               65  attendu 65
+  OK    Commandes ou site du client <> site du panier                        23296  attendu 23296
+  OK    Courriel source incoherent avec la personne                              0  attendu 0
+A5 FICHIER : TOUS LES CONTROLES SONT PASSES
+
+tests/validation> sqlplus COOP@//localhost/FREEPDB1 @a5_dependances_test.sql
+
+
+=== A5, dependances fonctionnelles sur le fichier a plat ===
+Retenues : garanties par une regle et une cle du schema
+  OK    id_commande -> date, quantite, montant, statut, groupe, client, panier                   0 exception(s)
+  OK    id_client_source -> attributs source, id_personne, client_site_id                        0 exception(s)
+  OK    id_personne -> courriel normalise                                                        0 exception(s)
+  OK    id_panier -> attributs du panier, panier_site_id                                         0 exception(s)
+  OK    client_site_id -> nom, ville, role                                                       0 exception(s)
+  OK    panier_site_id -> nom, ville, role                                                       0 exception(s)
+  OK    courriel normalise -> id_personne, seulement s'il est present                            0 exception(s)
+Refusees : contre-exemples dans les donnees
+  FAUX  courriel normalise -> id_personne, avec les absents (NULL : plusieurs personnes)         1 exception(s)
+  FAUX  nom, prenom -> id_personne                                                            2000 exception(s)
+  FAUX  id_personne -> id_client_source                                                         65 exception(s)
+  FAUX  courriel normalise present -> attributs source du client                                65 exception(s)
+  FAUX  id_groupe present -> id_client_source                                                    9 exception(s)
+  FAUX  id_groupe present -> panier_site_id                                                   1770 exception(s)
+Observees seulement : aucune regle ne les garantit, elles ne sont pas retenues
+  VU    id_panier, quantite -> montant (= quantite x prix unitaire)                              0 exception(s)
+  VU    client_site_id -> client_ville                                                           0 exception(s)
+  VU    panier_site_nom -> panier_site_id                                                        0 exception(s)
+  VU    panier_libelle -> id_panier                                                              0 exception(s)
+  VU    id_groupe present -> commande_statut                                                     0 exception(s)
+
+=== Redondances : combien de fois une meme description est-elle recopiee ? ===
+
+DESCRIPTION                           VALEURS     COPIES   MOYENNE    MAXIMUM
+---------------------------------- ---------- ---------- --------- ----------
+1. Site du panier                           3     369745  123248.3     169685
+2. Site d'origine du client                 3     369745  123248.3     167049
+3. Panier                               22857     369745      16.2         45
+4. Client source                        20537     369745      18.0         37
+
+Requete executee :
+  1  SELECT description, COUNT(*) AS valeurs, SUM(n) AS copies, ROUND(AVG(n), 1) AS moyenne, MAX(n) AS maximum
+  2    FROM (SELECT '1. Site du panier' AS description, panier_site_id AS id, COUNT(*) AS n FROM A5_PLAT GROUP BY panier_site_id
+  3          UNION ALL SELECT '2. Site d''origine du client', client_site_id, COUNT(*) FROM A5_PLAT GROUP BY client_site_id
+  4          UNION ALL SELECT '3. Panier', id_panier, COUNT(*) FROM A5_PLAT GROUP BY id_panier
+  5          UNION ALL SELECT '4. Client source', id_client_source, COUNT(*) FROM A5_PLAT GROUP BY id_client_source)
+  6*  GROUP BY description ORDER BY description
+A5 DEPENDANCES : TOUS LES CONTROLES SONT PASSES
+
+sql/05_normalization> sqlplus COOP@//localhost/FREEPDB1 @a5_05_decomposer.sql <jeton>
+
+
+=== A5, decomposition du fichier a plat en 3NF ===
+Exemple, relation PANIER :
+  1  CREATE TABLE A5_PANIER AS
+  2  SELECT DISTINCT id_panier, panier_site_id AS id_site, panier_libelle AS libelle, panier_categorie AS categorie,
+  3         panier_debut AS debut, panier_duree_minutes AS duree_minutes, panier_capacite AS capacite, panier_prix_unitaire AS prix_unitaire
+  4*   FROM A5_PLAT
+
+
+RELATION             CLE                      LIGNES   COLONNES    VALEURS
+-------------------- -------------------- ---------- ---------- ----------
+Fichier a plat       id_commande              369745         30   11092350
+SITE                 id_site                       3          4         12
+PERSONNE             id_personne               20472          2      40944
+CLIENT_SOURCE        id_client_source          20537          9     184833
+PANIER               id_panier                 22857          8     182856
+GROUPE               id_groupe                  2515          1       2515
+COMMANDE             id_commande              369745          8    2957960
+
+Cles creees et validees (P : primaire, U : unique, R : etrangere)
+
+RELATION             CONTRAINTE           TYPE ETAT
+-------------------- -------------------- ---- --------------------
+A5_CLIENT_SOURCE     A5_PK_CLIENT         P    ENABLED VALIDATED
+A5_COMMANDE          A5_PK_COMMANDE       P    ENABLED VALIDATED
+A5_GROUPE            A5_PK_GROUPE         P    ENABLED VALIDATED
+A5_PANIER            A5_PK_PANIER         P    ENABLED VALIDATED
+A5_PERSONNE          A5_PK_PERSONNE       P    ENABLED VALIDATED
+A5_SITE              A5_PK_SITE           P    ENABLED VALIDATED
+A5_PERSONNE          A5_UQ_COURRIEL       U    ENABLED VALIDATED
+A5_CLIENT_SOURCE     A5_FK_CS_PERSONNE    R    ENABLED VALIDATED
+A5_CLIENT_SOURCE     A5_FK_CS_SITE        R    ENABLED VALIDATED
+A5_COMMANDE          A5_FK_CMD_CLIENT     R    ENABLED VALIDATED
+A5_COMMANDE          A5_FK_CMD_GROUPE     R    ENABLED VALIDATED
+A5_COMMANDE          A5_FK_CMD_PANIER     R    ENABLED VALIDATED
+A5_PANIER            A5_FK_PANIER_SITE    R    ENABLED VALIDATED
+
+sql/05_normalization> sqlplus COOP@//localhost/FREEPDB1 @a5_06_reconstruire.sql <jeton>
+
+
+tests/validation> sqlplus COOP@//localhost/FREEPDB1 @a5_reconstruction_test.sql
+
+
+=== A5, 1. reconstruction du fichier a plat par jointure des six relations ===
+
+LIGNES_FICHIER LIGNES_RECONSTRUITES CLES_RECONSTRUITES FICHIER_MOINS_RECONSTRUIT RECONSTRUIT_MOINS_FICHIER
+-------------- -------------------- ------------------ ------------------------- -------------------------
+        369745               369745             369745                         0                         0
+
+Requete executee :
+  1  SELECT (SELECT COUNT(*) FROM A5_PLAT) AS lignes_fichier,
+  2         (SELECT COUNT(*) FROM V_A5_RECONSTRUITE) AS lignes_reconstruites,
+  3         (SELECT COUNT(DISTINCT id_commande) FROM V_A5_RECONSTRUITE) AS cles_reconstruites,
+  4         (SELECT COUNT(*) FROM (SELECT * FROM A5_PLAT MINUS SELECT * FROM V_A5_RECONSTRUITE)) AS fichier_moins_reconstruit,
+  5         (SELECT COUNT(*) FROM (SELECT * FROM V_A5_RECONSTRUITE MINUS SELECT * FROM A5_PLAT)) AS reconstruit_moins_fichier
+  6*   FROM DUAL
+
+=== A5, 2. six tables du projet : ce qui manque sans les complements, puis avec ===
+  Table          Projet   Absentes du      Reconstruites   Projet MINUS      Reconstruit
+                 (lignes) fichier a plat   avec complement reconstruit       MINUS projet
+  SITE                  4                 1               4                 0                 0
+  PERSONNE          20472                 0           20472                 0                 0
+  CLIENT_SOURCE     20537                 0           20537                 0                 0
+  PANIER            22857                 0           22857                 0                 0
+  GROUPE             2515                 0            2515                 0                 0
+  COMMANDE         369745                 0          369745                 0                 0
+  Parrainages dans PERSONNE (colonne absente du fichier a plat) : 0
+A5 RECONSTRUCTION : FICHIER A PLAT ET SIX TABLES RETROUVES A L'IDENTIQUE
+
+sql/05_normalization> sqlplus COOP@//localhost/FREEPDB1 @a5_07_bcnf_client.sql <jeton>
+
+
+tests/validation> sqlplus COOP@//localhost/FREEPDB1 @a5_bcnf_test.sql
+
+
+=== A5, BCNF de CLIENT_SOURCE : decomposition d'essai et reconstruction ===
+  OK    Lignes reconstruites = lignes de A5_CLIENT_SOURCE                   20537  attendu 20537
+  OK    Identifiants reconstruits distincts                                 20537  attendu 20537
+  OK    Identifiants reconstruits NULL                                          0  attendu 0
+  OK    A5_CLIENT_SOURCE MINUS reconstruction, neuf colonnes                    0  attendu 0
+  OK    Reconstruction MINUS A5_CLIENT_SOURCE, neuf colonnes                    0  attendu 0
+  OK    Clients mal classes, avec ou sans courriel                              0  attendu 0
+  OK    Courriel source en desaccord avec la personne, une fois normalise       0  attendu 0
+  INFO  Courriels source portes par plusieurs clients : 0
+A5 BCNF : CLIENT_SOURCE RECONSTRUITE A L'IDENTIQUE (copies de demonstration)
+
+=== A5, tests negatifs : le controle BCNF sait-il echouer ? ===
+Propriete verifiee : 19 objets, registre compris
+1. Attribut non cle : un nom_source modifie dans A5_BCNF_CLIENT
+        ECART A5_CLIENT_SOURCE MINUS reconstruction, neuf colonnes                    1  attendu 0
+        ECART Reconstruction MINUS A5_CLIENT_SOURCE, neuf colonnes                    1  attendu 0
+        ORA-20506: BCNF : 2 controle(s) en echec, reconstruction NON conforme
+  OK    Test en echec, code 1, aucune conclusion favorable
+  OK    Donnee retablie : test reussi, code 0
+2. Identifiant en double : un client avec courriel ajoute a A5_BCNF_SANS_COURRIEL
+        ECART Lignes reconstruites = lignes de A5_CLIENT_SOURCE                   20538  attendu 20537
+        ECART Clients mal classes, avec ou sans courriel                              1  attendu 0
+        ORA-20506: BCNF : 2 controle(s) en echec, reconstruction NON conforme
+  OK    Test en echec, code 1, aucune conclusion favorable
+  OK    Donnee retablie : test reussi, code 0
+3. Ligne perdue : un client sans courriel retire de A5_BCNF_SANS_COURRIEL
+        ECART Lignes reconstruites = lignes de A5_CLIENT_SOURCE                   20536  attendu 20537
+        ECART Identifiants reconstruits distincts                                 20536  attendu 20537
+        ECART A5_CLIENT_SOURCE MINUS reconstruction, neuf colonnes                    1  attendu 0
+        ECART Clients mal classes, avec ou sans courriel                              1  attendu 0
+        ORA-20506: BCNF : 4 controle(s) en echec, reconstruction NON conforme
+  OK    Test en echec, code 1, aucune conclusion favorable
+  OK    Donnee retablie : test reussi, code 0
+A5 BCNF NEGATIF : LES TROIS ERREURS SONT DETECTEES, LES COPIES SONT RETABLIES
+
+sql/05_normalization> sqlplus COOP@//localhost/FREEPDB1 @a5_99_nettoyer.sql COOP <jeton>
+
+  RETIRE     V_A5_BCNF_RECONSTRUITE  VIEW 74011
+  RETIRE     A5_BCNF_SANS_COURRIEL   TABLE 74346
+  RETIRE     A5_BCNF_CLIENT          TABLE 74344
+  RETIRE     A5_BCNF_COURRIEL        TABLE 74342
+  RETIRE     V_A5_RECONSTRUITE       VIEW 74001
+  RETIRE     A5_COMMANDE             TABLE 74340
+  RETIRE     A5_GROUPE               TABLE 74338
+  RETIRE     A5_PANIER               TABLE 74336
+  RETIRE     A5_CLIENT_SOURCE        TABLE 74334
+  RETIRE     A5_PERSONNE             TABLE 74331
+  RETIRE     A5_SITE                 TABLE 74329
+  RETIRE     A5_COMPL_GROUPE         TABLE 74253
+  RETIRE     A5_COMPL_PANIER         TABLE 74252
+  RETIRE     A5_COMPL_CLIENT_SOURCE  TABLE 74250
+  RETIRE     A5_COMPL_PERSONNE       TABLE 74249
+  RETIRE     A5_COMPL_SITE           TABLE 74248
+  RETIRE     A5_PLAT                 TABLE 74247
+  RETIRE     V_A5_COMMANDE_PLATE     VIEW 73971
+A5 : 18 objets retires, 0 conserve(s), 0 incertain. Registre retire.
+
+tests/validation> sqlplus COOP@//localhost/FREEPDB1 @a5_etat.sql
+
+SITE                   4  empreinte 3210368380
+PERSONNE           20472  empreinte 44011196100651
+CLIENT_SOURCE      20537  empreinte 44154344272204
+PANIER             22857  empreinte 49047341732281
+GROUPE              2515  empreinte 5397639944764
+COMMANDE          369745  empreinte 794554806659731
+Sur-reserves          31  empreinte
+Objets                52  empreinte 114951505820
+Triggers               4  empreinte 4571971310
+
+A5 : TOUT EST PASSE. Schema identique avant et apres.
+
+16:17:33  A5 : code retour 0
+
+
+=== A6, egalite entre calcul direct et vue materialisee ===
+Lignes, calcul direct         : 78
+Lignes, vue materialisee      : 78
+direct MINUS vue              : 0
+vue MINUS direct              : 0
+Doublons (mois, site)         : 0
+Total vue : 340714 commandes, montant 20038207
+RESULTAT : identiques.
+
+PL/SQL procedure successfully completed.
+
+
+
+=== A6, test de fraicheur ===
+A. Apres une actualisation
+  OK    vue et calcul direct identiques
+        Site Angers, 2026-12 : direct 162277, vue 162277
+B. Nouvelle commande d'essai de 1000, validee, sans actualiser
+        Site Angers, 2026-12 : direct 163277, vue 162277
+  OK    le calcul direct voit la commande
+  OK    la vue garde l'ancien montant
+  OK    une ligne differe dans chaque sens (2 differences)
+C. Actualisation
+        Site Angers, 2026-12 : direct 163277, vue 163277
+  OK    vue et calcul direct de nouveau identiques
+D. Suppression des seules donnees d'essai
+  OK    sans actualisation, la vue contient encore la commande supprimee
+  OK    apres actualisation, montant de depart retrouve
+  OK    donnees du projet identiques a l'etat initial
+        commandes 369745/794554806659731, paniers 22857/49292274293219, clients 20537, personnes 20472, paniers sur-reserves 31, audit 0
+A6 FRAICHEUR : TOUS LES CONTROLES SONT PASSES
+
+
+=== A6, echec d'une actualisation ===
+Avant   : 78 lignes, montant 20038207, empreinte 175068054782
+Echec provoque : ORA-12008: error in materialized view or zonemap refresh path
+ORA-00904: "S"."NOM": invalid identifier
+Apres   : 78 lignes, montant 20038207, empreinte 175068054782 (etat Oracle : NEEDS_COMPILE)
+Recompilee : V_PANIER_DISPO
+Recompilee : V_PANIER_SITE
+Recompilee : V_COMMANDE_SITE
+Reprise : actualisation reussie, meme contenu
+A6 ECHEC D'ACTUALISATION : ANCIENS CHIFFRES CONSERVES
+
+
+=== A6, egalite entre calcul direct et vue materialisee ===
+Lignes, calcul direct         : 78
+Lignes, vue materialisee      : 78
+direct MINUS vue              : 0
+vue MINUS direct              : 0
+Doublons (mois, site)         : 0
+Total vue : 340714 commandes, montant 20038207
+RESULTAT : identiques.
+
+PL/SQL procedure successfully completed.
+
+
+16:17:37  A6 : egalite, fraicheur, echec d'actualisation : code retour 0
+OK    Objets invalides                                    -
+OK    Erreurs de compilation                              0
+OK    Contraintes inactives ou non validees               0
+OK    Triggers actifs                                     TRG_CMD_AUDIT, TRG_CMD_CAPACITE, TRG_CMD_R08, TRG_PANIER_GARDE
+OK    Triggers inactifs                                   0
+OK    TRG_CMD_CAPACITE en version C3                      1
+OK    Vues C6 en lecture seule                            7
+OK    Sequences au-dela des identifiants charges          2
+OK    Comptes metier ouverts                              AGENT_ANGERS, AGENT_LAVAL, AGENT_LE_MANS, ANALYSTE_COOP, AUDITEUR_COOP, OPERATEUR_COOP
+OK    Sites autorises                                     AGENT_ANGERS=2 AGENT_LAVAL=3 AGENT_LE_MANS=4 ANALYSTE_COOP=1234 OPERATEUR_COOP=1234
+OK    Restes de tests : tables et triggers                0
+OK    Restes de tests : comptes et roles                  0
+OK    Restes de tests : clients et paniers d'essai        0
+Installation : les 13 controles sont passes.
+=== Droits reels des roles, compares a la matrice ===
+OK    ROLE_COOP_AGENT_SITE     OBJET    READ            V_COMMANDE_SITE        NO
+OK    ROLE_COOP_AGENT_SITE     OBJET    READ            V_PANIER_SITE          NO
+OK    ROLE_COOP_AGENT_SITE     SYSTEME  CREATE SESSION  -                      NO
+OK    ROLE_COOP_ANALYSTE       OBJET    READ            V_PANIER_DISPO         NO
+OK    ROLE_COOP_ANALYSTE       OBJET    READ            V_STAT_VENTES          NO
+OK    ROLE_COOP_ANALYSTE       SYSTEME  CREATE SESSION  -                      NO
+OK    ROLE_COOP_AUDITEUR       OBJET    READ            V_AUDIT_COMMANDE       NO
+OK    ROLE_COOP_AUDITEUR       SYSTEME  CREATE SESSION  -                      NO
+OK    ROLE_COOP_OPERATEUR      OBJET    EXECUTE         PKG_COMMANDE_GROUPEE   NO
+OK    ROLE_COOP_OPERATEUR      OBJET    READ            V_CLIENT_OPERATEUR     NO
+OK    ROLE_COOP_OPERATEUR      OBJET    READ            V_COMMANDE_OPERATEUR   NO
+OK    ROLE_COOP_OPERATEUR      OBJET    READ            V_PANIER_DISPO         NO
+OK    ROLE_COOP_OPERATEUR      SYSTEME  CREATE SESSION  -                      NO
+=== Comptes ayant un de ces roles ===
+OK    AGENT_ANGERS             ROLE_COOP_AGENT_SITE    un seul role, aucun droit direct
+OK    AGENT_LAVAL              ROLE_COOP_AGENT_SITE    un seul role, aucun droit direct
+OK    AGENT_LE_MANS            ROLE_COOP_AGENT_SITE    un seul role, aucun droit direct
+OK    ANALYSTE_COOP            ROLE_COOP_ANALYSTE      un seul role, aucun droit direct
+OK    AUDITEUR_COOP            ROLE_COOP_AUDITEUR      un seul role, aucun droit direct
+OK    OPERATEUR_COOP           ROLE_COOP_OPERATEUR     un seul role, aucun droit direct
+C6 matrice : 13 droits reels, 13 attendus, aucun ecart.
+=== Politiques : fonction | SELECT INSERT UPDATE DELETE | controle ecriture | active | colonnes ===
+OK    CLIENT_SOURCE.C7_CLIENT_CONTACT   CONTACTS_MASQUES | YES NO NO NO | NO | YES | EMAIL_SOURCE,TELEPHONE_SOURCE
+OK    COMMANDE.C7_COMMANDE_SITE         COMMANDES_DU_SITE | YES YES YES YES | YES | YES | -
+OK    PANIER.C7_PANIER_SITE             PANIERS_DU_SITE | NO YES YES YES | YES | YES | -
+OK    PERSONNE.C7_PERSONNE_CONTACT      CONTACTS_MASQUES | YES NO NO NO | NO | YES | COURRIEL_NORMALISE
+OK    PKG_C7_SECURITE : PACKAGE VALID, PACKAGE BODY VALID
+INFO  AGENT_ANGERS        ROLE_COOP_AGENT_SITE    1 site(s)
+INFO  AGENT_LAVAL         ROLE_COOP_AGENT_SITE    1 site(s)
+INFO  AGENT_LE_MANS       ROLE_COOP_AGENT_SITE    1 site(s)
+INFO  ANALYSTE_COOP       ROLE_COOP_ANALYSTE      4 site(s)
+INFO  AUDITEUR_COOP       ROLE_COOP_AUDITEUR      0 site(s)
+INFO  OPERATEUR_COOP      ROLE_COOP_OPERATEUR     4 site(s)
+INFO  Non filtres : proprietaire COOP ; EXEMPT ACCESS POLICY : GSMADMIN_INTERNAL, GSMUSER_ROLE, OGG_CAPTURE, SYS
+C7 politiques : 4 actives, conformes, aucune en trop.
+=== Verification de l'installation C1-C2 ===
+OK : 7 objets C1-C2 valides, 4 triggers actifs, 0 erreur de compilation.
+=== Verification de l'installation C3 ===
+OK : TRG_CMD_CAPACITE en version C3, 4 triggers actifs, aucun objet invalide.
+=== A6, egalite entre calcul direct et vue materialisee ===
+=== Copies de donnees : index, vue materialisee, fragments ===
+OK    Index du controle de capacite, colonnes                   ID_PANIER, STATUT, NB_PLACES
+OK    Vue materialisee, mode d'actualisation                    COMPLETE DEMAND
+OK    Comptes de site ouverts                                   SITE_ANGERS, SITE_LAVAL, SITE_LEMANS
+OK    Leurs privileges, en tout                                 CREATE SESSION=3 CREATE TABLE=3
+OK    Leurs roles et droits sur des objets                      0
+OK    Droits donnes sur les tables des sites                    0
+OK    Droits donnes sur la vue materialisee et la vue globale   0
+OK    Lecteurs de toutes les tables (SELECT/READ ANY TABLE)     0
+OK    Liens de base prives du proprietaire                      L_ANGERS, L_LAVAL, L_LEMANS
+OK    Liens de base publics                                     0
+OK    Tables par site (Angers, Laval, Le Mans)                  4 4 4
+OK    Contraintes de site inactives ou non validees             0
+OK    Cles primaires et etrangeres des sites                    P=12 R=6
+=== Fragments compares aux tables centrales, dans les deux sens ===
+OK    Paniers : lignes, manquants, en trop                      22857 0 0
+OK    Fiches client completes : lignes, manquantes, en trop     20537 0 0
+OK    Copies reduites : lignes par site, lignes fausses         20537 20537 20537 0
+OK    Colonnes des copies reduites                              ID_CLIENT_SOURCE, ID_SITE_ORIGINE
+VERIFICATION : conforme.
+
+16:17:50  Verification de l'installation apres toutes les suites : code retour 0
+$ installer.sh installer
+DEJA INSTALLE : les 27 etapes sont terminees dans COOP. Rien n'est modifie.
+code retour : 3
+$ installer.sh reprendre
+DEJA INSTALLE : les 27 etapes sont terminees dans COOP. Rien n'est modifie.
+code retour : 3
+Avant : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190 COMPTE_SITE=11/22641780020 DROITS=10 OBJETS=51
+Apres : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190 COMPTE_SITE=11/22641780020 DROITS=10 OBJETS=51
+C8 relance : refusee deux fois (code 3), rien n'a change.
+
+16:17:52  Relance refusee : code retour 0
+
+REGRESSION : TOUTES LES SUITES SONT PASSEES.
+code de sortie : 0

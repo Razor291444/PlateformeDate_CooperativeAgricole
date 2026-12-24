@@ -1,0 +1,142 @@
+2026-12-24 14:35:24 UTC | /projet/tests/integration/executer_integration.sh acces
+
+################ ANALYSTE_COOP @c8_copies_refusees.sql
+
+Compte ANALYSTE_COOP, service freepdb1, roles ROLE_COOP_ANALYSTE, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    vue materialisee : ORA-00942: table or view "COOP"."MV_CA_SITE_MOIS" does not exist
+OK    vue globale : ORA-00942: table or view "COOP"."V_COMMANDE_GLOBALE" does not exist
+OK    lien de base : ORA-02019: connection description for remote database not found
+OK    SITE_ANGERS, commandes : ORA-00942: table or view "SITE_ANGERS"."COMMANDE" does not exist
+OK    SITE_ANGERS, fiches client : ORA-00942: table or view "SITE_ANGERS"."CLIENT_SOURCE" does not exist
+OK    SITE_ANGERS, copie reduite : ORA-00942: table or view "SITE_ANGERS"."CLIENT_REDUIT" does not exist
+OK    SITE_LAVAL, commandes : ORA-00942: table or view "SITE_LAVAL"."COMMANDE" does not exist
+OK    SITE_LAVAL, fiches client : ORA-00942: table or view "SITE_LAVAL"."CLIENT_SOURCE" does not exist
+OK    SITE_LAVAL, copie reduite : ORA-00942: table or view "SITE_LAVAL"."CLIENT_REDUIT" does not exist
+OK    SITE_LEMANS, commandes : ORA-00942: table or view "SITE_LEMANS"."COMMANDE" does not exist
+OK    SITE_LEMANS, fiches client : ORA-00942: table or view "SITE_LEMANS"."CLIENT_SOURCE" does not exist
+OK    SITE_LEMANS, copie reduite : ORA-00942: table or view "SITE_LEMANS"."CLIENT_REDUIT" does not exist
+C8 ANALYSTE_COOP : les 12 controles sont passes.
+
+################ AGENT_ANGERS @c8_copies_refusees.sql
+
+Compte AGENT_ANGERS, service freepdb1, roles ROLE_COOP_AGENT_SITE, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    vue materialisee : ORA-00942: table or view "COOP"."MV_CA_SITE_MOIS" does not exist
+OK    vue globale : ORA-00942: table or view "COOP"."V_COMMANDE_GLOBALE" does not exist
+OK    lien de base : ORA-02019: connection description for remote database not found
+OK    SITE_ANGERS, commandes : ORA-00942: table or view "SITE_ANGERS"."COMMANDE" does not exist
+OK    SITE_ANGERS, fiches client : ORA-00942: table or view "SITE_ANGERS"."CLIENT_SOURCE" does not exist
+OK    SITE_ANGERS, copie reduite : ORA-00942: table or view "SITE_ANGERS"."CLIENT_REDUIT" does not exist
+OK    SITE_LAVAL, commandes : ORA-00942: table or view "SITE_LAVAL"."COMMANDE" does not exist
+OK    SITE_LAVAL, fiches client : ORA-00942: table or view "SITE_LAVAL"."CLIENT_SOURCE" does not exist
+OK    SITE_LAVAL, copie reduite : ORA-00942: table or view "SITE_LAVAL"."CLIENT_REDUIT" does not exist
+OK    SITE_LEMANS, commandes : ORA-00942: table or view "SITE_LEMANS"."COMMANDE" does not exist
+OK    SITE_LEMANS, fiches client : ORA-00942: table or view "SITE_LEMANS"."CLIENT_SOURCE" does not exist
+OK    SITE_LEMANS, copie reduite : ORA-00942: table or view "SITE_LEMANS"."CLIENT_REDUIT" does not exist
+C8 AGENT_ANGERS : les 12 controles sont passes.
+
+################ AGENT_LAVAL @c8_copies_refusees.sql
+
+Compte AGENT_LAVAL, service freepdb1, roles ROLE_COOP_AGENT_SITE, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    vue materialisee : ORA-00942: table or view "COOP"."MV_CA_SITE_MOIS" does not exist
+OK    vue globale : ORA-00942: table or view "COOP"."V_COMMANDE_GLOBALE" does not exist
+OK    lien de base : ORA-02019: connection description for remote database not found
+OK    SITE_ANGERS, commandes : ORA-00942: table or view "SITE_ANGERS"."COMMANDE" does not exist
+OK    SITE_ANGERS, fiches client : ORA-00942: table or view "SITE_ANGERS"."CLIENT_SOURCE" does not exist
+OK    SITE_ANGERS, copie reduite : ORA-00942: table or view "SITE_ANGERS"."CLIENT_REDUIT" does not exist
+OK    SITE_LAVAL, commandes : ORA-00942: table or view "SITE_LAVAL"."COMMANDE" does not exist
+OK    SITE_LAVAL, fiches client : ORA-00942: table or view "SITE_LAVAL"."CLIENT_SOURCE" does not exist
+OK    SITE_LAVAL, copie reduite : ORA-00942: table or view "SITE_LAVAL"."CLIENT_REDUIT" does not exist
+OK    SITE_LEMANS, commandes : ORA-00942: table or view "SITE_LEMANS"."COMMANDE" does not exist
+OK    SITE_LEMANS, fiches client : ORA-00942: table or view "SITE_LEMANS"."CLIENT_SOURCE" does not exist
+OK    SITE_LEMANS, copie reduite : ORA-00942: table or view "SITE_LEMANS"."CLIENT_REDUIT" does not exist
+C8 AGENT_LAVAL : les 12 controles sont passes.
+
+################ AGENT_LE_MANS @c8_copies_refusees.sql
+
+Compte AGENT_LE_MANS, service freepdb1, roles ROLE_COOP_AGENT_SITE, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    vue materialisee : ORA-00942: table or view "COOP"."MV_CA_SITE_MOIS" does not exist
+OK    vue globale : ORA-00942: table or view "COOP"."V_COMMANDE_GLOBALE" does not exist
+OK    lien de base : ORA-02019: connection description for remote database not found
+OK    SITE_ANGERS, commandes : ORA-00942: table or view "SITE_ANGERS"."COMMANDE" does not exist
+OK    SITE_ANGERS, fiches client : ORA-00942: table or view "SITE_ANGERS"."CLIENT_SOURCE" does not exist
+OK    SITE_ANGERS, copie reduite : ORA-00942: table or view "SITE_ANGERS"."CLIENT_REDUIT" does not exist
+OK    SITE_LAVAL, commandes : ORA-00942: table or view "SITE_LAVAL"."COMMANDE" does not exist
+OK    SITE_LAVAL, fiches client : ORA-00942: table or view "SITE_LAVAL"."CLIENT_SOURCE" does not exist
+OK    SITE_LAVAL, copie reduite : ORA-00942: table or view "SITE_LAVAL"."CLIENT_REDUIT" does not exist
+OK    SITE_LEMANS, commandes : ORA-00942: table or view "SITE_LEMANS"."COMMANDE" does not exist
+OK    SITE_LEMANS, fiches client : ORA-00942: table or view "SITE_LEMANS"."CLIENT_SOURCE" does not exist
+OK    SITE_LEMANS, copie reduite : ORA-00942: table or view "SITE_LEMANS"."CLIENT_REDUIT" does not exist
+C8 AGENT_LE_MANS : les 12 controles sont passes.
+
+################ OPERATEUR_COOP @c8_copies_refusees.sql
+
+Compte OPERATEUR_COOP, service freepdb1, roles ROLE_COOP_OPERATEUR, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    vue materialisee : ORA-00942: table or view "COOP"."MV_CA_SITE_MOIS" does not exist
+OK    vue globale : ORA-00942: table or view "COOP"."V_COMMANDE_GLOBALE" does not exist
+OK    lien de base : ORA-02019: connection description for remote database not found
+OK    SITE_ANGERS, commandes : ORA-00942: table or view "SITE_ANGERS"."COMMANDE" does not exist
+OK    SITE_ANGERS, fiches client : ORA-00942: table or view "SITE_ANGERS"."CLIENT_SOURCE" does not exist
+OK    SITE_ANGERS, copie reduite : ORA-00942: table or view "SITE_ANGERS"."CLIENT_REDUIT" does not exist
+OK    SITE_LAVAL, commandes : ORA-00942: table or view "SITE_LAVAL"."COMMANDE" does not exist
+OK    SITE_LAVAL, fiches client : ORA-00942: table or view "SITE_LAVAL"."CLIENT_SOURCE" does not exist
+OK    SITE_LAVAL, copie reduite : ORA-00942: table or view "SITE_LAVAL"."CLIENT_REDUIT" does not exist
+OK    SITE_LEMANS, commandes : ORA-00942: table or view "SITE_LEMANS"."COMMANDE" does not exist
+OK    SITE_LEMANS, fiches client : ORA-00942: table or view "SITE_LEMANS"."CLIENT_SOURCE" does not exist
+OK    SITE_LEMANS, copie reduite : ORA-00942: table or view "SITE_LEMANS"."CLIENT_REDUIT" does not exist
+C8 OPERATEUR_COOP : les 12 controles sont passes.
+
+################ AUDITEUR_COOP @c8_copies_refusees.sql
+
+Compte AUDITEUR_COOP, service freepdb1, roles ROLE_COOP_AUDITEUR, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    vue materialisee : ORA-00942: table or view "COOP"."MV_CA_SITE_MOIS" does not exist
+OK    vue globale : ORA-00942: table or view "COOP"."V_COMMANDE_GLOBALE" does not exist
+OK    lien de base : ORA-02019: connection description for remote database not found
+OK    SITE_ANGERS, commandes : ORA-00942: table or view "SITE_ANGERS"."COMMANDE" does not exist
+OK    SITE_ANGERS, fiches client : ORA-00942: table or view "SITE_ANGERS"."CLIENT_SOURCE" does not exist
+OK    SITE_ANGERS, copie reduite : ORA-00942: table or view "SITE_ANGERS"."CLIENT_REDUIT" does not exist
+OK    SITE_LAVAL, commandes : ORA-00942: table or view "SITE_LAVAL"."COMMANDE" does not exist
+OK    SITE_LAVAL, fiches client : ORA-00942: table or view "SITE_LAVAL"."CLIENT_SOURCE" does not exist
+OK    SITE_LAVAL, copie reduite : ORA-00942: table or view "SITE_LAVAL"."CLIENT_REDUIT" does not exist
+OK    SITE_LEMANS, commandes : ORA-00942: table or view "SITE_LEMANS"."COMMANDE" does not exist
+OK    SITE_LEMANS, fiches client : ORA-00942: table or view "SITE_LEMANS"."CLIENT_SOURCE" does not exist
+OK    SITE_LEMANS, copie reduite : ORA-00942: table or view "SITE_LEMANS"."CLIENT_REDUIT" does not exist
+C8 AUDITEUR_COOP : les 12 controles sont passes.
+
+################ SITE_ANGERS @c8_site.sql 169685 9307 SITE_LAVAL
+
+Compte SITE_ANGERS, service freepdb1, roles aucun, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    ses commandes : 169685
+OK    ses fiches completes, puis la copie reduite : 9307, 20537
+OK    commandes de SITE_LAVAL : ORA-00942: table or view "SITE_LAVAL"."COMMANDE" does not exist
+OK    fiches client de SITE_LAVAL : ORA-00942: table or view "SITE_LAVAL"."CLIENT_SOURCE" does not exist
+OK    base centrale : ORA-00942: table or view "COOP"."COMMANDE" does not exist
+OK    vue materialisee : ORA-00942: table or view "COOP"."MV_CA_SITE_MOIS" does not exist
+OK    commande groupee : ORA-06550: line 1, column 7: PLS-00201: identifier 'COOP.PKG_COMMANDE_GROUPEE' must be declared
+C8 SITE_ANGERS : les 7 controles sont passes.
+
+################ SITE_LAVAL @c8_site.sql 81766 4630 SITE_LEMANS
+
+Compte SITE_LAVAL, service freepdb1, roles aucun, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    ses commandes : 81766
+OK    ses fiches completes, puis la copie reduite : 4630, 20537
+OK    commandes de SITE_LEMANS : ORA-00942: table or view "SITE_LEMANS"."COMMANDE" does not exist
+OK    fiches client de SITE_LEMANS : ORA-00942: table or view "SITE_LEMANS"."CLIENT_SOURCE" does not exist
+OK    base centrale : ORA-00942: table or view "COOP"."COMMANDE" does not exist
+OK    vue materialisee : ORA-00942: table or view "COOP"."MV_CA_SITE_MOIS" does not exist
+OK    commande groupee : ORA-06550: line 1, column 7: PLS-00201: identifier 'COOP.PKG_COMMANDE_GROUPEE' must be declared
+C8 SITE_LAVAL : les 7 controles sont passes.
+
+################ SITE_LEMANS @c8_site.sql 118294 6600 SITE_ANGERS
+
+Compte SITE_LEMANS, service freepdb1, roles aucun, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    ses commandes : 118294
+OK    ses fiches completes, puis la copie reduite : 6600, 20537
+OK    commandes de SITE_ANGERS : ORA-00942: table or view "SITE_ANGERS"."COMMANDE" does not exist
+OK    fiches client de SITE_ANGERS : ORA-00942: table or view "SITE_ANGERS"."CLIENT_SOURCE" does not exist
+OK    base centrale : ORA-00942: table or view "COOP"."COMMANDE" does not exist
+OK    vue materialisee : ORA-00942: table or view "COOP"."MV_CA_SITE_MOIS" does not exist
+OK    commande groupee : ORA-06550: line 1, column 7: PLS-00201: identifier 'COOP.PKG_COMMANDE_GROUPEE' must be declared
+C8 SITE_LEMANS : les 7 controles sont passes.
+
+INTEGRATION acces : tout est passe.
+code de sortie : 0

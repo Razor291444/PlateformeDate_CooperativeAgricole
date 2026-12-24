@@ -1,0 +1,7 @@
+2026-12-24 16:14:12 UTC | exports_yasmine.py
+commandes_site_angers  169685 lignes, 0 manquantes, 0 en trop
+commandes_site_laval    81766 lignes, 0 manquantes, 0 en trop
+commandes_site_lemans  118294 lignes, 0 manquantes, 0 en trop
+clients_avec_commandes.json 20472 documents, 0 differences (hors id_personne)
+Champs personnels dans cet export : email
+EXPORTS YASMINE : conformes aux donnees chargees

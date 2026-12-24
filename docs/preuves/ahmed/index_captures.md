@@ -2,7 +2,7 @@
 
 Ces captures concernent les tâches **C1 à C7 du membre C**. Elles n'ont pas de rapport avec les contrôles C1 à C9 de Yasmine.
 
-Ce sont des images de vraies fenêtres Windows Terminal, prises pendant l'exécution le 23 décembre 2026 sur **Oracle AI Database 26ai Free 23.26.4**. Seule la marge vide autour de la fenêtre a été rognée. Les heures affichées sont en UTC (heure de Paris moins une heure).
+Ce sont des images de vraies fenêtres Windows Terminal, prises pendant l'exécution le 23 décembre 2026 (C8_08 à C8_14 : le 24) sur **Oracle AI Database 26ai Free 23.26.4**. Seule la marge vide autour de la fenêtre a été rognée. Les heures affichées sont en UTC (heure de Paris moins une heure).
 
 Chaque image a sa trace texte de la même exécution (`oracle26ai_…txt`), et l'équivalent sur 11g (`oracle11g_…txt`), dans le même dossier. C7 n'existe pas sur 11g : `c7/oracle11g_indisponible.txt` le constate. Les traces de `C7_01` et `C7_04` viennent d'une réexécution faite juste après les captures. Les traces de `C4_07` et `C5_06` sont dans `c4/` et `c5/`, fichiers `*_non_regression.txt`. Les tests complets de C5 et C6 sont dans `c5/*_tests_c5.txt` et `c6/*_tests_c6.txt`. Pour `C6_09`, voir `c4/`, `c5/` et `c6/`, fichiers `*_correctif_comptes.txt` (même exécution). `C6_08` montre une version antérieure du script de création de compte. Pour `C6_08`, voir `c6/*_correctif_mdp_1_avant.txt` et `_2_apres.txt` : mêmes tests, exécutés juste avant la capture. Pour `C6_01`, la trace vient de la même commande, relancée juste après la capture.
 
@@ -49,5 +49,12 @@ Chaque image a sa trace texte de la même exécution (`oracle26ai_…txt`), et l
 | [c8/C8_05_test_metier_integre.png](c8/C8_05_test_metier_integre.png) | Usage réel | Opérateur, agents, analyste et auditeur avec C7 active ; données identiques après nettoyage | Chaque compte fait son travail, et rien de plus |
 | [c8/C8_06_bilan_final.png](c8/C8_06_bilan_final.png) | Bilan | Même empreinte après un redémarrage, tests métier repassés, relance refusée | Les données et les comptes sont conservés |
 | [c8/C8_07_reprise_refusee.png](c8/C8_07_reprise_refusee.png) | Reprise refusée (correctif) | Après une vraie interruption : un premier rôle, puis un compte, déjà créés ; `reprendre` refuse (code 4) et l'état reste identique | Aucun rôle ni compte existant n'est réutilisé sans preuve |
+| [c8/C8_08_installation_complete.png](c8/C8_08_installation_complete.png) | Installation complète (24/12) | Volume absent, puis 27 étapes en 126 s, parties d'Amine comprises | Tout ce qui est livré s'installe en une commande |
+| [c8/C8_09_copies_et_distribution.png](c8/C8_09_copies_et_distribution.png) | Copies et fragments | Droits, liens, contraintes ; fragments identiques à la base centrale | Les copies sont exactes et fermées |
+| [c8/C8_10_acces_aux_copies.png](c8/C8_10_acces_aux_copies.png) | Accès aux copies | Comptes métier refusés ; chaque site limité à ses fragments (début dans la trace) | C7 ne protège pas une copie : l'absence de droit le fait |
+| [c8/C8_11_panne_de_laval.png](c8/C8_11_panne_de_laval.png) | Panne simulée | Script d'Amine contrôlé ; commandes groupées réussies pendant la panne | Les réservations ne dépendent pas des fragments |
+| [c8/C8_12_metier_et_copies.png](c8/C8_12_metier_et_copies.png) | Usage réel | Réservation sur trois sites ; fragments et vue matérialisée inchangés | Les copies sont datées |
+| [c8/C8_13_mongodb_mesures.png](c8/C8_13_mongodb_mesures.png) | MongoDB | Totaux identiques à Oracle ; mesures d'Amine relancées | Les collections contiennent les mêmes commandes |
+| [c8/C8_14_toutes_les_suites.png](c8/C8_14_toutes_les_suites.png) | Toutes les suites | C1 à C7, A5, A6, vérification finale et relance refusée | Rien ne casse quand tout est installé ensemble |
 
 **Pour le rapport :** `C4_02` et `C4_04` suffisent à montrer l'avant et l'après. Les images C4 sont larges ; prévoir une page en paysage. Pour C5, `C5_02` et `C5_04` sont les plus parlantes ; pour C6, `C6_01`, `C6_03` et `C6_04` ; pour C7, `C7_04` suffit à montrer l'effet ; pour C8, `C8_02` et `C8_05`.

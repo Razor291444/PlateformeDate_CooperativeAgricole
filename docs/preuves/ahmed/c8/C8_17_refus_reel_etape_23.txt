@@ -1,0 +1,31 @@
+[ 1/27] Schema de Ruben                            [proprietaire]         OK    3 s
+[ 2/27] Staging de Yasmine                         [proprietaire]         OK    1 s
+[ 3/27] Chargement des quatre CSV                  [proprietaire]         OK   16 s
+[ 4/27] Audit des rejets                           [proprietaire]         OK    4 s
+[ 5/27] Transformation vers les tables cibles      [proprietaire]         OK    6 s
+[ 6/27] Controles du chargement, C1 a C9           [proprietaire]         OK    9 s
+[ 7/27] C1-C2 : audit, sequences, package          [proprietaire]         OK    1 s
+[ 8/27] C3 : trigger de capacite                   [proprietaire]         OK    0 s
+[ 9/27] C6 : roles                                 [admin]                OK    1 s
+[10/27] C6 : vues et COMPTE_SITE                   [proprietaire]         OK    1 s
+[11/27] C6 : privileges                            [proprietaire]         OK    1 s
+[12/27] C7 : regles de securite                    [proprietaire]         OK    0 s
+[13/27] Compte ANALYSTE_COOP                       [admin]                OK    2 s
+[14/27] Compte AGENT_ANGERS                        [admin]                OK    1 s
+[15/27] Compte AGENT_LAVAL                         [admin]                OK    1 s
+[16/27] Compte AGENT_LE_MANS                       [admin]                OK    0 s
+[17/27] Compte OPERATEUR_COOP                      [admin]                OK    1 s
+[18/27] Compte AUDITEUR_COOP                       [admin]                OK    0 s
+[19/27] Sites autorises des comptes                [proprietaire]         OK    0 s
+[20/27] C7 : activation des politiques             [admin]                OK    0 s
+[21/27] L5 : index du controle de capacite         [proprietaire]         OK    1 s
+[22/27] L5, L3 : vue materialisee                  [proprietaire]         OK    0 s
+[23/27] L6 : comptes et fragments de site          [admin]                ECHEC
+        ORA-01741: illegal zero-length identifier
+Installation arretee a l'etape 23. Journal : /journal/23_L6_comptes_et_fragments_de_site.log
+REFUS : l'etape 23 (L6 : comptes et fragments de site) n'est pas enregistree comme reussie, mais au moins un de ses noms existe deja :
+    PRESENT compte SITE_ANGERS            numero interne 147, cree le 24/12/2026 14:27:18
+  Leur origine n'est pas prouvee.
+  Rien n'est modifie ni supprime. Garder cette base pour le diagnostic et installer
+  dans une base neuve, avec un autre projet Compose et un autre port :
+    docker/integration/README.md, section "Apres un refus de reprise"

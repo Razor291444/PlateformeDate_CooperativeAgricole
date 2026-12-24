@@ -1,0 +1,22 @@
+2026-12-24 16:10:52 UTC | executer_a5.sh nettoyer, apres un arret brutal de Docker pendant A5
+sql/05_normalization> sqlplus COOP@//localhost/FREEPDB1 @a5_99_nettoyer.sql COOP <jeton>
+  RETIRE     V_A5_BCNF_RECONSTRUITE  VIEW 74011
+  RETIRE     A5_BCNF_SANS_COURRIEL   TABLE 74009
+  RETIRE     A5_BCNF_CLIENT          TABLE 74007
+  RETIRE     A5_BCNF_COURRIEL        TABLE 74005
+  RETIRE     V_A5_RECONSTRUITE       VIEW 74001
+  RETIRE     A5_COMMANDE             TABLE 73989
+  RETIRE     A5_GROUPE               TABLE 73987
+  RETIRE     A5_PANIER               TABLE 73985
+  RETIRE     A5_CLIENT_SOURCE        TABLE 73983
+  RETIRE     A5_PERSONNE             TABLE 73980
+  RETIRE     A5_SITE                 TABLE 73978
+  RETIRE     A5_COMPL_GROUPE         TABLE 73977
+  RETIRE     A5_COMPL_PANIER         TABLE 73976
+  RETIRE     A5_COMPL_CLIENT_SOURCE  TABLE 73975
+  RETIRE     A5_COMPL_PERSONNE       TABLE 73974
+  RETIRE     A5_COMPL_SITE           TABLE 73973
+  RETIRE     A5_PLAT                 TABLE 73972
+  RETIRE     V_A5_COMMANDE_PLATE     VIEW 73971
+A5 : 18 objets retires, 0 conserve(s), 0 incertain. Registre retire.
+code de sortie : 0

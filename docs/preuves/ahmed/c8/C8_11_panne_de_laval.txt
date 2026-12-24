@@ -1,0 +1,76 @@
+2026-12-24 14:35:50 UTC | /projet/tests/integration/executer_integration.sh panne
+################ SYSDBA @03_panne_site.sql (Amine)
+Mot de passe COOP : 
+=== 1. Panne : verrouillage de Laval ===
+Session altered.
+User altered.
+=== 2. Pendant la panne, cote siege (nouvelle session) ===
+--- Angers : 169685 attendues
+    ANGERS
+----------
+    169685
+--- Laval : erreur attendue
+SELECT COUNT(*) AS laval FROM COMMANDE@L_LAVAL
+                                       *
+ERROR at line 1:
+ORA-28000: The account is locked; login denied.
+ORA-02063: preceding line from L_LAVAL
+Help: https://docs.oracle.com/error-help/db/ora-28000/
+--- Le Mans : 118294 attendues
+    LEMANS
+----------
+    118294
+--- Vue globale : erreur attendue
+SELECT COUNT(*) AS total FROM V_COMMANDE_GLOBALE
+                              *
+ERROR at line 1:
+ORA-28000: The account is locked; login denied.
+ORA-02063: preceding line from L_LAVAL
+Help: https://docs.oracle.com/error-help/db/ora-28000/
+--- Angers par la vue globale : erreur attendue
+SELECT COUNT(*) AS angers_par_la_vue FROM V_COMMANDE_GLOBALE WHERE id_site = 2
+                                          *
+ERROR at line 1:
+ORA-28000: The account is locked; login denied.
+ORA-02063: preceding line from L_LAVAL
+Help: https://docs.oracle.com/error-help/db/ora-28000/
+=== 3. Reprise : deverrouillage de Laval ===
+Session altered.
+User altered.
+=== 4. Apres la reprise : 169685, 81766, 118294, puis 0 et 0 attendus ===
+   ID_SITE NB_COMMANDES
+---------- ------------
+	 2	 169685
+	 3	  81766
+	 4	 118294
+MANQUANTES    EN_TROP
+---------- ----------
+	 0	    0
+################ controle de cette sortie
+OK    erreurs ORA-28000 pendant la panne (Laval, vue globale, Angers par la vue) : 3
+OK    autres erreurs : 0
+OK    Angers lu pendant et apres la panne : 2
+OK    Laval lu apres la reprise seulement : 1
+OK    apres la reprise, manquantes et en trop : 0 0
+OK    SITE_LAVAL apres la demonstration : OPEN
+
+################ commandes groupees centrales pendant une nouvelle panne de Laval
+User altered.
+OK    SITE_LAVAL : LOCKED
+OK    groupe impossible : Angers possible, Le Mans 4 places pour 3 : ORA-20107: R12 capacite depassee : panier 9000000000004 (site 4), capacite 3, deja confirmees 0, demandees par le groupe 4
+OK    rien ne subsiste du groupe refuse : -
+OK    groupe avec un panier reel deja sur-reserve : ORA-20107: R12 capacite depassee : panier 530 (site 3), capacite 72, deja confirmees 75, demandees par le groupe 1
+OK    rien ne subsiste du groupe refuse : -
+OK    groupe reserve sur trois sites : Angers 2 CONFIRMEE, Laval 2 CONFIRMEE, Le Mans 1 CONFIRMEE
+OK    groupe valide par COMMIT : Angers 1 CONFIRMEE, Laval 2 CONFIRMEE, Le Mans 1 CONFIRMEE
+OK    groupe de l'operateur, sa part seulement : Angers 1 CONFIRMEE
+OK    groupe de l'operateur, sa part seulement : Laval 2 CONFIRMEE
+OK    groupe de l'operateur, sa part seulement : Le Mans 1 CONFIRMEE
+OK    traces, sans celles des groupes refuses ou annules : OPERATEUR_COOP INSERT 1, OPERATEUR_COOP INSERT 2, OPERATEUR_COOP INSERT 1
+OK    donnees, sites, droits et objets identiques
+C8 metier : tout est passe.
+User altered.
+OK    SITE_LAVAL apres la reprise : OPEN
+
+INTEGRATION panne : tout est passe.
+code de sortie : 0
