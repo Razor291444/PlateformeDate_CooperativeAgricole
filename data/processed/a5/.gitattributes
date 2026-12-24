@@ -1,0 +1,5 @@
+# Fichiers a empreinte : aucune conversion de fin de ligne.
+*.csv -text
+SHA256SUMS -text
+EMPREINTE_STABLE -text
+*.gz binary
