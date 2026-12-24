@@ -1,0 +1,63 @@
+2026-12-24 13:36:41 UTC | COOP_A5@//localhost/FREEPDB1> /tmp/a5/tests/validation/a5_propriete_test.sh COOP_A5 D
+  OK    Objets dont le nom contient A5_ au depart : 0
+
+=== D1. Interruption apres une creation inscrite ===
+Aucun nom deja pris. Registre A5_REGISTRE cree, OBJECT_ID 74063
+  SQL*Plus tue (KILL) pendant a5_05_decomposer.sql
+  RETIRE     A5_PERSONNE             TABLE 74072
+  RETIRE     A5_SITE                 TABLE 74070
+  RETIRE     A5_COMPL_GROUPE         TABLE 74069
+  RETIRE     A5_COMPL_PANIER         TABLE 74068
+  RETIRE     A5_COMPL_CLIENT_SOURCE  TABLE 74067
+  RETIRE     A5_COMPL_PERSONNE       TABLE 74066
+  RETIRE     A5_COMPL_SITE           TABLE 74065
+  RETIRE     A5_PLAT                 TABLE 74064
+  RETIRE     V_A5_COMMANDE_PLATE     VIEW 73827
+A5 : 9 objets retires, 0 conserve(s), 0 incertain. Registre retire.
+  OK    Nettoyage complet, code : 0
+  OK    Objets A5_ restants : 0
+
+=== D2. Interruption entre la creation de A5_PANIER et son inscription ===
+Aucun nom deja pris. Registre A5_REGISTRE cree, OBJECT_ID 74075
+  SQL*Plus tue (KILL) pendant a5_05_decomposer.sql
+  INCERTAIN  A5_PANIER               creation annoncee mais non inscrite ; TABLE 74089 conserve
+  RETIRE     A5_CLIENT_SOURCE        TABLE 74087
+  RETIRE     A5_PERSONNE             TABLE 74084
+  RETIRE     A5_SITE                 TABLE 74082
+  RETIRE     A5_COMPL_GROUPE         TABLE 74081
+  RETIRE     A5_COMPL_PANIER         TABLE 74080
+  RETIRE     A5_COMPL_CLIENT_SOURCE  TABLE 74079
+  RETIRE     A5_COMPL_PERSONNE       TABLE 74078
+  RETIRE     A5_COMPL_SITE           TABLE 74077
+  RETIRE     A5_PLAT                 TABLE 74076
+  RETIRE     V_A5_COMMANDE_PLATE     VIEW 73827
+A5 : 10 objets retires, 0 conserve(s), 1 incertain(s). Registre garde.
+  Un responsable du schema doit examiner chaque objet incertain, le supprimer ou le renommer
+  lui-meme, puis relancer ce nettoyage.
+DECLARE
+*
+ERROR at line 1:
+ORA-20515: REFUS : propriete non prouvee pour 1 objet(s)
+ORA-06512: at line 70
+  OK    Nettoyage partiel, refus signale : refus
+  OK    A5_PANIER, origine non prouvee, conservee : TABLE 74089
+  OK    Objets A5_ restants (A5_PANIER et le registre) : 2
+  Le responsable du schema examine A5_PANIER, la supprime lui-meme, puis relance :
+  ABSENT     A5_PANIER               annonce ; aucun objet a ce nom aujourd'hui
+A5 : 0 objets retires, 0 conserve(s), 0 incertain. Registre retire.
+  OK    Nettoyage termine, code : 0
+
+=== Etat final ===
+  OK    Objets A5_ restants : 0
+
+SITE                   4  empreinte 3210368380
+PERSONNE           20472  empreinte 43837886582126
+CLIENT_SOURCE      20537  empreinte 44305524008353
+PANIER             22857  empreinte 49047341732281
+GROUPE              2515  empreinte 5397639944764
+COMMANDE          369745  empreinte 794554806659731
+Sur-reserves          31  empreinte
+Objets                44  empreinte 98004002511
+Triggers               4  empreinte 4571971310
+A5 PROPRIETE : SCENARIOS D PASSES, SCHEMA IDENTIQUE AVANT ET APRES
+code de sortie : 0

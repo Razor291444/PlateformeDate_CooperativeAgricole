@@ -1,0 +1,45 @@
+2026-12-24 13:36:30 UTC | COOP_A5@//localhost/FREEPDB1> /tmp/a5/tests/validation/a5_propriete_test.sh COOP_A5 B C
+  OK    Objets dont le nom contient A5_ au depart : 0
+
+=== B. Une table etrangere s'appelle deja A5_PANIER ===
+  Table etrangere : TABLE 74061, 3 lignes
+DEJA PRIS  A5_PANIER                 TABLE       OBJECT_ID 74061
+ORA-20511: REFUS : 1 nom(s) deja pris. Rien n'est cree, modifie ni supprime
+A5 : ARRET, @a5_00_demarrer.sql (code 1)
+  OK    Demonstration refusee, code : 1
+  OK    Meme objet : TABLE 74061
+  OK    Lignes conservees : 3
+  OK    Seul objet A5_ du schema : 1
+
+=== C. Un registre etranger s'appelle deja A5_REGISTRE ===
+  Registre etranger : TABLE 74062 ; sa ligne designe la table SITE du projet
+DEJA PRIS  A5_REGISTRE               TABLE       OBJECT_ID 74062
+ORA-20511: REFUS : 1 nom(s) deja pris. Rien n'est cree, modifie ni supprime
+A5 : ARRET, @a5_00_demarrer.sql (code 1)
+  OK    Demonstration refusee, code : 1
+  Nettoyage lance directement, avec un autre jeton :
+DECLARE
+*
+ERROR at line 1:
+ORA-20514: REFUS : A5_REGISTRE n'est pas le registre de cette execution. Rien n'est supprime
+ORA-06512: at line 24
+ORA-06512: at line 28
+  OK    Nettoyage refuse, code : refus
+  OK    Registre etranger, meme objet : TABLE 74062
+  OK    Sa ligne est conservee : 1
+  OK    Table SITE du projet, lignes : 4
+
+=== Etat final ===
+  OK    Objets A5_ restants : 0
+
+SITE                   4  empreinte 3210368380
+PERSONNE           20472  empreinte 43837886582126
+CLIENT_SOURCE      20537  empreinte 44305524008353
+PANIER             22857  empreinte 49047341732281
+GROUPE              2515  empreinte 5397639944764
+COMMANDE          369745  empreinte 794554806659731
+Sur-reserves          31  empreinte
+Objets                44  empreinte 98004002511
+Triggers               4  empreinte 4571971310
+A5 PROPRIETE : SCENARIOS B C PASSES, SCHEMA IDENTIQUE AVANT ET APRES
+code de sortie : 0
