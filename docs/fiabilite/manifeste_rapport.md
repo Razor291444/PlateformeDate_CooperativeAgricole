@@ -22,7 +22,7 @@ Ce que le dépôt contient déjà pour le rapport (12 pages au plus hors annexes
 - **Word ou PDF :** insérer les deux pages du [PDF](../adr/ADR-02-commandes-groupees.pdf).
 - **LaTeX :** mettre `\newcommand{\ADRdansrapport}{}` avant `\begin{document}`, puis `\input{../adr/ADR-02-commandes-groupees}` dans L8. Le texte n'est pas recopié.
 
-Compiler l'ADR seul, depuis `docs/adr/` : `latexmk -pdf ADR-02-commandes-groupees.tex`. **Cette compilation n'a pas encore été faite** : aucun outil LaTeX n'est installé sur le poste utilisé. Le PDF actuel est imprimé avec Chrome depuis le texte du fichier Markdown. Le fichier `.tex` a été généré depuis ce même texte.
+Compiler l'ADR seul, depuis `docs/adr/` : `tectonic ADR-02-commandes-groupees.tex`. Le PDF livré vient de cette commande (Tectonic 0.17.0) et l'inclusion a été essayée dans un document minimal. `latexmk -pdf` devrait aussi convenir, mais n'a pas été essayé. Le fichier Markdown et le fichier LaTeX ont le même texte : les modifier ensemble.
 
 Index des figures d'Ahmed, avec légendes : [index_captures.md](../preuves/ahmed/index_captures.md). Les preuves citées par leur dossier sont dans `docs/preuves/ahmed/`.
 
