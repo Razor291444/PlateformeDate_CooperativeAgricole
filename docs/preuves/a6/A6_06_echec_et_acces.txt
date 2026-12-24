@@ -1,0 +1,22 @@
+
+2026-12-24 12:22:41 UTC | tests/validation> sqlplus COOP_A6@//localhost/FREEPDB1 @a6_echec_actualisation_test.sql COOP_A6
+
+
+=== A6, echec d'une actualisation ===
+Avant   : 78 lignes, montant 20038207, empreinte 175068054782
+Echec provoque : ORA-12008: error in materialized view or zonemap refresh path
+ORA-00904: "S"."NOM": invalid identifier
+Apres   : 78 lignes, montant 20038207, empreinte 175068054782 (etat Oracle : NEEDS_COMPILE)
+Recompilee : V_PANIER_DISPO
+Recompilee : V_PANIER_SITE
+Recompilee : V_COMMANDE_SITE
+Reprise : actualisation reussie, meme contenu
+A6 ECHEC D'ACTUALISATION : ANCIENS CHIFFRES CONSERVES
+code de sortie : 0
+2026-12-24 12:22:41 UTC | acces des comptes metier a la vue (@a6_acces_refuse_test.sql COOP_A6)
+OK    ANALYSTE_COOP    refuse : ORA-00942: table or view "COOP_A6"."MV_CA_SITE_MOIS" does not exist
+OK    AGENT_ANGERS     refuse : ORA-00942: table or view "COOP_A6"."MV_CA_SITE_MOIS" does not exist
+OK    AGENT_LAVAL      refuse : ORA-00942: table or view "COOP_A6"."MV_CA_SITE_MOIS" does not exist
+OK    AGENT_LE_MANS    refuse : ORA-00942: table or view "COOP_A6"."MV_CA_SITE_MOIS" does not exist
+OK    OPERATEUR_COOP   refuse : ORA-00942: table or view "COOP_A6"."MV_CA_SITE_MOIS" does not exist
+OK    AUDITEUR_COOP    refuse : ORA-00942: table or view "COOP_A6"."MV_CA_SITE_MOIS" does not exist

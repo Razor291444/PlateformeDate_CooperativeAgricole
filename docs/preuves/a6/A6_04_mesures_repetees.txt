@@ -1,0 +1,21 @@
+
+2026-12-24 12:22:25 UTC | tests/performance> sqlplus COOP_A6@//localhost/FREEPDB1 @a6_mesures_repetees.sql
+
+
+=== A6, mesures repetees (10 executions, apres un tour a blanc) ===
+Calcul direct
+  duree (ms)          mediane    138.63  min    108.31  max    163.58
+  lectures logiques   mediane      2480  min      2480  max      2480
+  lectures physiques  mediane         0  min         0  max         0
+Vue materialisee
+  duree (ms)          mediane      0.20  min      0.10  max      0.26
+  lectures logiques   mediane         2  min         2  max         2
+  lectures physiques  mediane         0  min         0  max         0
+Actualisation complete
+  duree (ms)          mediane    198.80  min    143.99  max    209.76
+  lectures logiques   mediane      3154  min      3150  max      3166
+  lectures physiques  mediane         0  min         0  max         0
+  journalisation (Ko) mediane        77  min        77  max        78
+Resultats : 26 lignes, identiques a chaque execution
+Seuil CALCULE, N > actualisation / (direct - vue) =     1.44, soit 2 consultations entre deux actualisations
+code de sortie : 0

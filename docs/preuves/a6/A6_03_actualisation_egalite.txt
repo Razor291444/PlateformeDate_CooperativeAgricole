@@ -1,0 +1,57 @@
+
+2026-12-24 12:22:18 UTC | sql/05_normalization> sqlplus COOP_A6@//localhost/FREEPDB1 @05_a6_verifier_egalite.sql
+
+
+=== A6, egalite entre calcul direct et vue materialisee ===
+Lignes, calcul direct         : 78
+Lignes, vue materialisee      : 78
+direct MINUS vue              : 0
+vue MINUS direct              : 0
+Doublons (mois, site)         : 0
+Total vue : 340714 commandes, montant 20038207
+RESULTAT : identiques.
+
+PL/SQL procedure successfully completed.
+
+code de sortie : 0
+
+2026-12-24 12:22:19 UTC | sql/05_normalization> sqlplus COOP_A6@//localhost/FREEPDB1 @04_a6_actualiser_vue.sql
+
+
+=== A6, actualisation complete ===
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.23
+
+=== Derniere actualisation (heure du serveur) ===
+
+OBJET                            TYPE         FIN                 STALENESS
+-------------------------------- ------------ ------------------- -------------------
+MV_CA_SITE_MOIS                  COMPLETE     2026-12-24 12:22:19 FRESH
+
+
+=== Stockage de la vue et de ses index ===
+
+OBJET                            TYPE                 KO
+-------------------------------- ------------ ----------
+MV_CA_SITE_MOIS                  TABLE                64
+I_SNAP$_MV_CA_SITE_MOIS          INDEX                64
+
+code de sortie : 0
+
+2026-12-24 12:22:19 UTC | sql/05_normalization> sqlplus COOP_A6@//localhost/FREEPDB1 @05_a6_verifier_egalite.sql
+
+
+=== A6, egalite entre calcul direct et vue materialisee ===
+Lignes, calcul direct         : 78
+Lignes, vue materialisee      : 78
+direct MINUS vue              : 0
+vue MINUS direct              : 0
+Doublons (mois, site)         : 0
+Total vue : 340714 commandes, montant 20038207
+RESULTAT : identiques.
+
+PL/SQL procedure successfully completed.
+
+code de sortie : 0
