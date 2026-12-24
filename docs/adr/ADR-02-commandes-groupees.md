@@ -25,7 +25,7 @@ De −− à ++. L'astérisque signale une appréciation non mesurée.
 | Cohérence | ++ (5 places pour 5, M1) | + si le panier est modifié à chaque fois * | + si le compteur suit aussi les annulations * |
 | Disponibilité | − base unique ; panier bloqué par une transaction ouverte (M2) | − base unique ; refus à rejouer pendant un pic * | − base unique ; verrou plus court avec `RESERVABLE` * |
 | Latence | + sans conflit * ; sinon attente (10,0 s, M2) | + sans conflit * ; sinon tout est rejoué * | ++ aucune somme à recalculer * |
-| Volumétrie | + somme par panier (2 266 blocs, 3 avec index, M5) | + même somme * | ++ une ligne lue par panier * |
+| Volumétrie | + somme par panier (2 266 lectures logiques, 3 avec index, M5) | + même somme * | ++ une ligne lue par panier * |
 | Coût | ++ déjà en place | − reprise à écrire et à tester * | − migration et reprise des 31 anomalies * |
 | Sécurité | ++ `EXECUTE` seul, tables fermées (M4) | + mêmes droits possibles * | + mêmes droits possibles * |
 | Chiffrement | À configurer | À configurer | À configurer |
@@ -39,7 +39,7 @@ Oracle 26ai (23.26.4), conteneur local, 23/12/2026. M1 à M3 : données synthét
 - **M2. Verrou gardé par l'autre session.** Le code fixe `WAIT 10` ; la tentative mesurée a duré 10,0 s, puis `ORA-20108`, sans réservation partielle [P2].
 - **M3. Erreur provoquée à la deuxième insertion** (`executer_c5.sh tout`). Un groupe, une commande et une trace étaient déjà écrits ; après l'erreur, le contenu est identique à celui d'avant. Une commande écrite plus tôt par l'appelant est conservée [P3].
 - **M4. Base complète, comptes métier du projet** (`executer_c8.sh metier`). Le panier historique 530 a 75 places confirmées pour 72 : un groupe qui le contient est refusé en entier. Un groupe d'essai sur trois sites est accepté [P4].
-- **M5. Somme des places d'un panier** (mesure d'Amine, branche `l5-performance`, non fusionnée ici) : 2 266 blocs lus et 0,20 s sans index ; 3 blocs et 0,01 s avec [P5].
+- **M5. Somme des places d'un panier** (mesure d'Amine, branche `l5-performance`, non fusionnée ici) : lectures logiques (`Buffers`) : 2 266 avant l'index, 3 après ; temps du plan (`A-Time`) : 0,20 s avant, 0,01 s après. Ce n'est pas le temps total affiché par SQL\*Plus [P5].
 
 ## 5. Décision
 
@@ -78,7 +78,7 @@ Les données sont fictives ; nous raisonnons comme pour un service réel.
 ## 8. Liens
 
 - **Preuves** (dans `docs/preuves/ahmed/`) : P1 [c8/oracle26ai_chargement_et_controles.txt](../preuves/ahmed/c8/oracle26ai_chargement_et_controles.txt) · P2 [c4/oracle26ai_correctif_comptes.txt](../preuves/ahmed/c4/oracle26ai_correctif_comptes.txt) · P3 [c5/oracle26ai_correctif_comptes.txt](../preuves/ahmed/c5/oracle26ai_correctif_comptes.txt) · P4 [c8/oracle26ai_tests_metier.txt](../preuves/ahmed/c8/oracle26ai_tests_metier.txt) · dernière relance de C4 et C5 : [c8/oracle26ai_non_regression.txt](../preuves/ahmed/c8/oracle26ai_non_regression.txt)
-- **Autres preuves :** P5 [l5_06_places_apres.png](https://github.com/Razor291444/PlateformeDate_CooperativeAgricole/blob/5a7e679/docs/preuves/amine/l5_06_places_apres.png), branche d'Amine · P6 [droits C6](../fiabilite/C6_droits_acces.md) et [masquage C7](../fiabilite/C7_securite_par_ligne.md)
+- **Autres preuves :** P5 [docs/preuves/amine/l5_05_places_avant.png](https://github.com/Razor291444/PlateformeDate_CooperativeAgricole/blob/5a7e67955aa0bec68d0ccb43eb961e7e3ae710b2/docs/preuves/amine/l5_05_places_avant.png) et [docs/preuves/amine/l5_06_places_apres.png](https://github.com/Razor291444/PlateformeDate_CooperativeAgricole/blob/5a7e67955aa0bec68d0ccb43eb961e7e3ae710b2/docs/preuves/amine/l5_06_places_apres.png), commit `5a7e67955aa0bec68d0ccb43eb961e7e3ae710b2` de la branche `l5-performance` · P6 [droits C6](../fiabilite/C6_droits_acces.md) et [masquage C7](../fiabilite/C7_securite_par_ligne.md)
 - **Code :** [package](../../sql/06_transactions/04_c2_pkg_commande_groupee_body.sql) et [trigger de capacité](../../sql/06_transactions/06_c3_trg_cmd_capacite.sql) dans `sql/06_transactions/` · tests [C4](../../tests/concurrency/executer_c4.sh), [C5](../../tests/validation/c5/executer_c5.sh) et [C8](../../tests/integration/executer_c8.sh)
 - **Documentation Oracle :** [O1](https://docs.oracle.com/en/database/oracle/oracle-database/26/cncpt/data-concurrency-and-consistency.html) isolation · [O2](https://docs.oracle.com/en/database/oracle/oracle-database/23/adfns/using-lock-free-reservation.html) réservation sans verrou · [O3](https://docs.oracle.com/en/database/oracle/oracle-database/23/sqlrf/ROLLBACK.html) `ROLLBACK`
 - **Rapport :** livrables L4, L5 et L8 ; passages [C4](../fiabilite/passage_rapport_C4.md) et [C5](../fiabilite/passage_rapport_C5.md)
