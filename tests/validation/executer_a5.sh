@@ -65,6 +65,7 @@ jouer "$SQL" @a5_06_reconstruire.sql "$JETON"
 jouer "$TESTS" @a5_reconstruction_test.sql
 jouer "$SQL" @a5_07_bcnf_client.sql "$JETON"
 jouer "$TESTS" @a5_bcnf_test.sql
+bash "$TESTS/a5_bcnf_negatif_test.sh" "$JETON" || { echo "A5 : ARRET, tests negatifs BCNF"; exit 1; }
 nettoyer
 apres=$(jouer "$TESTS" @a5_etat.sql) || { echo "$apres"; exit 1; }
 echo "$apres"

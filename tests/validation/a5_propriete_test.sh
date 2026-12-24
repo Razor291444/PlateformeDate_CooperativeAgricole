@@ -41,8 +41,7 @@ fichier "$TESTS" @a5_etat.sql > "$T/avant"
 for s in "$@"; do case "$s" in
 A) echo; echo "=== A. Demonstration normale ==="
    JETON_A5=$T/jeton_a bash "$TESTS/executer_a5.sh" "$T/sortie" > "$T/a" 2>&1; CODE=$?
-   grep -E 'Aucun nom|Propriete|RETIRE|objets retires|A L.IDENTIQUE|TOUS LES|TOUT EST|ARRET|ORA-' "$T/a"
-   sed -n '/^=== A5, BCNF/,/^A5 BCNF :/p' "$T/a" | grep .
+   grep -E 'Aucun nom|Propriete|RETIRE|objets retires|A L.IDENTIQUE|NEGATIF|TOUS LES|TOUT EST|ARRET|ORA-' "$T/a"
    verifier "Code de sortie" "$CODE" 0
    ( cd "$T/sortie" && cat EMPREINTE_STABLE ) ;;
 

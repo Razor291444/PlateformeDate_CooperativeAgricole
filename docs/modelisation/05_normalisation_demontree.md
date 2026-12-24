@@ -189,6 +189,16 @@ La normalisation est fixe : minuscules, sans espace au bord. Un même `email_sou
 
 **Essai sur les copies** ([`a5_07_bcnf_client.sql`](../../sql/05_normalization/a5_07_bcnf_client.sql)) : 20 537 clients, 20 503 courriels et 34 clients sans courriel. La reconstruction redonne `CLIENT_SOURCE` avec 0 différence dans les deux sens.
 
+Le test [`a5_bcnf_test.sql`](../../tests/validation/a5_bcnf_test.sql) échoue dès qu'un contrôle échoue : nombre de lignes, identifiants distincts, neuf colonnes par `MINUS` dans les deux sens. Un test négatif, [`a5_bcnf_negatif_test.sh`](../../tests/validation/a5_bcnf_negatif_test.sh), le vérifie sur les copies, puis rétablit chaque donnée :
+
+| Erreur introduite | Contrôles qui échouent |
+|---|---|
+| Un `nom_source` modifié | `MINUS`, dans les deux sens |
+| Un client présent deux fois | Nombre de lignes, classement. `MINUS` seul ne le voit pas |
+| Un client perdu | Nombre de lignes, identifiants, `MINUS`, classement |
+
+À chaque fois : `ORA-20506`, code de sortie 1, puis succès une fois la donnée rétablie.
+
 **Décision proposée : ne pas l'appliquer.** Elle ajouterait deux tables et une règle entre tables, pour une répétition absente du jeu. Elle toucherait aussi le chargement, les vues et la sécurité, qui utilisent `CLIENT_SOURCE.id_personne`. La consigne demande la 3NF **ou** la BCNF ; nous présentons donc une 3NF pour les règles valables sur toutes les lignes, avec cette exception déclarée.
 
 ## 8. Vérifications exécutées
@@ -205,7 +215,8 @@ Oracle AI Database 26ai Free 23.26.4, base neuve `coop-a5`, schéma `COOP_A5`, l
 | Commandes de clients sans courriel | 601 conservées |
 | Dépendances retenues | 0 exception |
 | Six clés primaires, une unique, six étrangères, sur les données décomposées | Toutes validées par Oracle |
-| Décomposition BCNF d'essai de `CLIENT_SOURCE`, reconstruite | 20 537 clients, 0 différence |
+| Décomposition BCNF d'essai de `CLIENT_SOURCE`, reconstruite | 20 537 clients, neuf colonnes, 0 différence dans les deux sens |
+| Même test après trois erreurs introduites exprès dans les copies | Trois échecs, comme attendu |
 | **Reconstruction : lignes, clés distinctes** | 369 745, 369 745 |
 | **Fichier `MINUS` reconstruit, reconstruit `MINUS` fichier** | 0, 0 |
 | Tables du projet avant et après | Identiques, 31 paniers sur-réservés compris |
@@ -313,7 +324,7 @@ Comparer `EMPREINTE_STABLE`. Les autres empreintes changent avec les numéros de
 | [`a5_04`](../../sql/05_normalization/a5_04_tables_relecture.sql), [`a5_relire.sh`](../../sql/05_normalization/a5_relire.sh) | Vérification des empreintes et rechargement |
 | [`a5_05_decomposer.sql`](../../sql/05_normalization/a5_05_decomposer.sql) | Six projections, avec leurs clés |
 | [`a5_06_reconstruire.sql`](../../sql/05_normalization/a5_06_reconstruire.sql) | Jointure inverse |
-| [`a5_07_bcnf_client.sql`](../../sql/05_normalization/a5_07_bcnf_client.sql), [`a5_bcnf_test.sql`](../../tests/validation/a5_bcnf_test.sql), [`a5_bcnf.py`](../../tests/validation/a5_bcnf.py) | Étude BCNF : essai sur les copies, test, calcul |
+| [`a5_07_bcnf_client.sql`](../../sql/05_normalization/a5_07_bcnf_client.sql), [`a5_bcnf_test.sql`](../../tests/validation/a5_bcnf_test.sql), [`a5_bcnf_negatif_test.sh`](../../tests/validation/a5_bcnf_negatif_test.sh), [`a5_bcnf.py`](../../tests/validation/a5_bcnf.py) | Étude BCNF : essai sur les copies, test, test négatif, calcul |
 | [`a5_99_nettoyer.sql`](../../sql/05_normalization/a5_99_nettoyer.sql) | Retire les objets de l'exécution dont l'identité est prouvée |
 | [`a5_fichier_test.sql`](../../tests/validation/a5_fichier_test.sql), [`a5_dependances_test.sql`](../../tests/validation/a5_dependances_test.sql), [`a5_reconstruction_test.sql`](../../tests/validation/a5_reconstruction_test.sql), [`a5_etat.sql`](../../tests/validation/a5_etat.sql) | Tests |
 | [`a5_courriel_test.sql`](../../tests/validation/a5_courriel_test.sql), [`a5_courriel_brut.py`](../../tests/validation/a5_courriel_brut.py) | Écart avec le CSV brut |
@@ -331,7 +342,7 @@ Un nom, ou le préfixe `A5_`, ne prouve pas qu'un objet vient de l'essai.
 
 | Scénario | Résultat observé |
 |---|---|
-| A. Démonstration normale | 17 objets et le registre retirés ; schéma identique avant et après |
+| A. Démonstration normale | 18 objets et le registre retirés ; schéma identique avant et après |
 | B. Table étrangère `A5_PANIER` | Démarrage refusé ; même objet, 3 lignes conservées |
 | C. Registre étranger `A5_REGISTRE` | Démarrage et nettoyage refusés ; registre intact |
 | D. Interruption (`KILL`) | Objets inscrits retirés. `A5_PANIER`, créée mais pas encore inscrite : conservée et signalée |
@@ -355,9 +366,11 @@ Exécutions du 24/12/2026, heures en UTC. Chaque image a sa trace `.txt` de la m
 | [A5_07](../preuves/a5/A5_07_collisions_refusees.png) | Correctif : objet et registre étrangers préservés (B, C) |
 | [A5_08](../preuves/a5/A5_08_interruptions.png) | Correctif : interruptions (D) ; voir aussi le [lanceur tué, puis `nettoyer`](../preuves/a5/A5_13_interruption_du_lanceur.txt) |
 | [A5_09](../preuves/a5/A5_09_objets_remplaces.png) | Correctif : objets remplacés, recréés, renommés (E) |
-| [A5_10](../preuves/a5/A5_10_demonstration_normale.png) | Correctif : démonstration normale (A) et essai BCNF |
+| [A5_10](../preuves/a5/A5_10_demonstration_normale.png) | Correctif : démonstration normale (A). Pour l'essai BCNF, voir A5_14 : le test montré ici affichait la comparaison sans échouer en cas d'écart |
+| [A5_14](../preuves/a5/A5_14_bcnf_assertions.png) | Essai BCNF avec assertions, tests négatifs, nettoyage et état final |
 | [A5_11](../preuves/a5/A5_11_bcnf_theorie.png) | Analyse BCNF par calcul, sans données |
 | [A5_12](../preuves/a5/A5_12_courriel_source.png) | Courriel source : écart avec le CSV brut, étape par étape |
+| [Scénarios B à E, relancés](../preuves/a5/A5_15_propriete_apres_correctif_bcnf.txt) | Protection du nettoyage inchangée après l'ajout d'une vue |
 | [Avant et relecture](../preuves/a5/A5_00_etat_avant_et_relecture.txt), [contrôle final](../preuves/a5/A5_06_verification_installation.txt) | État de départ et rechargement ; installation, droits et politiques conformes après A5 |
 
 Les captures A5_01 à A5_05 datent de la première version : le nettoyage qu'elles montrent se fiait aux noms. Il est remplacé.
