@@ -1,0 +1,23 @@
+
+2026-12-24 12:22:34 UTC | tests/validation> sqlplus COOP_A6@//localhost/FREEPDB1 @a6_fraicheur_test.sql COOP_A6
+
+
+=== A6, test de fraicheur ===
+A. Apres une actualisation
+  OK    vue et calcul direct identiques
+        Site Angers, 2026-12 : direct 162277, vue 162277
+B. Nouvelle commande d'essai de 1000, validee, sans actualiser
+        Site Angers, 2026-12 : direct 163277, vue 162277
+  OK    le calcul direct voit la commande
+  OK    la vue garde l'ancien montant
+  OK    une ligne differe dans chaque sens (2 differences)
+C. Actualisation
+        Site Angers, 2026-12 : direct 163277, vue 163277
+  OK    vue et calcul direct de nouveau identiques
+D. Suppression des seules donnees d'essai
+  OK    sans actualisation, la vue contient encore la commande supprimee
+  OK    apres actualisation, montant de depart retrouve
+  OK    donnees du projet identiques a l'etat initial
+        commandes 369745/794554806659731, paniers 22857/49292274293219, clients 20537, personnes 20472, paniers sur-reserves 31, audit 0
+A6 FRAICHEUR : TOUS LES CONTROLES SONT PASSES
+code de sortie : 0

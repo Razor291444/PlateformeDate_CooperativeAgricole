@@ -1,0 +1,29 @@
+% L3 / A5 : captures pour les annexes (Ahmed Moubarak LAHLYAL)
+% A inclure après \appendix, depuis docs/rapport/ :
+%   \input{sections/L3_normalisation_annexes}
+
+\section{Captures de la normalisation}
+\label{sec:a5-annexe}
+
+Exécutions du 24~décembre~2026 sur Oracle~26ai, dans une base d'essai. Le fichier compressé a été rechargé avant les tests. Les autres captures, dont l'analyse BCNF, sont dans \texttt{docs/preuves/a5}. Le nettoyage visible en figure~\ref{fig:a5-bilan} a été renforcé depuis : il vérifie l'identité de chaque objet avant de le retirer.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{../preuves/a5/A5_04_reconstruction_sans_perte.png}
+  \caption{Reconstruction du fichier à plat, puis des six tables avec les compléments}
+  \label{fig:a5-reconstruction}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{trim={0 0 {0.14\width} 0},clip,width=\linewidth}{../preuves/a5/A5_02_dependances_et_redondances.png}
+  \caption{Dépendances retenues, refusées et seulement observées ; redondances du fichier}
+  \label{fig:a5-dependances}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{../preuves/a5/A5_05_cas_particuliers_et_bilan.png}
+  \caption{Contrôles du fichier relu, cas particuliers, nettoyage et état final}
+  \label{fig:a5-bilan}
+\end{figure}

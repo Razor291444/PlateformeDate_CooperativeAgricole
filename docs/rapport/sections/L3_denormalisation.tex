@@ -1,0 +1,76 @@
+% L3 / A6 : dénormalisation mesurée (Ahmed Moubarak LAHLYAL)
+% Section à inclure depuis docs/rapport/ :  \input{sections/L3_denormalisation}
+% Les renvois vers fig:a6-avant, fig:a6-apres et fig:a6-echec-acces demandent aussi,
+% dans les annexes :                        \input{sections/L3_denormalisation_annexes}
+% Paquets : graphicx, adjustbox, booktabs. Voir docs/rapport/README.md.
+% Source : docs/rapport/passage_rapport_L3_denormalisation.md
+
+\section{Dénormalisation mesurée}
+\label{sec:a6-denormalisation}
+
+\paragraph{Besoin.}
+La coopérative veut comparer ses sites mois par mois. Dans notre modèle en troisième forme normale, le site d'une commande se trouve dans son panier. Chaque consultation joint donc trois tables et regroupe 340\,714 commandes confirmées.
+
+\paragraph{Choix.}
+Nous gardons ce modèle comme source de vérité et nous y ajoutons une seule copie calculée, la vue matérialisée \texttt{MV\_CA\_SITE\_MOIS}, conçue par Amine. Elle enregistre le chiffre d'affaires et le nombre de commandes confirmées par mois et par site. Cette redondance est volontaire : la consultation lit 78~lignes, sans jointure ni regroupement. Une vue ordinaire referait le calcul à chaque lecture.
+
+\paragraph{Gain.}
+Le tableau~\ref{tab:a6-gain} sépare les mesures d'origine d'Amine (figures~\ref{fig:a6-avant} et~\ref{fig:a6-apres}, en annexe) des nouvelles mesures A6, faites sur un autre poste. Dans les deux cas : Oracle 26ai, 369\,745~commandes, une seule session.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Meilleur site de chaque mois : calcul direct et vue matérialisée}
+  \label{tab:a6-gain}
+  \smallskip
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    & \multicolumn{2}{c}{Mesures d'Amine} & \multicolumn{2}{c}{Nouvelles mesures A6} \\
+    \cmidrule(lr){2-3}\cmidrule(l){4-5}
+    Indicateur & Direct & Vue & Direct & Vue \\
+    \midrule
+    Lectures logiques du plan (\texttt{Buffers}) & 2\,464 & 2 & 2\,480 & 2 \\
+    Temps du plan (\texttt{A-Time})              & 0,44~s & 0,01~s & 0,16~s & 0,01~s \\
+    Durée de la requête dans SQL*Plus            & 0,57~s & 0,02~s & 0,18~s & 0,01~s \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Ces trois indicateurs ne se comparent pas entre eux : la durée SQL*Plus, par exemple, ajoute l'affichage au temps du plan. Mesurée à part, dans la base et sans affichage, la médiane de dix exécutions~A6 est de 138,63~ms en direct et de 0,20~ms avec la vue.
+
+\paragraph{Même résultat.}
+Les 78~totaux (26~mois, trois sites) sont identiques au calcul direct. Comparés dans les deux sens et sur toutes les colonnes, ils ne montrent aucune différence, chez Amine comme en~A6.
+
+\paragraph{Coût de maintenance.}
+Chaque actualisation refait tout le calcul, même si une seule commande a changé (tableau~\ref{tab:a6-cout}).
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Coût de la vue matérialisée}
+  \label{tab:a6-cout}
+  \smallskip
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    Coût & Amine & A6 \\
+    \midrule
+    Construction initiale (durée SQL*Plus)        & 1,84~s & 0,43~s \\
+    Actualisation complète (durée SQL*Plus)       & 0,82~s & 0,23~s \\
+    Actualisation complète (médiane de dix, dans la base) & non mesuré & 198,80~ms \\
+    Stockage de la vue et de son index            & non mesuré & 128~Ko \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+D'après les durées SQL*Plus, la vue devient rentable à partir de deux consultations entre deux actualisations, ou trois quand les scripts d'Amine sont rejoués sur le second poste. Ce seuil est calculé ; le nombre réel de consultations n'est pas connu.
+
+\paragraph{Fraîcheur.}
+La vue ne se met jamais à jour seule. Après une commande d'essai de 1\,000, le calcul direct a changé, mais pas la vue, jusqu'à son actualisation (figure~\ref{fig:a6-fraicheur}). Si une actualisation échoue, les anciens chiffres restent en place, sans alerte (figure~\ref{fig:a6-echec-acces}, en annexe). Nous proposons d'actualiser après chaque chargement, puis chaque nuit, et d'afficher la date des chiffres. Cette tâche n'est pas programmée.
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{trim={0 0 {0.08\width} 0},clip,width=\linewidth}{../preuves/a6/A6_05_fraicheur.png}
+  \caption{Test de fraîcheur : la vue reste ancienne jusqu'à son actualisation, puis les données d'essai sont retirées (mesure A6)}
+  \label{fig:a6-fraicheur}
+\end{figure}
+
+\paragraph{Accès et limites.}
+La vue sert au suivi commercial, jamais au calcul des places disponibles. Elle échappe à la sécurité par ligne et montrerait les chiffres de tous les sites : aucun droit n'est accordé, et les six comptes métier sont refusés (figure~\ref{fig:a6-echec-acces}). Aucun test de charge n'a été fait. Enfin, la vue regroupe par nom de site : deux sites de même nom seraient confondus.

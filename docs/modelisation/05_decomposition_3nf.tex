@@ -1,0 +1,38 @@
+% Schema EXPLICATIF de la decomposition A5 (Ahmed Moubarak LAHLYAL). Ce n'est pas une
+% capture d'execution. Source de 05_decomposition_3nf.pdf et .png.
+% Compiler :  tectonic 05_decomposition_3nf.tex
+\documentclass[border=4pt]{standalone}
+\usepackage{fontspec}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\definecolor{cCmd}{HTML}{E3ECF7}\definecolor{cCli}{HTML}{E4F2E7}\definecolor{cPers}{HTML}{FBEFD9}
+\definecolor{cPan}{HTML}{F6E4E4}\definecolor{cSite}{HTML}{ECE6F5}\definecolor{cGrp}{HTML}{EDEDED}
+\begin{document}
+\begin{tikzpicture}[font=\sffamily\footnotesize,
+  rel/.style={draw=black!55,rounded corners=2pt,align=left,inner sep=5pt,text width=#1},
+  lien/.style={-{Latex[length=2.2mm]},thick,black!65},
+  nom/.style={font=\sffamily\scriptsize,fill=white,inner sep=1.5pt,text=black!75}]
+% --- relation a plat
+\node[font=\sffamily\small\bfseries,anchor=west] (t1) at (0,0) {Fichier à plat : une ligne par commande, 30 colonnes, clé id\_commande};
+\node[rel=2.55cm,fill=cCmd,below=1mm of t1.south west,anchor=north west,minimum height=2.25cm] (f1) {\underline{\textbf{id\_commande}}\\commande\_* (4)\\id\_groupe};
+\node[rel=2.45cm,fill=cCli,right=0pt of f1,minimum height=2.25cm] (f2) {id\_client\_source\\client\_* (6)};
+\node[rel=2.55cm,fill=cPers,right=0pt of f2,minimum height=2.25cm] (f3) {id\_personne\\personne\_courriel\_\\normalise};
+\node[rel=2.2cm,fill=cSite,right=0pt of f3,minimum height=2.25cm] (f4) {client\_site\_id\\client\_site\_* (3)};
+\node[rel=2.0cm,fill=cPan,right=0pt of f4,minimum height=2.25cm] (f5) {id\_panier\\panier\_* (6)};
+\node[rel=2.3cm,fill=cSite,right=0pt of f5,minimum height=2.25cm] (f6) {panier\_site\_id\\panier\_site\_* (3)};
+% --- relations
+\node[font=\sffamily\small\bfseries,anchor=west] (t2) at (0,-3.45) {Six relations en 3NF (clé soulignée, flèche = clé étrangère)};
+\node[rel=3.7cm,fill=cCmd,anchor=north west] (cmd) at (0,-5.0) {\textbf{COMMANDE}\\\underline{id\_commande}\\id\_client\_source, id\_panier\\id\_groupe (facultatif)\\date\_commande, nb\_places\\montant, statut};
+\node[rel=3.9cm,fill=cCli,anchor=north west] (cli) at (6.0,-4.1) {\textbf{CLIENT\_SOURCE}\\\underline{id\_client\_source}\\id\_site\_origine, id\_personne\\nom, prénom, courriel, téléphone, ville, inscription (source)};
+\node[rel=3.9cm,fill=cPan,anchor=north west] (pan) at (6.0,-6.9) {\textbf{PANIER}\\\underline{id\_panier}\\id\_site, libelle, categorie\\debut, duree\_minutes\\capacite, prix\_unitaire};
+\node[rel=3.2cm,fill=cPers,anchor=north west] (per) at (12.2,-4.1) {\textbf{PERSONNE}\\\underline{id\_personne}\\courriel\_normalise\\(unique si présent)};
+\node[rel=3.2cm,fill=cSite,anchor=north west] (sit) at (12.2,-6.9) {\textbf{SITE}\\\underline{id\_site}\\nom, ville, role};
+\node[rel=3.7cm,fill=cGrp,anchor=north west] (grp) at (0,-8.35) {\textbf{GROUPE}\\\underline{id\_groupe}};
+\draw[lien] (cmd.east|-cli.west) -- (cli.west);
+\draw[lien] (cmd.east) ++(0,-0.7) -| (5.2,-7.9) -- (pan.west|-0,-7.9);
+\draw[lien] (cmd.south) -- (grp.north);
+\draw[lien] (cli.east|-per.west) -- (per.west);
+\draw[lien] (cli.south east) ++(-0.4,0) |- (11.3,-6.5) |- (sit.west|-0,-7.3) node[nom,pos=0.0,above=1pt] {site d'origine};
+\draw[lien] (pan.east|-0,-7.9) -- (sit.west|-0,-7.9) node[nom,midway,below=1pt] {site du panier};
+\end{tikzpicture}
+\end{document}

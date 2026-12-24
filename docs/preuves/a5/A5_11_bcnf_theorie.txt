@@ -1,0 +1,26 @@
+A5, analyse BCNF par calcul des fermetures (theorie, sans donnees)
+
+=== 1. Regles sans condition : toutes les lignes ===
+SITE              cle(s) : id_site                                BCNF : oui  3NF : oui
+PERSONNE          cle(s) : id_personne                            BCNF : oui  3NF : oui
+CLIENT_SOURCE     cle(s) : id_client_source                       BCNF : oui  3NF : oui
+PANIER            cle(s) : id_panier                              BCNF : oui  3NF : oui
+GROUPE            cle(s) : id_groupe                              BCNF : oui  3NF : oui
+COMMANDE          cle(s) : id_commande                            BCNF : oui  3NF : oui
+
+=== 2. Lignes dont le courriel est present : regle R03 en plus ===
+SITE              cle(s) : id_site                                BCNF : oui  3NF : oui
+PERSONNE          cle(s) : id_personne | courriel_normalise       BCNF : oui  3NF : oui
+CLIENT_SOURCE     cle(s) : id_client_source                       BCNF : non  3NF : non
+                    violation : email_source -> id_personne
+PANIER            cle(s) : id_panier                              BCNF : oui  3NF : oui
+GROUPE            cle(s) : id_groupe                              BCNF : oui  3NF : oui
+COMMANDE          cle(s) : id_commande                            BCNF : oui  3NF : oui
+
+=== 3. Decomposition proposee, lignes dont le courriel est present ===
+CLIENT (essai)    cle(s) : id_client_source                       BCNF : oui  3NF : oui
+COURRIEL (essai)  cle(s) : email_source                           BCNF : oui  3NF : oui
+
+=== 4. HYPOTHESE non retenue : montant fixe par le panier et la quantite ===
+COMMANDE          cle(s) : id_commande                            BCNF : non  3NF : non
+                    violation : id_panier, nb_places -> montant

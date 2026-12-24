@@ -1,0 +1,18 @@
+
+2026-12-24 13:05:59 UTC | sql/05_normalization> sqlplus COOP_A5@//localhost/FREEPDB1 @a5_01_creer_vue_plate.sql
+
+
+View created.
+
+code de sortie : 0
+2026-12-24 13:06:00 UTC | base COOP_A5@//localhost/FREEPDB1> bash /tmp/a5/sql/05_normalization/a5_exporter.sh /tmp/a5/data/processed/a5
+a5_commandes_a_plat.csv                369745 lignes de donnees    104969394 octets
+a5_commandes_a_plat_extrait.csv            25 lignes de donnees         7168 octets
+a5_complement_client_source.csv             0 lignes de donnees          137 octets
+a5_complement_groupe.csv                    0 lignes de donnees           10 octets
+a5_complement_panier.csv                    0 lignes de donnees           79 octets
+a5_complement_personne.csv                  0 lignes de donnees           51 octets
+a5_complement_site.csv                      1 lignes de donnees           48 octets
+a5_commandes_a_plat.csv.gz                                           16353005 octets
+7e3c1d2332a13a8c8d2e570b424fa608ec61c3694bb6fcf6264d14b44fc7445d  a5_commandes_a_plat.csv sans id_personne
+code de sortie : 0

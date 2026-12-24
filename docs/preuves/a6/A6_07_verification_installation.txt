@@ -1,0 +1,55 @@
+OK    Objets invalides                                    -
+OK    Erreurs de compilation                              0
+OK    Contraintes inactives ou non validees               0
+OK    Triggers actifs                                     TRG_CMD_AUDIT, TRG_CMD_CAPACITE, TRG_CMD_R08, TRG_PANIER_GARDE
+OK    Triggers inactifs                                   0
+OK    TRG_CMD_CAPACITE en version C3                      1
+OK    Vues C6 en lecture seule                            7
+OK    Sequences au-dela des identifiants charges          2
+OK    Comptes metier ouverts                              AGENT_ANGERS, AGENT_LAVAL, AGENT_LE_MANS, ANALYSTE_COOP, AUDITEUR_COOP, OPERATEUR_COOP
+OK    Sites autorises                                     AGENT_ANGERS=2 AGENT_LAVAL=3 AGENT_LE_MANS=4 ANALYSTE_COOP=1234 OPERATEUR_COOP=1234
+OK    Restes de tests : tables et triggers                0
+OK    Restes de tests : comptes et roles                  0
+OK    Restes de tests : clients et paniers d'essai        0
+Installation : les 13 controles sont passes.
+=== Droits reels des roles, compares a la matrice ===
+OK    ROLE_COOP_AGENT_SITE     OBJET    READ            V_COMMANDE_SITE        NO
+OK    ROLE_COOP_AGENT_SITE     OBJET    READ            V_PANIER_SITE          NO
+OK    ROLE_COOP_AGENT_SITE     SYSTEME  CREATE SESSION  -                      NO
+OK    ROLE_COOP_ANALYSTE       OBJET    READ            V_PANIER_DISPO         NO
+OK    ROLE_COOP_ANALYSTE       OBJET    READ            V_STAT_VENTES          NO
+OK    ROLE_COOP_ANALYSTE       SYSTEME  CREATE SESSION  -                      NO
+OK    ROLE_COOP_AUDITEUR       OBJET    READ            V_AUDIT_COMMANDE       NO
+OK    ROLE_COOP_AUDITEUR       SYSTEME  CREATE SESSION  -                      NO
+OK    ROLE_COOP_OPERATEUR      OBJET    EXECUTE         PKG_COMMANDE_GROUPEE   NO
+OK    ROLE_COOP_OPERATEUR      OBJET    READ            V_CLIENT_OPERATEUR     NO
+OK    ROLE_COOP_OPERATEUR      OBJET    READ            V_COMMANDE_OPERATEUR   NO
+OK    ROLE_COOP_OPERATEUR      OBJET    READ            V_PANIER_DISPO         NO
+OK    ROLE_COOP_OPERATEUR      SYSTEME  CREATE SESSION  -                      NO
+=== Comptes ayant un de ces roles ===
+OK    AGENT_ANGERS             ROLE_COOP_AGENT_SITE    un seul role, aucun droit direct
+OK    AGENT_LAVAL              ROLE_COOP_AGENT_SITE    un seul role, aucun droit direct
+OK    AGENT_LE_MANS            ROLE_COOP_AGENT_SITE    un seul role, aucun droit direct
+OK    ANALYSTE_COOP            ROLE_COOP_ANALYSTE      un seul role, aucun droit direct
+OK    AUDITEUR_COOP            ROLE_COOP_AUDITEUR      un seul role, aucun droit direct
+OK    OPERATEUR_COOP           ROLE_COOP_OPERATEUR     un seul role, aucun droit direct
+C6 matrice : 13 droits reels, 13 attendus, aucun ecart.
+=== Politiques : fonction | SELECT INSERT UPDATE DELETE | controle ecriture | active | colonnes ===
+OK    CLIENT_SOURCE.C7_CLIENT_CONTACT   CONTACTS_MASQUES | YES NO NO NO | NO | YES | EMAIL_SOURCE,TELEPHONE_SOURCE
+OK    COMMANDE.C7_COMMANDE_SITE         COMMANDES_DU_SITE | YES YES YES YES | YES | YES | -
+OK    PANIER.C7_PANIER_SITE             PANIERS_DU_SITE | NO YES YES YES | YES | YES | -
+OK    PERSONNE.C7_PERSONNE_CONTACT      CONTACTS_MASQUES | YES NO NO NO | NO | YES | COURRIEL_NORMALISE
+OK    PKG_C7_SECURITE : PACKAGE VALID, PACKAGE BODY VALID
+INFO  AGENT_ANGERS        ROLE_COOP_AGENT_SITE    1 site(s)
+INFO  AGENT_LAVAL         ROLE_COOP_AGENT_SITE    1 site(s)
+INFO  AGENT_LE_MANS       ROLE_COOP_AGENT_SITE    1 site(s)
+INFO  ANALYSTE_COOP       ROLE_COOP_ANALYSTE      4 site(s)
+INFO  AUDITEUR_COOP       ROLE_COOP_AUDITEUR      0 site(s)
+INFO  OPERATEUR_COOP      ROLE_COOP_OPERATEUR     4 site(s)
+INFO  Non filtres : proprietaire COOP_A6 ; EXEMPT ACCESS POLICY : GSMADMIN_INTERNAL, GSMUSER_ROLE, OGG_CAPTURE, SYS
+C7 politiques : 4 actives, conformes, aucune en trop.
+=== Verification de l'installation C1-C2 ===
+OK : 7 objets C1-C2 valides, 4 triggers actifs, 0 erreur de compilation.
+=== Verification de l'installation C3 ===
+OK : TRG_CMD_CAPACITE en version C3, 4 triggers actifs, aucun objet invalide.
+VERIFICATION : conforme.

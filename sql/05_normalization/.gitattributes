@@ -1,0 +1,4 @@
+# Executes dans un conteneur Linux : pas de CRLF.
+*.sh text eol=lf
+# Scripts a parametres (@@script NOM TYPE) : un retour chariot serait lu avec le dernier.
+a5_*.sql text eol=lf

@@ -1,0 +1,145 @@
+2026-12-24 13:53:31 UTC | COOP_A5@//localhost/FREEPDB1> a5_propriete_test.sh COOP_A5 B C D E
+  OK    Objets dont le nom contient A5_ au depart : 0
+
+=== B. Une table etrangere s'appelle deja A5_PANIER ===
+  Table etrangere : TABLE 74300, 3 lignes
+DEJA PRIS  A5_PANIER                 TABLE       OBJECT_ID 74300
+ORA-20511: REFUS : 1 nom(s) deja pris. Rien n'est cree, modifie ni supprime
+A5 : ARRET, @a5_00_demarrer.sql (code 1)
+  OK    Demonstration refusee, code : 1
+  OK    Meme objet : TABLE 74300
+  OK    Lignes conservees : 3
+  OK    Seul objet A5_ du schema : 1
+
+=== C. Un registre etranger s'appelle deja A5_REGISTRE ===
+  Registre etranger : TABLE 74301 ; sa ligne designe la table SITE du projet
+DEJA PRIS  A5_REGISTRE               TABLE       OBJECT_ID 74301
+ORA-20511: REFUS : 1 nom(s) deja pris. Rien n'est cree, modifie ni supprime
+A5 : ARRET, @a5_00_demarrer.sql (code 1)
+  OK    Demonstration refusee, code : 1
+  Nettoyage lance directement, avec un autre jeton :
+DECLARE
+*
+ERROR at line 1:
+ORA-20514: REFUS : A5_REGISTRE n'est pas le registre de cette execution. Rien n'est supprime
+ORA-06512: at line 24
+ORA-06512: at line 28
+  OK    Nettoyage refuse, code : refus
+  OK    Registre etranger, meme objet : TABLE 74301
+  OK    Sa ligne est conservee : 1
+  OK    Table SITE du projet, lignes : 4
+
+=== D1. Interruption apres une creation inscrite ===
+Aucun nom deja pris. Registre A5_REGISTRE cree, OBJECT_ID 74302
+  SQL*Plus tue (KILL) pendant a5_05_decomposer.sql
+  RETIRE     A5_PERSONNE             TABLE 74311
+  RETIRE     A5_SITE                 TABLE 74309
+  RETIRE     A5_COMPL_GROUPE         TABLE 74308
+  RETIRE     A5_COMPL_PANIER         TABLE 74307
+  RETIRE     A5_COMPL_CLIENT_SOURCE  TABLE 74306
+  RETIRE     A5_COMPL_PERSONNE       TABLE 74305
+  RETIRE     A5_COMPL_SITE           TABLE 74304
+  RETIRE     A5_PLAT                 TABLE 74303
+  RETIRE     V_A5_COMMANDE_PLATE     VIEW 73827
+A5 : 9 objets retires, 0 conserve(s), 0 incertain. Registre retire.
+  OK    Nettoyage complet, code : 0
+  OK    Objets A5_ restants : 0
+
+=== D2. Interruption entre la creation de A5_PANIER et son inscription ===
+Aucun nom deja pris. Registre A5_REGISTRE cree, OBJECT_ID 74314
+  SQL*Plus tue (KILL) pendant a5_05_decomposer.sql
+  INCERTAIN  A5_PANIER               creation annoncee mais non inscrite ; TABLE 74328 conserve
+  RETIRE     A5_CLIENT_SOURCE        TABLE 74326
+  RETIRE     A5_PERSONNE             TABLE 74323
+  RETIRE     A5_SITE                 TABLE 74321
+  RETIRE     A5_COMPL_GROUPE         TABLE 74320
+  RETIRE     A5_COMPL_PANIER         TABLE 74319
+  RETIRE     A5_COMPL_CLIENT_SOURCE  TABLE 74318
+  RETIRE     A5_COMPL_PERSONNE       TABLE 74317
+  RETIRE     A5_COMPL_SITE           TABLE 74316
+  RETIRE     A5_PLAT                 TABLE 74315
+  RETIRE     V_A5_COMMANDE_PLATE     VIEW 73827
+A5 : 10 objets retires, 0 conserve(s), 1 incertain(s). Registre garde.
+  Un responsable du schema doit examiner chaque objet incertain, le supprimer ou le renommer
+  lui-meme, puis relancer ce nettoyage.
+DECLARE
+*
+ERROR at line 1:
+ORA-20515: REFUS : propriete non prouvee pour 1 objet(s)
+ORA-06512: at line 70
+  OK    Nettoyage partiel, refus signale : refus
+  OK    A5_PANIER, origine non prouvee, conservee : TABLE 74328
+  OK    Objets A5_ restants (A5_PANIER et le registre) : 2
+  Le responsable du schema examine A5_PANIER, la supprime lui-meme, puis relance :
+  ABSENT     A5_PANIER               annonce ; aucun objet a ce nom aujourd'hui
+A5 : 0 objets retires, 0 conserve(s), 0 incertain. Registre retire.
+  OK    Nettoyage termine, code : 0
+
+=== E1. Objets de l'essai remplaces par d'autres, sous le meme nom ===
+Aucun nom deja pris. Registre A5_REGISTRE cree, OBJECT_ID 74329
+  A5_PLAT : TABLE 74330 devient TABLE 74336
+  V_A5_COMMANDE_PLATE : VIEW 73827 reste VIEW 73827 (OR REPLACE garde l'OBJECT_ID)
+  RETIRE     A5_COMPL_GROUPE         TABLE 74335
+  RETIRE     A5_COMPL_PANIER         TABLE 74334
+  RETIRE     A5_COMPL_CLIENT_SOURCE  TABLE 74333
+  RETIRE     A5_COMPL_PERSONNE       TABLE 74332
+  RETIRE     A5_COMPL_SITE           TABLE 74331
+  CONSERVE   A5_PLAT                 remplace : inscrit TABLE 74330, trouve TABLE 74336
+  CONSERVE   V_A5_COMMANDE_PLATE     remplace : inscrit VIEW 73827, trouve VIEW 73827, texte different
+A5 : 5 objets retires, 2 conserve(s), 0 incertain. Registre retire.
+  OK    Nouvelle table conservee : TABLE 74336
+  OK    Ses lignes : 2
+  OK    Nouvelle vue conservee : autre travail
+  OK    Objets A5_ restants, tous deux etrangers : 2
+
+=== E2. Vue supprimee puis recreee par quelqu'un d'autre, avec le meme texte ===
+Aucun nom deja pris. Registre A5_REGISTRE cree, OBJECT_ID 74337
+  Vue de l'essai  : 73827, creee a 13:53:41
+  Vue recreee     : 73827, creee a 13:53:43
+  RETIRE     A5_COMPL_GROUPE         TABLE 74343
+  RETIRE     A5_COMPL_PANIER         TABLE 74342
+  RETIRE     A5_COMPL_CLIENT_SOURCE  TABLE 74341
+  RETIRE     A5_COMPL_PERSONNE       TABLE 74340
+  RETIRE     A5_COMPL_SITE           TABLE 74339
+  RETIRE     A5_PLAT                 TABLE 74338
+  CONSERVE   V_A5_COMMANDE_PLATE     remplace : inscrit VIEW 73827, trouve VIEW 73827, recree le 24/12 13:53:43
+A5 : 6 objets retires, 1 conserve(s), 0 incertain. Registre retire.
+  OK    Vue recreee, conservee : VIEW
+
+=== E3. Objet de l'essai renomme par quelqu'un d'autre ===
+Aucun nom deja pris. Registre A5_REGISTRE cree, OBJECT_ID 74344
+  RETIRE     A5_COMPL_GROUPE         TABLE 74350
+  RETIRE     A5_COMPL_PANIER         TABLE 74349
+  RETIRE     A5_COMPL_CLIENT_SOURCE  TABLE 74348
+  RETIRE     A5_COMPL_PERSONNE       TABLE 74347
+  INCERTAIN  A5_COMPL_SITE           l'objet de l'essai a ete renomme TABLE_RENOMMEE_ESSAI ; conserve
+  RETIRE     A5_PLAT                 TABLE 74345
+  RETIRE     V_A5_COMMANDE_PLATE     VIEW 73827
+A5 : 6 objets retires, 0 conserve(s), 1 incertain(s). Registre garde.
+  Un responsable du schema doit examiner chaque objet incertain, le supprimer ou le renommer
+  lui-meme, puis relancer ce nettoyage.
+DECLARE
+*
+ERROR at line 1:
+ORA-20515: REFUS : propriete non prouvee pour 1 objet(s)
+ORA-06512: at line 70
+  OK    Nettoyage partiel, refus signale : refus
+  OK    Table renommee conservee : TABLE 74346
+  RETIRE     A5_COMPL_SITE           TABLE 74346
+A5 : 1 objets retires, 0 conserve(s), 0 incertain. Registre retire.
+  OK    Nom retabli, nettoyage termine, code : 0
+
+=== Etat final ===
+  OK    Objets A5_ restants : 0
+
+SITE                   4  empreinte 3210368380
+PERSONNE           20472  empreinte 43837886582126
+CLIENT_SOURCE      20537  empreinte 44305524008353
+PANIER             22857  empreinte 49047341732281
+GROUPE              2515  empreinte 5397639944764
+COMMANDE          369745  empreinte 794554806659731
+Sur-reserves          31  empreinte
+Objets                44  empreinte 98004002511
+Triggers               4  empreinte 4571971310
+A5 PROPRIETE : SCENARIOS B C D E PASSES, SCHEMA IDENTIQUE AVANT ET APRES
+code de sortie : 0

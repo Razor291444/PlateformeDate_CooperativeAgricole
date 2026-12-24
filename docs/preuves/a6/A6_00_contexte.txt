@@ -1,0 +1,60 @@
+
+2026-12-24 11:09:36 UTC | sql> sqlplus COOP_A6@//localhost/FREEPDB1 @contexte.sql
+
+
+OBJET                          VALEUR
+------------------------------ ------------------------------------------------------------
+Schema                         COOP_A6
+Version                        23.26.4.0.0
+
+OBJET                              LIGNES CONFIRMEES
+------------------------------ ---------- ----------
+COMMANDE                           369745     340714
+PANIER                              22857
+SITE                                    4          4
+
+OBJET                          LIGNES_STAT LAST_ANALYZED
+------------------------------ ----------- ------------------
+COMMANDE
+PANIER
+SITE
+
+OBJET                                  KO
+------------------------------ ----------
+COMMANDE                            18432
+PANIER                               2048
+SITE                                   64
+
+OBJET
+------------------------------
+COMMANDE PK_COMMANDE
+PANIER PK_PANIER
+SITE PK_SITE
+
+NAME                               VALUE
+---------------------------------- ----------------------------------------
+cpu_count                          2
+db_cache_size                      0
+inmemory_size                      0
+optimizer_mode                     ALL_ROWS
+pga_aggregate_target               536870912
+query_rewrite_enabled              TRUE
+result_cache_mode                  MANUAL
+sga_max_size                       1610612736
+sga_target                         0
+statistics_level                   TYPICAL
+
+OBJET                          ENA
+------------------------------ ---
+CLIENT_SOURCE C7_CLIENT_CONTAC YES
+T
+
+COMMANDE C7_COMMANDE_SITE      YES
+PANIER C7_PANIER_SITE          YES
+PERSONNE C7_PERSONNE_CONTACT   YES
+
+OBJET
+------------------------------
+CREATE MATERIALIZED VIEW
+CREATE TABLE
+code de sortie : 0

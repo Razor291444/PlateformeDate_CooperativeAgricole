@@ -1,0 +1,30 @@
+
+2026-12-24 13:06:58 UTC | tests/validation> sqlplus COOP_A5@//localhost/FREEPDB1 @a5_reconstruction_test.sql
+
+
+=== A5, 1. reconstruction du fichier a plat par jointure des six relations ===
+
+LIGNES_FICHIER LIGNES_RECONSTRUITES CLES_RECONSTRUITES FICHIER_MOINS_RECONSTRUIT RECONSTRUIT_MOINS_FICHIER
+-------------- -------------------- ------------------ ------------------------- -------------------------
+        369745               369745             369745                         0                         0
+
+Requete executee :
+  1  SELECT (SELECT COUNT(*) FROM A5_PLAT) AS lignes_fichier,
+  2         (SELECT COUNT(*) FROM V_A5_RECONSTRUITE) AS lignes_reconstruites,
+  3         (SELECT COUNT(DISTINCT id_commande) FROM V_A5_RECONSTRUITE) AS cles_reconstruites,
+  4         (SELECT COUNT(*) FROM (SELECT * FROM A5_PLAT MINUS SELECT * FROM V_A5_RECONSTRUITE)) AS fichier_moins_reconstruit,
+  5         (SELECT COUNT(*) FROM (SELECT * FROM V_A5_RECONSTRUITE MINUS SELECT * FROM A5_PLAT)) AS reconstruit_moins_fichier
+  6*   FROM DUAL
+
+=== A5, 2. six tables du projet : ce qui manque sans les complements, puis avec ===
+  Table          Projet   Absentes du      Reconstruites   Projet MINUS      Reconstruit
+                 (lignes) fichier a plat   avec complement reconstruit       MINUS projet
+  SITE                  4                 1               4                 0                 0
+  PERSONNE          20472                 0           20472                 0                 0
+  CLIENT_SOURCE     20537                 0           20537                 0                 0
+  PANIER            22857                 0           22857                 0                 0
+  GROUPE             2515                 0            2515                 0                 0
+  COMMANDE         369745                 0          369745                 0                 0
+  Parrainages dans PERSONNE (colonne absente du fichier a plat) : 0
+A5 RECONSTRUCTION : FICHIER A PLAT ET SIX TABLES RETROUVES A L'IDENTIQUE
+code de sortie : 0

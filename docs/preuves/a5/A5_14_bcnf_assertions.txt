@@ -1,0 +1,277 @@
+2026-12-24 13:52:15 UTC | COOP_A5@//localhost/FREEPDB1> executer_a5.sh
+
+tests/validation> sqlplus COOP_A5@//localhost/FREEPDB1 @a5_etat.sql
+
+SITE                   4  empreinte 3210368380
+PERSONNE           20472  empreinte 43837886582126
+CLIENT_SOURCE      20537  empreinte 44305524008353
+PANIER             22857  empreinte 49047341732281
+GROUPE              2515  empreinte 5397639944764
+COMMANDE          369745  empreinte 794554806659731
+Sur-reserves          31  empreinte
+Objets                44  empreinte 98004002511
+Triggers               4  empreinte 4571971310
+
+sql/05_normalization> sqlplus COOP_A5@//localhost/FREEPDB1 @a5_00_demarrer.sql COOP_A5 <jeton>
+
+Aucun nom deja pris. Registre A5_REGISTRE cree, OBJECT_ID 74274
+
+sql/05_normalization> sqlplus COOP_A5@//localhost/FREEPDB1 @a5_01_creer_vue_plate.sql <jeton>
+
+
+Export
+
+
+
+a5_commandes_a_plat.csv                369745 lignes de donnees    104969394 octets
+a5_commandes_a_plat_extrait.csv            25 lignes de donnees         7168 octets
+a5_complement_client_source.csv             0 lignes de donnees          137 octets
+a5_complement_groupe.csv                    0 lignes de donnees           10 octets
+a5_complement_panier.csv                    0 lignes de donnees           79 octets
+a5_complement_personne.csv                  0 lignes de donnees           51 octets
+a5_complement_site.csv                      1 lignes de donnees           48 octets
+a5_commandes_a_plat.csv.gz                                           16353005 octets
+7e3c1d2332a13a8c8d2e570b424fa608ec61c3694bb6fcf6264d14b44fc7445d  a5_commandes_a_plat.csv sans id_personne
+
+sql/05_normalization> sqlplus COOP_A5@//localhost/FREEPDB1 @a5_04_tables_relecture.sql <jeton>
+
+
+sql/05_normalization> sqlplus COOP_A5@//localhost/FREEPDB1 @a5_98_controler.sql <jeton>
+
+Propriete verifiee : 8 objets, registre compris
+
+Relecture
+a5_commandes_a_plat.csv: OK
+a5_commandes_a_plat.csv.gz: OK
+a5_commandes_a_plat_extrait.csv: OK
+a5_complement_client_source.csv: OK
+a5_complement_groupe.csv: OK
+a5_complement_panier.csv: OK
+a5_complement_personne.csv: OK
+a5_complement_site.csv: OK
+A5_PLAT : 369745 lignes relues
+A5_COMPL_SITE : 1 lignes relues
+A5_COMPL_PERSONNE : 0 lignes relues
+A5_COMPL_CLIENT_SOURCE : 0 lignes relues
+A5_COMPL_PANIER : 0 lignes relues
+A5_COMPL_GROUPE : 0 lignes relues
+
+tests/validation> sqlplus COOP_A5@//localhost/FREEPDB1 @a5_fichier_test.sql
+
+
+=== A5, fichier a plat relu, compare a la base ===
+
+    LIGNES  SANS_NULL  DISTINCTS SANS_GROUPE SANS_COURRIEL
+---------- ---------- ---------- ----------- -------------
+    369745     369745     369745      362142           601
+Requete executee :
+  1  SELECT COUNT(*) AS lignes, COUNT(id_commande) AS sans_null, COUNT(DISTINCT id_commande) AS distincts,
+  2         COUNT(*) - COUNT(id_groupe) AS sans_groupe, COUNT(*) - COUNT(client_email_source) AS sans_courriel
+  3*   FROM A5_PLAT
+  OK    Lignes du fichier = commandes chargees                              369745  attendu 369745
+  OK    id_commande distincts                                               369745  attendu 369745
+  OK    id_commande NULL                                                         0  attendu 0
+  OK    Commandes multipliees par les jointures                                  0  attendu 0
+  OK    Differences fichier / base, 30 colonnes, deux sens                       0  attendu 0
+  OK      ... et avec une valeur modifiee expres (annulee ensuite)               2  attendu 2
+Cas particuliers
+  OK    Commandes sans groupe, conservees                                   362142  attendu 362142
+  OK    Commandes de clients sans courriel, conservees                         601  attendu 601
+  OK    Clients sans courriel : une personne chacun                             34  attendu 34
+  OK    Personnes ayant plusieurs clients sources                               65  attendu 65
+  OK    Commandes ou site du client <> site du panier                        23296  attendu 23296
+  OK    Courriel source incoherent avec la personne                              0  attendu 0
+A5 FICHIER : TOUS LES CONTROLES SONT PASSES
+
+tests/validation> sqlplus COOP_A5@//localhost/FREEPDB1 @a5_dependances_test.sql
+
+
+=== A5, dependances fonctionnelles sur le fichier a plat ===
+Retenues : garanties par une regle et une cle du schema
+  OK    id_commande -> date, quantite, montant, statut, groupe, client, panier                   0 exception(s)
+  OK    id_client_source -> attributs source, id_personne, client_site_id                        0 exception(s)
+  OK    id_personne -> courriel normalise                                                        0 exception(s)
+  OK    id_panier -> attributs du panier, panier_site_id                                         0 exception(s)
+  OK    client_site_id -> nom, ville, role                                                       0 exception(s)
+  OK    panier_site_id -> nom, ville, role                                                       0 exception(s)
+  OK    courriel normalise -> id_personne, seulement s'il est present                            0 exception(s)
+Refusees : contre-exemples dans les donnees
+  FAUX  courriel normalise -> id_personne, avec les absents (NULL : plusieurs personnes)         1 exception(s)
+  FAUX  nom, prenom -> id_personne                                                            2000 exception(s)
+  FAUX  id_personne -> id_client_source                                                         65 exception(s)
+  FAUX  courriel normalise present -> attributs source du client                                65 exception(s)
+  FAUX  id_groupe present -> id_client_source                                                    9 exception(s)
+  FAUX  id_groupe present -> panier_site_id                                                   1770 exception(s)
+Observees seulement : aucune regle ne les garantit, elles ne sont pas retenues
+  VU    id_panier, quantite -> montant (= quantite x prix unitaire)                              0 exception(s)
+  VU    client_site_id -> client_ville                                                           0 exception(s)
+  VU    panier_site_nom -> panier_site_id                                                        0 exception(s)
+  VU    panier_libelle -> id_panier                                                              0 exception(s)
+  VU    id_groupe present -> commande_statut                                                     0 exception(s)
+
+=== Redondances : combien de fois une meme description est-elle recopiee ? ===
+
+DESCRIPTION                           VALEURS     COPIES   MOYENNE    MAXIMUM
+---------------------------------- ---------- ---------- --------- ----------
+1. Site du panier                           3     369745  123248.3     169685
+2. Site d'origine du client                 3     369745  123248.3     167049
+3. Panier                               22857     369745      16.2         45
+4. Client source                        20537     369745      18.0         37
+
+Requete executee :
+  1  SELECT description, COUNT(*) AS valeurs, SUM(n) AS copies, ROUND(AVG(n), 1) AS moyenne, MAX(n) AS maximum
+  2    FROM (SELECT '1. Site du panier' AS description, panier_site_id AS id, COUNT(*) AS n FROM A5_PLAT GROUP BY panier_site_id
+  3          UNION ALL SELECT '2. Site d''origine du client', client_site_id, COUNT(*) FROM A5_PLAT GROUP BY client_site_id
+  4          UNION ALL SELECT '3. Panier', id_panier, COUNT(*) FROM A5_PLAT GROUP BY id_panier
+  5          UNION ALL SELECT '4. Client source', id_client_source, COUNT(*) FROM A5_PLAT GROUP BY id_client_source)
+  6*  GROUP BY description ORDER BY description
+A5 DEPENDANCES : TOUS LES CONTROLES SONT PASSES
+
+sql/05_normalization> sqlplus COOP_A5@//localhost/FREEPDB1 @a5_05_decomposer.sql <jeton>
+
+
+=== A5, decomposition du fichier a plat en 3NF ===
+Exemple, relation PANIER :
+  1  CREATE TABLE A5_PANIER AS
+  2  SELECT DISTINCT id_panier, panier_site_id AS id_site, panier_libelle AS libelle, panier_categorie AS categorie,
+  3         panier_debut AS debut, panier_duree_minutes AS duree_minutes, panier_capacite AS capacite, panier_prix_unitaire AS prix_unitaire
+  4*   FROM A5_PLAT
+
+
+RELATION             CLE                      LIGNES   COLONNES    VALEURS
+-------------------- -------------------- ---------- ---------- ----------
+Fichier a plat       id_commande              369745         30   11092350
+SITE                 id_site                       3          4         12
+PERSONNE             id_personne               20472          2      40944
+CLIENT_SOURCE        id_client_source          20537          9     184833
+PANIER               id_panier                 22857          8     182856
+GROUPE               id_groupe                  2515          1       2515
+COMMANDE             id_commande              369745          8    2957960
+
+Cles creees et validees (P : primaire, U : unique, R : etrangere)
+
+RELATION             CONTRAINTE           TYPE ETAT
+-------------------- -------------------- ---- --------------------
+A5_CLIENT_SOURCE     A5_PK_CLIENT         P    ENABLED VALIDATED
+A5_COMMANDE          A5_PK_COMMANDE       P    ENABLED VALIDATED
+A5_GROUPE            A5_PK_GROUPE         P    ENABLED VALIDATED
+A5_PANIER            A5_PK_PANIER         P    ENABLED VALIDATED
+A5_PERSONNE          A5_PK_PERSONNE       P    ENABLED VALIDATED
+A5_SITE              A5_PK_SITE           P    ENABLED VALIDATED
+A5_PERSONNE          A5_UQ_COURRIEL       U    ENABLED VALIDATED
+A5_CLIENT_SOURCE     A5_FK_CS_PERSONNE    R    ENABLED VALIDATED
+A5_CLIENT_SOURCE     A5_FK_CS_SITE        R    ENABLED VALIDATED
+A5_COMMANDE          A5_FK_CMD_CLIENT     R    ENABLED VALIDATED
+A5_COMMANDE          A5_FK_CMD_GROUPE     R    ENABLED VALIDATED
+A5_COMMANDE          A5_FK_CMD_PANIER     R    ENABLED VALIDATED
+A5_PANIER            A5_FK_PANIER_SITE    R    ENABLED VALIDATED
+
+sql/05_normalization> sqlplus COOP_A5@//localhost/FREEPDB1 @a5_06_reconstruire.sql <jeton>
+
+
+tests/validation> sqlplus COOP_A5@//localhost/FREEPDB1 @a5_reconstruction_test.sql
+
+
+=== A5, 1. reconstruction du fichier a plat par jointure des six relations ===
+
+LIGNES_FICHIER LIGNES_RECONSTRUITES CLES_RECONSTRUITES FICHIER_MOINS_RECONSTRUIT RECONSTRUIT_MOINS_FICHIER
+-------------- -------------------- ------------------ ------------------------- -------------------------
+        369745               369745             369745                         0                         0
+
+Requete executee :
+  1  SELECT (SELECT COUNT(*) FROM A5_PLAT) AS lignes_fichier,
+  2         (SELECT COUNT(*) FROM V_A5_RECONSTRUITE) AS lignes_reconstruites,
+  3         (SELECT COUNT(DISTINCT id_commande) FROM V_A5_RECONSTRUITE) AS cles_reconstruites,
+  4         (SELECT COUNT(*) FROM (SELECT * FROM A5_PLAT MINUS SELECT * FROM V_A5_RECONSTRUITE)) AS fichier_moins_reconstruit,
+  5         (SELECT COUNT(*) FROM (SELECT * FROM V_A5_RECONSTRUITE MINUS SELECT * FROM A5_PLAT)) AS reconstruit_moins_fichier
+  6*   FROM DUAL
+
+=== A5, 2. six tables du projet : ce qui manque sans les complements, puis avec ===
+  Table          Projet   Absentes du      Reconstruites   Projet MINUS      Reconstruit
+                 (lignes) fichier a plat   avec complement reconstruit       MINUS projet
+  SITE                  4                 1               4                 0                 0
+  PERSONNE          20472                 0           20472                 0                 0
+  CLIENT_SOURCE     20537                 0           20537                 0                 0
+  PANIER            22857                 0           22857                 0                 0
+  GROUPE             2515                 0            2515                 0                 0
+  COMMANDE         369745                 0          369745                 0                 0
+  Parrainages dans PERSONNE (colonne absente du fichier a plat) : 0
+A5 RECONSTRUCTION : FICHIER A PLAT ET SIX TABLES RETROUVES A L'IDENTIQUE
+
+sql/05_normalization> sqlplus COOP_A5@//localhost/FREEPDB1 @a5_07_bcnf_client.sql <jeton>
+
+
+tests/validation> sqlplus COOP_A5@//localhost/FREEPDB1 @a5_bcnf_test.sql
+
+
+=== A5, BCNF de CLIENT_SOURCE : decomposition d'essai et reconstruction ===
+  OK    Lignes reconstruites = lignes de A5_CLIENT_SOURCE                   20537  attendu 20537
+  OK    Identifiants reconstruits distincts                                 20537  attendu 20537
+  OK    Identifiants reconstruits NULL                                          0  attendu 0
+  OK    A5_CLIENT_SOURCE MINUS reconstruction, neuf colonnes                    0  attendu 0
+  OK    Reconstruction MINUS A5_CLIENT_SOURCE, neuf colonnes                    0  attendu 0
+  OK    Clients mal classes, avec ou sans courriel                              0  attendu 0
+  OK    Courriel source en desaccord avec la personne, une fois normalise       0  attendu 0
+  INFO  Courriels source portes par plusieurs clients : 0
+A5 BCNF : CLIENT_SOURCE RECONSTRUITE A L'IDENTIQUE (copies de demonstration)
+
+=== A5, tests negatifs : le controle BCNF sait-il echouer ? ===
+Propriete verifiee : 19 objets, registre compris
+1. Attribut non cle : un nom_source modifie dans A5_BCNF_CLIENT
+        ECART A5_CLIENT_SOURCE MINUS reconstruction, neuf colonnes                    1  attendu 0
+        ECART Reconstruction MINUS A5_CLIENT_SOURCE, neuf colonnes                    1  attendu 0
+        ORA-20506: BCNF : 2 controle(s) en echec, reconstruction NON conforme
+  OK    Test en echec, code 1, aucune conclusion favorable
+  OK    Donnee retablie : test reussi, code 0
+2. Identifiant en double : un client avec courriel ajoute a A5_BCNF_SANS_COURRIEL
+        ECART Lignes reconstruites = lignes de A5_CLIENT_SOURCE                   20538  attendu 20537
+        ECART Clients mal classes, avec ou sans courriel                              1  attendu 0
+        ORA-20506: BCNF : 2 controle(s) en echec, reconstruction NON conforme
+  OK    Test en echec, code 1, aucune conclusion favorable
+  OK    Donnee retablie : test reussi, code 0
+3. Ligne perdue : un client sans courriel retire de A5_BCNF_SANS_COURRIEL
+        ECART Lignes reconstruites = lignes de A5_CLIENT_SOURCE                   20536  attendu 20537
+        ECART Identifiants reconstruits distincts                                 20536  attendu 20537
+        ECART A5_CLIENT_SOURCE MINUS reconstruction, neuf colonnes                    1  attendu 0
+        ECART Clients mal classes, avec ou sans courriel                              1  attendu 0
+        ORA-20506: BCNF : 4 controle(s) en echec, reconstruction NON conforme
+  OK    Test en echec, code 1, aucune conclusion favorable
+  OK    Donnee retablie : test reussi, code 0
+A5 BCNF NEGATIF : LES TROIS ERREURS SONT DETECTEES, LES COPIES SONT RETABLIES
+
+sql/05_normalization> sqlplus COOP_A5@//localhost/FREEPDB1 @a5_99_nettoyer.sql COOP_A5 <jeton>
+
+  RETIRE     V_A5_BCNF_RECONSTRUITE  VIEW 74273
+  RETIRE     A5_BCNF_SANS_COURRIEL   TABLE 74298
+  RETIRE     A5_BCNF_CLIENT          TABLE 74296
+  RETIRE     A5_BCNF_COURRIEL        TABLE 74294
+  RETIRE     V_A5_RECONSTRUITE       VIEW 73847
+  RETIRE     A5_COMMANDE             TABLE 74292
+  RETIRE     A5_GROUPE               TABLE 74290
+  RETIRE     A5_PANIER               TABLE 74288
+  RETIRE     A5_CLIENT_SOURCE        TABLE 74286
+  RETIRE     A5_PERSONNE             TABLE 74283
+  RETIRE     A5_SITE                 TABLE 74281
+  RETIRE     A5_COMPL_GROUPE         TABLE 74280
+  RETIRE     A5_COMPL_PANIER         TABLE 74279
+  RETIRE     A5_COMPL_CLIENT_SOURCE  TABLE 74278
+  RETIRE     A5_COMPL_PERSONNE       TABLE 74277
+  RETIRE     A5_COMPL_SITE           TABLE 74276
+  RETIRE     A5_PLAT                 TABLE 74275
+  RETIRE     V_A5_COMMANDE_PLATE     VIEW 73827
+A5 : 18 objets retires, 0 conserve(s), 0 incertain. Registre retire.
+
+tests/validation> sqlplus COOP_A5@//localhost/FREEPDB1 @a5_etat.sql
+
+SITE                   4  empreinte 3210368380
+PERSONNE           20472  empreinte 43837886582126
+CLIENT_SOURCE      20537  empreinte 44305524008353
+PANIER             22857  empreinte 49047341732281
+GROUPE              2515  empreinte 5397639944764
+COMMANDE          369745  empreinte 794554806659731
+Sur-reserves          31  empreinte
+Objets                44  empreinte 98004002511
+Triggers               4  empreinte 4571971310
+
+A5 : TOUT EST PASSE. Schema identique avant et apres.
+code de sortie : 0

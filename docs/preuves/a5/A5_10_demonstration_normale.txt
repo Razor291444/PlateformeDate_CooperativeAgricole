@@ -1,0 +1,67 @@
+2026-12-24 13:37:05 UTC | COOP_A5@//localhost/FREEPDB1> /tmp/a5/tests/validation/a5_propriete_test.sh COOP_A5 A
+  OK    Objets dont le nom contient A5_ au depart : 0
+
+=== A. Demonstration normale ===
+Aucun nom deja pris. Registre A5_REGISTRE cree, OBJECT_ID 74112
+Propriete verifiee : 8 objets, registre compris
+A5 FICHIER : TOUS LES CONTROLES SONT PASSES
+A5 DEPENDANCES : TOUS LES CONTROLES SONT PASSES
+A5 RECONSTRUCTION : FICHIER A PLAT ET SIX TABLES RETROUVES A L'IDENTIQUE
+A5 BCNF : CLIENT_SOURCE RECONSTRUITE A L'IDENTIQUE (copies de demonstration)
+  RETIRE     A5_BCNF_SANS_COURRIEL   TABLE 74136
+  RETIRE     A5_BCNF_CLIENT          TABLE 74134
+  RETIRE     A5_BCNF_COURRIEL        TABLE 74132
+  RETIRE     V_A5_RECONSTRUITE       VIEW 73847
+  RETIRE     A5_COMMANDE             TABLE 74130
+  RETIRE     A5_GROUPE               TABLE 74128
+  RETIRE     A5_PANIER               TABLE 74126
+  RETIRE     A5_CLIENT_SOURCE        TABLE 74124
+  RETIRE     A5_PERSONNE             TABLE 74121
+  RETIRE     A5_SITE                 TABLE 74119
+  RETIRE     A5_COMPL_GROUPE         TABLE 74118
+  RETIRE     A5_COMPL_PANIER         TABLE 74117
+  RETIRE     A5_COMPL_CLIENT_SOURCE  TABLE 74116
+  RETIRE     A5_COMPL_PERSONNE       TABLE 74115
+  RETIRE     A5_COMPL_SITE           TABLE 74114
+  RETIRE     A5_PLAT                 TABLE 74113
+  RETIRE     V_A5_COMMANDE_PLATE     VIEW 73827
+A5 : 17 objets retires, 0 conserve(s), 0 incertain. Registre retire.
+A5 : TOUT EST PASSE. Schema identique avant et apres.
+=== A5, BCNF de CLIENT_SOURCE : decomposition d'essai et reconstruction ===
+   CLIENTS RECONSTRUITS       CLES CLIENTS_MOINS_REC REC_MOINS_CLIENTS
+---------- ------------ ---------- ----------------- -----------------
+     20537        20537      20537                 0                 0
+Requete executee :
+  1  WITH reconstruit AS (
+  2      SELECT c.id_client_source, c.id_site_origine, m.id_personne, c.nom_source, c.prenom_source, c.email_source, c.telephone_source, c.ville_source, c.date_inscription_source
+  3        FROM A5_BCNF_CLIENT c JOIN A5_BCNF_COURRIEL m ON m.email_source = c.email_source
+  4      UNION ALL
+  5      SELECT c.id_client_source, c.id_site_origine, s.id_personne, c.nom_source, c.prenom_source, c.email_source, c.telephone_source, c.ville_source, c.date_inscription_source
+  6        FROM A5_BCNF_CLIENT c JOIN A5_BCNF_SANS_COURRIEL s ON s.id_client_source = c.id_client_source)
+  7  SELECT (SELECT COUNT(*) FROM A5_CLIENT_SOURCE) AS clients, (SELECT COUNT(*) FROM reconstruit) AS reconstruits,
+  8         (SELECT COUNT(DISTINCT id_client_source) FROM reconstruit) AS cles,
+  9         (SELECT COUNT(*) FROM (SELECT * FROM A5_CLIENT_SOURCE MINUS SELECT * FROM reconstruit)) AS clients_moins_rec,
+ 10         (SELECT COUNT(*) FROM (SELECT * FROM reconstruit MINUS SELECT * FROM A5_CLIENT_SOURCE)) AS rec_moins_clients
+ 11*   FROM DUAL
+A5_BCNF_CLIENT : 20537 lignes ; A5_BCNF_COURRIEL : 20503 ; A5_BCNF_SANS_COURRIEL : 34
+Courriels source portes par plusieurs clients (repetition reelle) : 0
+Clients mal classes, avec ou sans courriel : 0
+Courriel source different du courriel de la personne, apres normalisation : 0
+A5 BCNF : CLIENT_SOURCE RECONSTRUITE A L'IDENTIQUE (copies de demonstration)
+  OK    Code de sortie : 0
+7e3c1d2332a13a8c8d2e570b424fa608ec61c3694bb6fcf6264d14b44fc7445d  a5_commandes_a_plat.csv sans id_personne
+
+=== Etat final ===
+  OK    Objets A5_ restants : 0
+
+SITE                   4  empreinte 3210368380
+PERSONNE           20472  empreinte 43837886582126
+CLIENT_SOURCE      20537  empreinte 44305524008353
+PANIER             22857  empreinte 49047341732281
+GROUPE              2515  empreinte 5397639944764
+COMMANDE          369745  empreinte 794554806659731
+Sur-reserves          31  empreinte
+Objets                44  empreinte 98004002511
+Triggers               4  empreinte 4571971310
+A5 PROPRIETE : SCENARIOS A PASSES, SCHEMA IDENTIQUE AVANT ET APRES
+code de sortie : 0

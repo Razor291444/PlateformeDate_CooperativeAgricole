@@ -1,0 +1,88 @@
+
+2026-12-24 12:22:12 UTC | sql/05_normalization> sqlplus COOP_A6@//localhost/FREEPDB1 @02_a6_creer_vue.sql
+
+
+PL/SQL procedure successfully completed.
+
+
+=== A6, construction initiale ===
+
+Materialized view created.
+
+Elapsed: 00:00:00.43
+code de sortie : 0
+
+2026-12-24 12:22:13 UTC | sql/05_normalization> sqlplus COOP_A6@//localhost/FREEPDB1 @03_a6_consulter_vue.sql
+
+
+Session altered.
+
+Elapsed: 00:00:00.00
+
+=== A6, vue materialisee : meilleur site de chaque mois ===
+
+MOIS    SITE                           CA_MENSUEL       RANG
+------- ------------------------------ ---------- ----------
+2024-11 Site Angers                         95175          1
+2024-12 Site Angers                        286234          1
+2025-01 Site Angers                        383369          1
+2025-02 Site Angers                        376309          1
+2025-03 Site Angers                        422281          1
+2025-04 Site Angers                        393744          1
+2025-05 Site Angers                        409418          1
+2025-06 Site Angers                        383159          1
+2025-07 Site Angers                        395017          1
+2025-08 Site Angers                        386431          1
+2025-09 Site Angers                        375308          1
+2025-10 Site Angers                        394554          1
+2025-11 Site Angers                        379868          1
+2025-12 Site Angers                        390063          1
+2026-01 Site Angers                        389929          1
+2026-02 Site Angers                        356598          1
+2026-03 Site Angers                        398378          1
+2026-04 Site Angers                        410296          1
+2026-05 Site Angers                        403938          1
+2026-06 Site Angers                        364909          1
+2026-07 Site Angers                        385811          1
+2026-08 Site Angers                        377089          1
+2026-09 Site Angers                        350661          1
+2026-10 Site Angers                        341929          1
+2026-11 Site Angers                        218255          1
+2026-12 Site Angers                        162277          1
+
+26 rows selected.
+
+Elapsed: 00:00:00.01
+
+=== Plan reel (Buffers : lectures logiques ; A-Time : temps du plan) ===
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID  ft0d0qdnzwv86, child number 0
+-------------------------------------
+SELECT *   FROM (     SELECT mois, site, ca_mensuel,            RANK()
+OVER (PARTITION BY mois ORDER BY ca_mensuel DESC) AS rang       FROM
+MV_CA_SITE_MOIS   )  WHERE rang = 1  ORDER BY mois
+
+Plan hash value: 1722730797
+
+---------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation                | Name            | Starts | E-Rows | A-Rows |   A-Time   | Buffers |  OMem |  1Mem | Used-Mem |
+---------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT         |                 |      1 |        |     26 |00:00:00.01 |       2 |       |       |          |
+|*  1 |  VIEW                    |                 |      1 |     78 |     26 |00:00:00.01 |       2 |       |       |          |
+|*  2 |   WINDOW SORT PUSHED RANK|                 |      1 |     78 |     26 |00:00:00.01 |       2 |  4096 |  4096 | 4096  (0)|
+|   3 |    MAT_VIEW ACCESS FULL  | MV_CA_SITE_MOIS |      1 |     78 |     78 |00:00:00.01 |       2 |       |       |          |
+---------------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter("RANG"=1)
+   2 - filter(RANK() OVER ( PARTITION BY "MOIS" ORDER BY "CA_MENSUEL" DESC )<=1)
+
+
+23 rows selected.
+
+Elapsed: 00:00:00.06
+code de sortie : 0

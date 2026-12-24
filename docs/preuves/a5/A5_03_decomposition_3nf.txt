@@ -1,0 +1,40 @@
+
+2026-12-24 13:06:49 UTC | sql/05_normalization> sqlplus COOP_A5@//localhost/FREEPDB1 @a5_05_decomposer.sql
+
+
+=== A5, decomposition du fichier a plat en 3NF ===
+Exemple, relation PANIER :
+  1  CREATE TABLE A5_PANIER AS
+  2  SELECT DISTINCT id_panier, panier_site_id AS id_site, panier_libelle AS libelle, panier_categorie AS categorie,
+  3         panier_debut AS debut, panier_duree_minutes AS duree_minutes, panier_capacite AS capacite, panier_prix_unitaire AS prix_unitaire
+  4*   FROM A5_PLAT
+
+
+RELATION             CLE                      LIGNES   COLONNES    VALEURS
+-------------------- -------------------- ---------- ---------- ----------
+Fichier a plat       id_commande              369745         30   11092350
+SITE                 id_site                       3          4         12
+PERSONNE             id_personne               20472          2      40944
+CLIENT_SOURCE        id_client_source          20537          9     184833
+PANIER               id_panier                 22857          8     182856
+GROUPE               id_groupe                  2515          1       2515
+COMMANDE             id_commande              369745          8    2957960
+
+Cles creees et validees (P : primaire, U : unique, R : etrangere)
+
+RELATION             CONTRAINTE           TYPE ETAT
+-------------------- -------------------- ---- --------------------
+A5_CLIENT_SOURCE     A5_PK_CLIENT         P    ENABLED VALIDATED
+A5_COMMANDE          A5_PK_COMMANDE       P    ENABLED VALIDATED
+A5_GROUPE            A5_PK_GROUPE         P    ENABLED VALIDATED
+A5_PANIER            A5_PK_PANIER         P    ENABLED VALIDATED
+A5_PERSONNE          A5_PK_PERSONNE       P    ENABLED VALIDATED
+A5_SITE              A5_PK_SITE           P    ENABLED VALIDATED
+A5_PERSONNE          A5_UQ_COURRIEL       U    ENABLED VALIDATED
+A5_CLIENT_SOURCE     A5_FK_CS_PERSONNE    R    ENABLED VALIDATED
+A5_CLIENT_SOURCE     A5_FK_CS_SITE        R    ENABLED VALIDATED
+A5_COMMANDE          A5_FK_CMD_CLIENT     R    ENABLED VALIDATED
+A5_COMMANDE          A5_FK_CMD_GROUPE     R    ENABLED VALIDATED
+A5_COMMANDE          A5_FK_CMD_PANIER     R    ENABLED VALIDATED
+A5_PANIER            A5_FK_PANIER_SITE    R    ENABLED VALIDATED
+code de sortie : 0

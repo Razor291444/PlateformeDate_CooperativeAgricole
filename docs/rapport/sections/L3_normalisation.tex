@@ -1,0 +1,53 @@
+% L3 / A5 : normalisation démontrée (Ahmed Moubarak LAHLYAL)
+% Section à inclure depuis docs/rapport/ :  \input{sections/L3_normalisation}
+% A placer avant sections/L3_denormalisation (A6), citée en fin de section.
+% Les renvois vers fig:a5-dependances, fig:a5-reconstruction et fig:a5-bilan demandent
+% aussi, dans les annexes :                 \input{sections/L3_normalisation_annexes}
+% Paquets : graphicx, adjustbox, booktabs, tabularx. Voir docs/rapport/README.md.
+% Source : docs/modelisation/05_normalisation_demontree.md
+
+\section{Normalisation}
+\label{sec:a5-normalisation}
+
+\paragraph{Fichier à plat.}
+Nous avons joint les données chargées dans un fichier CSV réel : \textbf{une ligne par commande}, 369\,745~lignes et 30~colonnes. Chaque ligne recopie le client, sa personne, le panier et deux sites : celui d'origine du client et celui du panier. Les descriptions de trois sites y sont ainsi répétées 369\,745~fois dans chacun de ces rôles. Renommer le site d'Angers demanderait de modifier 169\,685~lignes pour les seuls paniers, et le siège, sans commande, n'y apparaît pas.
+
+\paragraph{Dépendances.}
+Le tableau~\ref{tab:a5-dependances} donne les dépendances garanties par une règle et une clé. La seule clé du fichier est \texttt{id\_commande} : elle détermine toutes les colonnes et n'est déterminée par aucune. Comme elle n'a qu'une colonne, la 2NF est remplie d'office, sans supprimer aucune répétition. La 3NF échoue à cause des dépendances transitives, comme \texttt{id\_commande}~$\rightarrow$ \texttt{id\_panier}~$\rightarrow$ libellé.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Dépendances fonctionnelles retenues et relations obtenues}
+  \label{tab:a5-dependances}
+  \smallskip
+  \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xlr@{}}
+    \toprule
+    Déterminant (clé) & Attributs déterminés & Relation & Lignes \\
+    \midrule
+    \texttt{id\_commande} & date, quantité, montant, statut, groupe, client, panier & \texttt{COMMANDE} & 369\,745 \\
+    \texttt{id\_client\_source} & attributs source, site d'origine, personne & \texttt{CLIENT\_SOURCE} & 20\,537 \\
+    \texttt{id\_personne} & courriel normalisé & \texttt{PERSONNE} & 20\,472 \\
+    \texttt{id\_panier} & libellé, catégorie, début, durée, capacité, prix, site & \texttt{PANIER} & 22\,857 \\
+    \texttt{id\_site} & nom, ville, rôle & \texttt{SITE} & 3 \\
+    \texttt{id\_groupe} & aucun & \texttt{GROUPE} & 2\,515 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Le courriel normalisé identifie une personne seulement s'il est présent : les 34~clients sans courriel restent 34~personnes distinctes. D'autres dépendances sont vraies dans les données sans être garanties (figure~\ref{fig:a5-dependances}, en annexe). Ainsi, le montant vaut toujours quantité~$\times$~prix, mais aucune règle ne l'impose : nous le conservons dans \texttt{COMMANDE}.
+
+\paragraph{Décomposition en 3NF.}
+Chaque dépendance devient une relation dont la clé est son déterminant (figure~\ref{fig:a5-decomposition}). Dans chacune, aucun attribut non clé n'en détermine un autre selon les règles valables pour toutes les lignes. Les deux rôles de site partagent la relation \texttt{SITE}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{../modelisation/05_decomposition_3nf.pdf}
+  \caption{Du fichier à plat aux six relations (schéma explicatif)}
+  \label{fig:a5-decomposition}
+\end{figure}
+
+\paragraph{Sans perte, dépendances préservées.}
+À chaque séparation, la colonne commune (\texttt{id\_site} pour chaque rôle, \texttt{id\_personne}, \texttt{id\_client\_source}, \texttt{id\_panier}) est la clé de la relation détachée : la jointure retrouve exactement une ligne. Chaque dépendance se vérifie dans une seule table, par sa clé primaire. L'essai le confirme : le fichier relu, décomposé puis reconstruit compte 369\,745~lignes et 369\,745~clés distinctes, avec 0~différence dans les deux sens sur les 30~colonnes (figure~\ref{fig:a5-reconstruction}, en annexe). Les commandes sans groupe et les clients sans courriel sont conservés (figure~\ref{fig:a5-bilan}).
+
+\paragraph{Limites.}
+Le fichier à plat seul ne redonne pas toute la base : il manque le siège, fourni dans un complément. Avec lui, les six tables sont retrouvées à l'identique. Les courriels y sont tels que chargés : l'import retire l'espace initial de 32~d'entre eux. L'analyse BCNF, faite sur les règles, est concluante pour cinq relations. Dans \texttt{CLIENT\_SOURCE}, un courriel présent détermine la personne sans être une clé : c'est une exception à la BCNF, et à la 3NF pour ces lignes. Une décomposition en trois relations a été essayée sans perte sur des copies ; nous ne l'appliquons pas, car aucun courriel source n'est répété dans nos données (détail : \texttt{docs/modelisation/05\_normalisation\_demontree.md}). La section~\ref{sec:a6-denormalisation} présente la seule redondance ajoutée ensuite, volontairement.

@@ -1,0 +1,44 @@
+CSV brut : 32 courriels avec espace initial, 32 avec espace final
+nom           0 clients et    0 lignes du fichier a plat different du brut
+prenom        0 clients et    0 lignes du fichier a plat different du brut
+email        32 clients et  274 lignes du fichier a plat different du brut
+telephone     0 clients et    0 lignes du fichier a plat different du brut
+ville         0 clients et    0 lignes du fichier a plat different du brut
+Exemple, client 20473, brut : ' Manon.kowalski13773@example.org '
+Differences autres que l'espace initial du courriel : 0
+
+2026-12-24 13:34:39 UTC | tests/validation> sqlplus COOP_A5@//localhost/FREEPDB1 @a5_courriel_test.sql
+
+
+=== A5, espaces autour des courriels, etape par etape ===
+
+ETAPE                              ESPACE_INITIAL ESPACE_FINAL
+---------------------------------- -------------- ------------
+STG_CLIENTS, apres SQL*Loader                   0           32
+CLIENT_SOURCE.email_source                      0           32
+
+CLIENTS_DONT_LE_COURRIEL_CHANGE_ENTRE_CES_DEUX_TABLES
+-----------------------------------------------------
+                                                    0
+
+Exemple, client 20473 : caracteres reellement enregistres
+
+OCTETS
+------------------------------------------------------------
+Typ=1 Len=32 CharacterSet=AL32UTF8: M,a,n,o,n,.,k,o,w,a,l,s,
+k,i,1,3,7,7,3,@,e,x,a,m,p,l,e,.,o,r,g,
+
+code de sortie : 0
+
+Experience, table temporaire creee puis retiree dans la base d essai : deux lignes du CSV brut chargees
+avec et sans OPTIONALLY ENCLOSED BY, l option de loader/clients.ctl
+--- FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
+----------
+--------------------------------------------------------------------------------
+[Manon.kowalski13773@example.org ]
+[Eva.legrand6017@example.org ]
+--- FIELDS TERMINATED BY ',' 
+----------
+--------------------------------------------------------------------------------
+[ Manon.kowalski13773@example.org ]
+[ Eva.legrand6017@example.org ]

@@ -1,0 +1,30 @@
+% L3 / A6 : captures pour les annexes (Ahmed Moubarak LAHLYAL)
+% A inclure après \appendix, depuis docs/rapport/ :
+%   \input{sections/L3_denormalisation_annexes}
+% Les images ne sont pas modifiées : seule leur marge droite est masquée à l'affichage.
+
+\section{Captures de la dénormalisation}
+\label{sec:a6-annexe}
+
+La figure~\ref{fig:a6-echec-acces} vient des essais~A6. Les figures~\ref{fig:a6-avant} et~\ref{fig:a6-apres} sont des captures d'Amine, prises sur son poste avec les scripts \texttt{07} et \texttt{08} de \texttt{sql/07\_performance}. Leur marge droite est masquée pour garder un texte lisible ; les images complètes sont dans \texttt{docs/preuves/amine}.
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{width=\linewidth}{../preuves/a6/A6_06_echec_et_acces.png}
+  \caption{Échec d'une actualisation sans perte des anciens chiffres, puis refus des six comptes métier (essai A6)}
+  \label{fig:a6-echec-acces}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \adjustimage{trim={0 0 {0.36\width} 0},clip,width=\linewidth,height=0.85\textheight,keepaspectratio}{../preuves/amine/l5_07_vue_materialisee_avant.png}
+  \caption{Avant : calcul direct, 2\,464~lectures logiques (mesure d'Amine)}
+  \label{fig:a6-avant}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \adjustimage{trim={0 0 {0.355\width} 0},clip,width=\linewidth,height=0.85\textheight,keepaspectratio}{../preuves/amine/l5_08_vue_materialisee_apres.png}
+  \caption{Après : lecture de la vue, 2~lectures logiques ; 78~lignes et 0~différence (mesure d'Amine)}
+  \label{fig:a6-apres}
+\end{figure}
