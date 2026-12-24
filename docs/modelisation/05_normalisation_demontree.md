@@ -2,6 +2,8 @@
 
 **Résultat :** un fichier à plat réel de 369 745 commandes et 30 colonnes a été décomposé en six relations en 3NF, puis reconstruit à l'identique. Toutes les lignes et toutes les colonnes ont été comparées, dans les deux sens : 0 différence.
 
+**BCNF :** démontrée pour cinq relations avec nos règles. `CLIENT_SOURCE` garde une exception, liée aux courriels présents : voir la [section 7](#7-analyse-bcnf). Rien n'a été changé dans le modèle du projet.
+
 Ce document complète la [section 5 du modèle relationnel](02_modele_relationnel.md) de Ruben. Il ne traite pas de la vue matérialisée d'A6, une copie calculée pour le suivi commercial : voir [Dénormalisation mesurée](04_denormalisation_mesuree.md).
 
 ![Schéma explicatif : le fichier à plat et les six relations](05_decomposition_3nf.png)
@@ -107,9 +109,7 @@ Chaque dépendance devient une relation dont la clé est son côté gauche. D5 e
 | `GROUPE` | `id_groupe` | aucun | Une seule colonne : aucune dépendance à violer. | `PK_GROUPE` |
 | `COMMANDE` | `id_commande` | date, quantité, montant, statut, trois identifiants | Client, panier et groupe sont indépendants entre eux : aucun ne détermine un autre attribut de la commande par règle. | `PK_COMMANDE`, `FK_CMD_CLIENT`, `FK_CMD_PANIER`, `FK_CMD_GROUPE` |
 
-**Limite dans `CLIENT_SOURCE`.** Le courriel source, une fois nettoyé, conduit à une personne. Quand il est présent, il détermine donc `id_personne`. Ce n'est pas une dépendance de la relation entière, car des courriels absents mènent à des personnes différentes : la 3NF tient pour les dépendances retenues. Mais une redondance demeure. Elle est volontaire : `email_source` garde la valeur fournie et `id_personne` le résultat du rapprochement. Aucune contrainte ne vérifie leur accord ; le test trouve 0 incohérence.
-
-**BCNF : non affirmée.** La règle du courriel ne vaut que pour les valeurs présentes, alors que la définition de la BCNF suppose des dépendances sans condition.
+**Limite dans `CLIENT_SOURCE`.** La 3NF tient pour les dépendances D1 à D6, valables sur toutes les lignes. La règle du courriel, elle, ne vaut que si le courriel est présent. Sur ces lignes, `email_source` détermine `id_personne` : c'est une redondance que ni la 3NF ni la BCNF n'accepteraient. La [section 7](#7-analyse-bcnf) l'analyse et propose une décomposition.
 
 ## 5. Sans perte : la justification
 
@@ -146,7 +146,52 @@ Trois règles sortent de ce cadre, car elles portent sur plusieurs tables :
 - la date de commande avant le début du panier (R08) est contrôlée par `TRG_CMD_R08` ;
 - la capacité du panier (R12) est contrôlée par `TRG_CMD_CAPACITE`.
 
-## 7. Vérifications exécutées
+## 7. Analyse BCNF
+
+Une relation est en BCNF si, pour toute dépendance non triviale `X → Y`, `X` contient une clé.
+
+**Méthode.** Le script [`a5_bcnf.py`](../../tests/validation/a5_bcnf.py) essaie toutes les combinaisons d'attributs de chaque relation et calcule ce que chacune détermine, à partir des règles. C'est un **raisonnement sur les règles**, qui ne lit aucune donnée. Il distingue deux cas :
+
+- **les règles sans condition**, D1 à D6, vraies pour toutes les lignes ;
+- **la règle du courriel (R03)**, vraie seulement quand le courriel est présent. Un `NULL` ne détermine rien : 34 clients sans courriel mènent à 34 personnes. Sa présence ne crée donc pas, à elle seule, de violation.
+
+| Relation | Clés candidates | Autres déterminants, d'après les règles | Conclusion |
+|---|---|---|---|
+| `SITE` | `id_site` | aucun ; l'unicité du nom n'est pas une règle | **BCNF démontrée** |
+| `PERSONNE` | `id_personne` ; le courriel normalisé s'il est présent | aucun : le courriel présent est lui-même une clé | **BCNF démontrée**, dans les deux cas |
+| `CLIENT_SOURCE` | `id_client_source` | `email_source` présent → `id_personne` | **Conclusion limitée.** BCNF pour les règles sans condition ; **violation sur les lignes avec courriel** |
+| `PANIER` | `id_panier` | aucun ; l'unicité du libellé est seulement observée | **BCNF démontrée** |
+| `GROUPE` | `id_groupe` | aucun : une seule colonne | **BCNF démontrée** |
+| `COMMANDE` | `id_commande` | aucun, tant que le montant n'est pas calculé par une règle | **BCNF démontrée**, sous cette hypothèse |
+
+« Démontrée » veut dire : pour les règles écrites dans le [modèle relationnel](02_modele_relationnel.md). Une règle de tarif, `id_panier` et quantité → montant, ferait perdre la BCNF et la 3NF à `COMMANDE`. Le jeu la vérifie, mais personne ne l'a posée comme règle : c'est un point à valider avec Ruben.
+
+### La violation dans `CLIENT_SOURCE`
+
+La normalisation est fixe : minuscules, sans espace au bord. Un même `email_source` donne donc toujours le même courriel normalisé, puis, par R03, la même personne. Or `email_source` n'est pas une clé : la règle permet à deux clients d'avoir exactement le même. `id_personne` serait alors écrit deux fois pour le même fait.
+
+- La 3NF est touchée aussi sur ces lignes, car `id_personne` ne fait partie d'aucune clé.
+- Dans ce jeu, la répétition n'existe pas encore : les 20 503 courriels source présents sont tous différents. Les 65 personnes ayant deux clients ont des variantes de majuscules ou d'espaces.
+
+### Décomposition proposée, non appliquée
+
+| Relation | Clé | Contenu |
+|---|---|---|
+| `CLIENT` | `id_client_source` | site d'origine et attributs source, dont `email_source`, sans `id_personne` |
+| `COURRIEL` | `email_source` | `id_personne` |
+| `SANS_COURRIEL` | `id_client_source` | `id_personne`, pour les seuls clients sans courriel |
+
+- **Sans perte.** Avec courriel, la colonne commune `email_source` est la clé de `COURRIEL`. Sans courriel, `id_client_source` est la clé de `SANS_COURRIEL`. Les deux parties se réunissent ensuite.
+- **Dépendances.** Toutes celles de `CLIENT_SOURCE` restent vérifiables par une clé : `id_client_source` → `id_personne` se déduit de `CLIENT` puis `COURRIEL`, ou se lit dans `SANS_COURRIEL`. En revanche, « un client est dans `SANS_COURRIEL` si et seulement si son courriel est absent » devient une règle entre deux tables, à programmer.
+- **Données absentes.** Sans la troisième relation, les 34 clients sans courriel perdraient leur personne.
+- **Identifiants sources.** `id_client_source` est conservé, et les commandes ne changent pas.
+- **Reste hors de portée.** L'accord entre `email_source` et `PERSONNE.courriel_normalise` demande toujours deux tables.
+
+**Essai sur les copies** ([`a5_07_bcnf_client.sql`](../../sql/05_normalization/a5_07_bcnf_client.sql)) : 20 537 clients, 20 503 courriels et 34 clients sans courriel. La reconstruction redonne `CLIENT_SOURCE` avec 0 différence dans les deux sens.
+
+**Décision proposée : ne pas l'appliquer.** Elle ajouterait deux tables et une règle entre tables, pour une répétition absente du jeu. Elle toucherait aussi le chargement, les vues et la sécurité, qui utilisent `CLIENT_SOURCE.id_personne`. La consigne demande la 3NF **ou** la BCNF ; nous présentons donc une 3NF pour les règles valables sur toutes les lignes, avec cette exception déclarée.
+
+## 8. Vérifications exécutées
 
 Oracle AI Database 26ai Free 23.26.4, base neuve `coop-a5`, schéma `COOP_A5`, le 24/12/2026. Le CSV compressé a été **rechargé** avant les tests : ils portent sur le fichier, pas seulement sur la requête.
 
@@ -160,6 +205,7 @@ Oracle AI Database 26ai Free 23.26.4, base neuve `coop-a5`, schéma `COOP_A5`, l
 | Commandes de clients sans courriel | 601 conservées |
 | Dépendances retenues | 0 exception |
 | Six clés primaires, une unique, six étrangères, sur les données décomposées | Toutes validées par Oracle |
+| Décomposition BCNF d'essai de `CLIENT_SOURCE`, reconstruite | 20 537 clients, 0 différence |
 | **Reconstruction : lignes, clés distinctes** | 369 745, 369 745 |
 | **Fichier `MINUS` reconstruit, reconstruit `MINUS` fichier** | 0, 0 |
 | Tables du projet avant et après | Identiques, 31 paniers sur-réservés compris |
@@ -168,7 +214,22 @@ Oracle AI Database 26ai Free 23.26.4, base neuve `coop-a5`, schéma `COOP_A5`, l
 
 Toute la démonstration a aussi été rejouée sur une seconde installation : mêmes résultats et même empreinte stable.
 
-## 8. Ce qui est reconstruit, et ce qui ne l'est pas
+### Fidélité au CSV brut
+
+Le fichier à plat reproduit exactement les tables chargées, **pas toujours le CSV brut** :
+
+| Étape | Courriels avec espace initial | Avec espace final |
+|---|---:|---:|
+| `data/raw/clients.csv` | 32 | 32 |
+| `STG_CLIENTS`, après SQL\*Loader | **0** | 32 |
+| `CLIENT_SOURCE.email_source` | 0 | 32 |
+| Fichier à plat | 0 | 32 |
+
+L'espace initial disparaît dans SQL\*Loader. L'option `OPTIONALLY ENCLOSED BY` de `loader/clients.ctl` retire les espaces placés avant une valeur sans guillemets ; un essai sans cette option les conserve. Cela concerne 32 clients et 274 lignes du fichier à plat. Nom, prénom, téléphone et ville sont identiques au brut.
+
+Aucun rapprochement n'est faussé, car R03 retire de toute façon les espaces. Le CSV brut garde la valeur d'origine. Le chargement de Yasmine n'a pas été modifié ; le [dictionnaire du modèle](03_dictionnaire_donnees.md) décrit encore `email_source` comme le courriel « tel que fourni dans le CSV », à préciser avec Ruben et Yasmine.
+
+## 9. Ce qui est reconstruit, et ce qui ne l'est pas
 
 Un fichier de commandes ne contient que ce qu'une commande porte. Nous avons mesuré ce qui manque :
 
@@ -188,7 +249,7 @@ Un fichier de commandes ne contient que ce qu'une commande porte. Nous avons mes
 
 Ces zéros décrivent ce jeu. Un nouveau client sans commande irait dans son complément, que l'export produit toujours.
 
-## 9. Reproduire
+## 10. Reproduire
 
 **1. Une base d'essai installée.** Suivre la [section 8 du document A6](04_denormalisation_mesuree.md#8-reproduire), étape 1, avec ces valeurs :
 
@@ -196,7 +257,7 @@ Ces zéros décrivent ce jeu. Un nouveau client sans commande irait dans son com
 $env:COMPOSE_PROJECT_NAME = 'coop-a5'; $env:ORACLE_PORT = '11651'; $env:APP_USER = 'COOP_A5'; $env:JOURNAL_LOCAL = './journal-a5'
 ```
 
-**2. La démonstration**, depuis la racine d'une copie de `main` (environ une minute et demie) :
+**2. La démonstration**, depuis la racine d'une copie de `main` (environ une minute et demie). Elle refuse de démarrer si un nom est déjà pris :
 
 ```powershell
 docker exec coop-a5-oracle-1 mkdir -p /tmp/a5/sql /tmp/a5/tests
@@ -214,6 +275,28 @@ docker cp tests/validation coop-a5-oracle-1:/tmp/a5/tests/
 docker exec coop-a5-oracle-1 bash /tmp/a5/tests/validation/executer_a5.sh
 ```
 
+Après une interruption :
+
+```powershell
+docker exec coop-a5-oracle-1 bash /tmp/a5/tests/validation/executer_a5.sh nettoyer
+```
+
+Les scénarios de propriété, dans un schéma d'essai seulement :
+
+```powershell
+docker exec coop-a5-oracle-1 bash /tmp/a5/tests/validation/a5_propriete_test.sh COOP_A5 B C D E
+```
+
+L'analyse BCNF et la comparaison au CSV brut, sans base, depuis la racine de `main` :
+
+```powershell
+python tests/validation/a5_bcnf.py
+```
+
+```powershell
+python tests/validation/a5_courriel_brut.py
+```
+
 **3. Récupérer les fichiers générés**, dans un dossier à part pour les comparer :
 
 ```powershell
@@ -224,16 +307,41 @@ Comparer `EMPREINTE_STABLE`. Les autres empreintes changent avec les numéros de
 
 | Script | Rôle |
 |---|---|
+| [`a5_00_demarrer.sql`](../../sql/05_normalization/a5_00_demarrer.sql), [`a5_inscrire.sql`](../../sql/05_normalization/a5_inscrire.sql), [`a5_98_controler.sql`](../../sql/05_normalization/a5_98_controler.sql) | Refus des collisions, registre, contrôle de propriété |
 | [`a5_01_creer_vue_plate.sql`](../../sql/05_normalization/a5_01_creer_vue_plate.sql) | Définition de la relation à plat |
 | [`a5_exporter.sh`](../../sql/05_normalization/a5_exporter.sh), [`a5_02`](../../sql/05_normalization/a5_02_exporter_plat.sql), [`a5_03`](../../sql/05_normalization/a5_03_exporter_complements.sql) | Fichier, extrait, compléments, empreintes |
 | [`a5_04`](../../sql/05_normalization/a5_04_tables_relecture.sql), [`a5_relire.sh`](../../sql/05_normalization/a5_relire.sh) | Vérification des empreintes et rechargement |
 | [`a5_05_decomposer.sql`](../../sql/05_normalization/a5_05_decomposer.sql) | Six projections, avec leurs clés |
 | [`a5_06_reconstruire.sql`](../../sql/05_normalization/a5_06_reconstruire.sql) | Jointure inverse |
-| [`a5_99_nettoyer.sql`](../../sql/05_normalization/a5_99_nettoyer.sql) | Retire les 14 objets A5, par leur nom exact |
+| [`a5_07_bcnf_client.sql`](../../sql/05_normalization/a5_07_bcnf_client.sql), [`a5_bcnf_test.sql`](../../tests/validation/a5_bcnf_test.sql), [`a5_bcnf.py`](../../tests/validation/a5_bcnf.py) | Étude BCNF : essai sur les copies, test, calcul |
+| [`a5_99_nettoyer.sql`](../../sql/05_normalization/a5_99_nettoyer.sql) | Retire les objets de l'exécution dont l'identité est prouvée |
 | [`a5_fichier_test.sql`](../../tests/validation/a5_fichier_test.sql), [`a5_dependances_test.sql`](../../tests/validation/a5_dependances_test.sql), [`a5_reconstruction_test.sql`](../../tests/validation/a5_reconstruction_test.sql), [`a5_etat.sql`](../../tests/validation/a5_etat.sql) | Tests |
+| [`a5_courriel_test.sql`](../../tests/validation/a5_courriel_test.sql), [`a5_courriel_brut.py`](../../tests/validation/a5_courriel_brut.py) | Écart avec le CSV brut |
+| [`a5_propriete_test.sh`](../../tests/validation/a5_propriete_test.sh) | Cinq scénarios de collision, d'interruption et de remplacement |
 | [`executer_a5.sh`](../../tests/validation/executer_a5.sh) | Tout, dans l'ordre |
 
-## 10. Preuves
+### Protection du nettoyage
+
+Un nom, ou le préfixe `A5_`, ne prouve pas qu'un objet vient de l'essai.
+
+1. **Avant de commencer**, tous les noms nécessaires sont vérifiés. Un seul déjà pris, et rien n'est créé.
+2. **Un registre**, `A5_REGISTRE`, reçoit un jeton tiré au hasard, gardé aussi hors de la base. Le jeton est écrit par le `CREATE TABLE … AS SELECT` lui-même.
+3. **Chaque création** est annoncée, puis inscrite avec son `OBJECT_ID`, sa date et, pour une vue, l'empreinte de son texte.
+4. **Le nettoyage** compare ces trois éléments juste avant chaque suppression. Il conserve un objet remplacé et refuse un objet incertain, en gardant le registre.
+
+| Scénario | Résultat observé |
+|---|---|
+| A. Démonstration normale | 17 objets et le registre retirés ; schéma identique avant et après |
+| B. Table étrangère `A5_PANIER` | Démarrage refusé ; même objet, 3 lignes conservées |
+| C. Registre étranger `A5_REGISTRE` | Démarrage et nettoyage refusés ; registre intact |
+| D. Interruption (`KILL`) | Objets inscrits retirés. `A5_PANIER`, créée mais pas encore inscrite : conservée et signalée |
+| E. Objet remplacé, recréé ou renommé | Nouvel objet conservé ; objet renommé conservé et signalé |
+
+**L'`OBJECT_ID` seul ne suffit pas.** Les essais ont montré qu'Oracle peut redonner le même à une vue supprimée puis recréée. La date et le texte font alors la différence.
+
+**Ce qui n'est pas garanti.** Une création Oracle est validée aussitôt : elle n'est pas atomique avec son inscription, ni la vérification avec la suppression. La date est à la seconde près. Le schéma d'essai doit donc servir à un seul travail à la fois.
+
+## 11. Preuves
 
 Exécutions du 24/12/2026, heures en UTC. Chaque image a sa trace `.txt` de la même exécution.
 
@@ -244,11 +352,19 @@ Exécutions du 24/12/2026, heures en UTC. Chaque image a sa trace `.txt` de la m
 | [A5_03](../preuves/a5/A5_03_decomposition_3nf.png) | Six relations, tailles et clés validées |
 | [A5_04](../preuves/a5/A5_04_reconstruction_sans_perte.png) | Reconstruction du fichier, puis des six tables |
 | [A5_05](../preuves/a5/A5_05_cas_particuliers_et_bilan.png) | Cas particuliers, nettoyage, état final |
+| [A5_07](../preuves/a5/A5_07_collisions_refusees.png) | Correctif : objet et registre étrangers préservés (B, C) |
+| [A5_08](../preuves/a5/A5_08_interruptions.png) | Correctif : interruptions (D) |
+| [A5_09](../preuves/a5/A5_09_objets_remplaces.png) | Correctif : objets remplacés, recréés, renommés (E) |
+| [A5_10](../preuves/a5/A5_10_demonstration_normale.png) | Correctif : démonstration normale (A) et essai BCNF |
+| [A5_11](../preuves/a5/A5_11_bcnf_theorie.png) | Analyse BCNF par calcul, sans données |
+| [A5_12](../preuves/a5/A5_12_courriel_source.png) | Courriel source : écart avec le CSV brut, étape par étape |
 | [Avant et relecture](../preuves/a5/A5_00_etat_avant_et_relecture.txt), [contrôle final](../preuves/a5/A5_06_verification_installation.txt) | État de départ et rechargement ; installation, droits et politiques conformes après A5 |
 
-`lancer.sh` et `sh.sh`, visibles dans les images, étaient de petits scripts locaux qui transmettent le mot de passe et gardent la trace. `executer_a5.sh` les remplace.
+Les captures A5_01 à A5_05 datent de la première version : le nettoyage qu'elles montrent se fiait aux noms. Il est remplacé.
 
-## 11. Contributions et limites
+`lancer.sh`, `sh.sh` et `sh2.sh`, visibles dans les images, étaient de petits scripts locaux qui transmettent le mot de passe et gardent la trace. `executer_a5.sh` les remplace.
+
+## 12. Contributions et limites
 
 | Qui | Quoi |
 |---|---|
@@ -257,7 +373,8 @@ Exécutions du 24/12/2026, heures en UTC. Chaque image a sa trace `.txt` de la m
 | Ahmed | Fichier à plat, export, tests, justification détaillée, ce document |
 
 - Ruben et Yasmine n'ont pas encore relu ce travail.
-- La 3NF est démontrée pour les dépendances retenues. Une nouvelle règle métier, par exemple sur le montant, obligerait à la revoir.
+- La 3NF et la BCNF sont démontrées pour les règles écrites, avec l'exception de `CLIENT_SOURCE`. Une nouvelle règle, par exemple sur le montant, obligerait à revoir l'analyse.
+- La décomposition BCNF de `CLIENT_SOURCE` est une proposition, essayée sur des copies et non appliquée.
 - Tests faits sur Oracle 26ai seulement, avec un seul jeu de données.
 - La vue à plat contient des données personnelles : aucun droit n'est donné dessus, et les scripts la retirent à la fin.
 

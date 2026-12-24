@@ -44,10 +44,10 @@ Attention : un tableur peut retirer le zéro initial des téléphones. Importer 
 | 5 | `commande_statut` | `VARCHAR2(20)` | non | `COMMANDE.statut` | `CONFIRMEE` ou `ANNULEE` |
 | 6 | `id_groupe` | `NUMBER(19)` | **oui** | `COMMANDE` | Groupe, facultatif |
 | 7 | `id_client_source` | `NUMBER(19)` | non | `COMMANDE` | Client du fichier source |
-| 8 | `client_nom` | `VARCHAR2(100)` | oui | `CLIENT_SOURCE.nom_source` | Tel que fourni |
-| 9 | `client_prenom` | `VARCHAR2(100)` | oui | `CLIENT_SOURCE.prenom_source` | Tel que fourni |
-| 10 | `client_email_source` | `VARCHAR2(320)` | **oui** | `CLIENT_SOURCE.email_source` | Tel que fourni, majuscules et espaces compris |
-| 11 | `client_telephone` | `VARCHAR2(40)` | oui | `CLIENT_SOURCE.telephone_source` | Tel que fourni |
+| 8 | `client_nom` | `VARCHAR2(100)` | oui | `CLIENT_SOURCE.nom_source` | Tel que chargé, identique au CSV brut |
+| 9 | `client_prenom` | `VARCHAR2(100)` | oui | `CLIENT_SOURCE.prenom_source` | Tel que chargé, identique au CSV brut |
+| 10 | `client_email_source` | `VARCHAR2(320)` | **oui** | `CLIENT_SOURCE.email_source` | Valeur telle que chargée dans `CLIENT_SOURCE.email_source` : majuscules et espace final gardés, **espace initial perdu au chargement** (voir plus bas) |
+| 11 | `client_telephone` | `VARCHAR2(40)` | oui | `CLIENT_SOURCE.telephone_source` | Tel que chargé, identique au CSV brut |
 | 12 | `client_ville` | `VARCHAR2(100)` | oui | `CLIENT_SOURCE.ville_source` | Ville du client, pas du site |
 | 13 | `client_date_inscription` | `TIMESTAMP` | oui | `CLIENT_SOURCE.date_inscription_source` | Date d'inscription |
 | 14 | `id_personne` | `NUMBER(19)` | non | `CLIENT_SOURCE` | Personne dédupliquée ; numéro propre à chaque installation |
@@ -70,10 +70,12 @@ Attention : un tableur peut retirer le zéro initial des téléphones. Importer 
 
 « Vide possible » suit le schéma. Dans ce jeu, seules les colonnes 6, 10 et 15 ont des vides.
 
+**Courriel source et CSV brut.** Dans `data/raw/clients.csv`, 32 courriels ont un espace avant et un espace après. Le chargement SQL\*Loader (`loader/clients.ctl`, option `OPTIONALLY ENCLOSED BY`) retire l'espace initial et garde l'espace final. L'export reproduit ensuite exactement la valeur chargée. Cette colonne diffère donc du CSV brut pour 32 clients, soit 274 lignes. Le CSV brut reste la référence. Détail : [document principal](../../../docs/modelisation/05_normalisation_demontree.md#fidélité-au-csv-brut).
+
 Vérifier les fichiers sous Linux ou Git Bash, depuis ce dossier :
 
 ```bash
 gzip -dk a5_commandes_a_plat.csv.gz && sha256sum -c SHA256SUMS
 ```
 
-Les régénérer : voir la [section 9 du document](../../../docs/modelisation/05_normalisation_demontree.md#9-reproduire).
+Les régénérer : voir la [section 10 du document](../../../docs/modelisation/05_normalisation_demontree.md#10-reproduire).
