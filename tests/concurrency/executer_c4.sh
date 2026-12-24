@@ -28,7 +28,8 @@ sysdba() {   # entree standard : le script
 }
 etape() { "$@" > /tmp/c4/etape.log 2>&1 || { tail -25 /tmp/c4/etape.log; echo "ECHEC : $*"; return 1; }; }
 empreinte() {
-  sqlplus -L -s "$APP_USER/$APP_USER_PASSWORD@//localhost/$SERVICE_BASE" @c4_empreinte.sql </dev/null
+  printf '"%s"\n' "$APP_USER_PASSWORD" | sqlplus -L -s "$APP_USER@//localhost/$SERVICE_BASE" @c4_empreinte.sql \
+    | sed '/^$/d'      # ligne vide laissee par la saisie du mot de passe
 }
 
 installer() {

@@ -31,6 +31,9 @@ BEGIN
                     DBMS_OUTPUT.PUT_LINE('etape=' || n || ' ' || s);
                 END LOOP;
                 CLOSE c;
+                -- Avant les etapes L5 a L7, la verification finale portait le numero 21.
+                EXECUTE IMMEDIATE 'SELECT COUNT(*) FROM ETAPE_INSTALLATION WHERE numero = 21 AND nom = ''Verification finale''' INTO n;
+                IF n > 0 THEN DBMS_OUTPUT.PUT_LINE('etape=99 ANCIENNE VERSION'); END IF;
             END;
         END LOOP;
     END IF;

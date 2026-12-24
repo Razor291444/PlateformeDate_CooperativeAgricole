@@ -25,7 +25,9 @@ BEGIN
         DBMS_OUTPUT.PUT_LINE('Compte ' || USER || ', schema controle &1, ' || v.banner);
     END LOOP;
     verifier('Objets invalides', '-', 'SELECT LISTAGG(object_name, '', '') WITHIN GROUP (ORDER BY object_name)
-        FROM DBA_OBJECTS WHERE owner = ''&1'' AND status <> ''VALID''');
+        FROM DBA_OBJECTS o WHERE owner = ''&1'' AND status <> ''VALID''
+         AND NOT (object_type = ''MATERIALIZED VIEW'' AND EXISTS (SELECT 1 FROM DBA_MVIEWS m WHERE m.owner = o.owner
+                  AND m.mview_name = o.object_name AND m.compile_state = ''NEEDS_COMPILE''))');
     verifier('Erreurs de compilation', '0', 'SELECT COUNT(*) FROM DBA_ERRORS WHERE owner = ''&1''');
     verifier('Contraintes inactives ou non validees', '0', 'SELECT COUNT(*) FROM DBA_CONSTRAINTS WHERE owner = ''&1''
         AND (status <> ''ENABLED'' OR validated <> ''VALIDATED'') AND constraint_name NOT LIKE ''BIN$%''

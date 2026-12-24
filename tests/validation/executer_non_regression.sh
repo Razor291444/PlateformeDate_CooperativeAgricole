@@ -6,13 +6,14 @@ set -uo pipefail
 export NLS_LANG=AMERICAN_AMERICA.AL32UTF8
 cd "$(dirname "$0")"
 mkdir -p /tmp/nr
-connexion="$APP_USER/$APP_USER_PASSWORD@//localhost/$SERVICE_BASE"
-echo "SELECT banner FROM v\$version WHERE ROWNUM = 1;" | sqlplus -L -s "$connexion" | grep Oracle
+# Mot de passe par l'entree standard, pas dans la liste des processus.
+connexion="$APP_USER@//localhost/$SERVICE_BASE"
+printf '"%s"\nSELECT banner FROM v$version WHERE ROWNUM = 1;\n' "$APP_USER_PASSWORD" | sqlplus -L -s "$connexion" | grep Oracle
 ko=0
 for t in c1_triggers_audit_demo c2_commande_groupee_test c3_capacite_test c1_c2_nettoyage_test \
          ../../sql/06_transactions/07_verifier_c3; do
   trace="/tmp/nr/$(basename $t).txt"
-  ( cd "$(dirname $t)" && sqlplus -L -s "$connexion" "@$(basename $t).sql" </dev/null ) > "$trace" 2>&1
+  ( cd "$(dirname $t)" && printf '"%s"\n' "$APP_USER_PASSWORD" | sqlplus -L -s "$connexion" "@$(basename $t).sql" ) > "$trace" 2>&1
   code=$?; [ $code = 0 ] || ko=1
   echo; echo "$(date +%H:%M:%S)  $(basename $t).sql : code retour $code"
   grep -E '^OK N[123] |passes\.$|^OK : TRG|ECART|ECHEC' "$trace" | sed 's/^/    /'

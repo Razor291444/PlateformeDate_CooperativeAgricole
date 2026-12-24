@@ -6,7 +6,7 @@ VARIABLE etat VARCHAR2(400)
 SELECT :etat || ' SURRES=' || COUNT(*) || '/' || SUM(exces) || '/' || SUM(ORA_HASH(id_panier || '|' || exces))
     || ' COMPTE_SITE=' || MAX((SELECT COUNT(*) || '/' || SUM(ORA_HASH(compte || id_site)) FROM COMPTE_SITE))
     || ' DROITS=' || MAX((SELECT COUNT(*) FROM USER_TAB_PRIVS_MADE))
-    || ' OBJETS=' || MAX((SELECT COUNT(*) FROM USER_OBJECTS WHERE status = 'VALID'))
+    || ' OBJETS=' || MAX((SELECT COUNT(*) FROM USER_OBJECTS WHERE status = 'VALID' AND object_type <> 'MATERIALIZED VIEW'))
   FROM (SELECT p.id_panier, SUM(c.nb_places) - p.capacite AS exces
           FROM PANIER p JOIN COMMANDE c ON c.id_panier = p.id_panier
          WHERE c.statut = 'CONFIRMEE'

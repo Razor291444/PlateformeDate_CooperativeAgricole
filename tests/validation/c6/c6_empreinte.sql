@@ -10,6 +10,6 @@ SELECT 'COMMANDE=' || (SELECT COUNT(*) || '/' || NVL(SUM(ORA_HASH(id_commande ||
     || ' COMPTE_SITE=' || (SELECT COUNT(*) || '/' || NVL(SUM(id_site), 0) FROM COMPTE_SITE)
     || ' DROITS='      || (SELECT COUNT(*) FROM USER_TAB_PRIVS_MADE)
     || ' TRIGGERS='    || (SELECT COUNT(*) FROM USER_TRIGGERS WHERE status = 'ENABLED')
-    || ' INVALIDES='   || (SELECT COUNT(*) FROM USER_OBJECTS WHERE status <> 'VALID')
+    || ' INVALIDES='   || (SELECT COUNT(*) FROM USER_OBJECTS WHERE status <> 'VALID' AND object_type <> 'MATERIALIZED VIEW')
   FROM DUAL;
 EXIT

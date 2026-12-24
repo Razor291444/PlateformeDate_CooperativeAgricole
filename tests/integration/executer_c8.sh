@@ -28,6 +28,10 @@ compter() {   # compter <id_site> <table> : vu par le proprietaire
   printf "SET HEADING OFF FEEDBACK OFF PAGESIZE 0\nSELECT COUNT(*) FROM %s JOIN PANIER p ON p.id_panier = x.id_panier WHERE p.id_site = %s;\nEXIT\n" "$2 x" "$1" > /tmp/c8_compter.sql
   proprietaire @/tmp/c8_compter.sql | tr -dc '0-9'
 }
+objet() {   # objet <nom> : 1 si le proprietaire a une vue de ce nom
+  printf "SET HEADING OFF FEEDBACK OFF PAGESIZE 0\nSELECT COUNT(*) FROM USER_VIEWS WHERE view_name = '%s';\nEXIT\n" "$1" > /tmp/c8_objet.sql
+  proprietaire @/tmp/c8_objet.sql | tr -dc '0-9'
+}
 nettoyer() {
   proprietaire @c8_droit_temporaire.sql REVOKE > /dev/null 2>&1
   proprietaire @c8_inscription.sql RETIRER || ko=1
@@ -48,6 +52,10 @@ metiers() {
   metier AGENT_LE_MANS @c8_agent.sql "Le Mans" "$m" "$(compter 4 PANIER)" "Le Mans 1 CONFIRMEE"
   if [ $((a + l + m)) = 369748 ]; then echo "OK    $a + $l + $m = 369748 : chaque commande appartient a un seul site"
   else ko=1; echo "ECART $a + $l + $m, 369748 attendu"; fi
+  # Installation complete : les copies L5 et L6 ne suivent pas ces trois commandes.
+  if [ -z "${SANS_COPIES:-}" ] && [ "$(objet V_COMMANDE_GLOBALE)" = 1 ]; then
+    echo; echo "################ COOP @c8_copies.sql"; proprietaire @c8_copies.sql || ko=1
+  fi
   metier ANALYSTE_COOP @c8_analyste.sql
   metier AUDITEUR_COOP @c8_auditeur.sql
   echo; proprietaire @c8_droit_temporaire.sql GRANT || ko=1

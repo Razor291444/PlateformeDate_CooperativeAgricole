@@ -1,3 +1,4 @@
-# Mots de passe locaux et journaux d'installation
+# Mots de passe locaux, journaux d'installation et exports pour MongoDB
 .env
 journal*/
+echanges*/

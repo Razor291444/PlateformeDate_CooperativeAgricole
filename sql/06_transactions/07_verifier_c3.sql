@@ -21,7 +21,9 @@ BEGIN
      WHERE t.trigger_name IN ('TRG_CMD_R08', 'TRG_CMD_CAPACITE',
                               'TRG_PANIER_GARDE', 'TRG_CMD_AUDIT')
        AND t.status = 'ENABLED' AND o.status = 'VALID';
-    SELECT COUNT(*) INTO v_invalides FROM USER_OBJECTS WHERE status <> 'VALID';
+    -- Une vue materialisee (L5) devient "a recompiler" a chaque ecriture dans COMMANDE :
+    -- elle est ancienne, pas en erreur.
+    SELECT COUNT(*) INTO v_invalides FROM USER_OBJECTS WHERE status <> 'VALID' AND object_type <> 'MATERIALIZED VIEW';
 
     IF v_version <> 1 OR v_triggers <> 4 OR v_invalides <> 0 THEN
         RAISE_APPLICATION_ERROR(-20963, 'C3 non conforme : version C3 ' || v_version

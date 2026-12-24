@@ -17,4 +17,4 @@ if [ ! -f "$script" ]; then
 fi
 cd "$(dirname "$script")"     # les scripts s'appellent entre eux avec @@
 shift
-exec sqlplus -L -s "$connexion" "@$(basename "$script")" "$@" </dev/null
+printf '"%s"\n' "$APP_USER_PASSWORD" | sqlplus -L -s "$APP_USER@//localhost/$SERVICE_BASE" "@$(basename "$script")" "$@"

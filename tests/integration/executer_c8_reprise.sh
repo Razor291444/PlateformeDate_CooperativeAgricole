@@ -7,6 +7,8 @@
 # A LANCER DANS UN PROJET COMPOSE D'ESSAI, sur une base neuve (voir README.md). Refuse
 # une base ou une installation existe deja. Ne supprime aucune base.
 #
+# Les bases clonees s'installent au perimetre coeur, sans L5 a L7 : les scripts d'Amine
+# nomment FREEPDB1. Cette derniere va jusqu'au perimetre complet.
 # Chaque scenario a sa propre base enfichable, clonee de FREEPDB1. L'installeur n'a
 # aucun mode de test : c8_pause.sql arrete la session Oracle a un instant precis, puis
 # l'installeur est tue par KILL. La table de suivi n'est jamais modifiee a la main.
@@ -195,7 +197,9 @@ tout() {
   constat $([ "$(requete FREEPDB1 "SELECT COUNT(*) FROM DBA_USERS WHERE username='AUDITEUR_COOP';")" = 0 ]; echo $?) "AUDITEUR_COOP absent"
   titre "D4. Etapes 19 et 20 rejouees apres tous leurs effets"
   rejouer 19 20
-  essayer 0 FREEPDB1 reprendre; contient "INSTALLATION TERMINEE"
+  titre "D5. Etapes L5 et L6 rejouables (21, 24, 25, 26), apres tous leurs effets"
+  rejouer 21 24 25 26
+  essayer 0 FREEPDB1 reprendre; contient "INSTALLATION TERMINEE"; contient "perimetre complet"
 
   titre "E. Installation terminee : deux refus sans effet"
   avant="$(etat FREEPDB1) $(bash executer_c8.sh empreinte)"
