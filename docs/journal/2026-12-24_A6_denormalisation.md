@@ -15,6 +15,8 @@
 - La première version du test d'échec laissait trois vues C6 à recompiler. Le contrôle final de l'installation l'a signalé ; le test les recompile désormais, et tout a été rejoué.
 - Les premières exécutions ont servi à régler les scripts et les fenêtres de capture. Les preuves publiées viennent toutes de la dernière exécution photographiée, sauf le contexte et le rejeu des scripts d'Amine, faits avant.
 
+**Ajout du même jour :** le passage du rapport a été converti en section LaTeX (`docs/rapport/sections/`) par l'assistant IA, puis compilé avec Tectonic dans un document d'essai non publié. Aucune mesure n'a été refaite.
+
 **Reste à faire :** relecture par Amine et Ruben ; décision sur la fréquence d'actualisation. Aucune réunion ni validation collective n'a eu lieu pour cette tâche.
 
 ## Assistance IA
