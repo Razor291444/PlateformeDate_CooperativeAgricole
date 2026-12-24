@@ -49,12 +49,12 @@ des deux ADR. Livrables : **L1, L3 et coordination de L8**.
 Responsable des CSV, du chargement, des contrôles C1 à C9 et de
 l’assemblage du rapport. Livrable principal : **L2**.
 
-- [ ] **22/12 — B1 :** Examiner les quatre CSV : colonnes, volumes, formats, valeurs manquantes et doublons.
-- [ ] **22/12 — B2 :** Produire l’audit des anomalies : références inexistantes, montants négatifs, dates incohérentes et doublons de personnes.
-- [ ] **24/12 — B3 :** Réaliser le chargement reproductible en staging, puis les transformations.
-- [ ] **24/12 — B4 :** Conserver les rejets, leurs motifs, les corrections, les correspondances d’identifiants et le journal de chargement.
-- [ ] **25/12 — B5 :** Vérifier les neuf contrôles C1 à C9 et fournir les valeurs obtenues avec neuf captures.
-- [ ] **25/12 — B6 :** Produire les dix requêtes métier avec les techniques imposées, leurs résultats et leurs interprétations.
+- [✅] **22/12 — B1 :** Examiner les quatre CSV : colonnes, volumes, formats, valeurs manquantes et doublons.
+- [✅] **22/12 — B2 :** Produire l’audit des anomalies : références inexistantes, montants négatifs, dates incohérentes et doublons de personnes.
+- [✅] **24/12 — B3 :** Réaliser le chargement reproductible en staging, puis les transformations.
+- [✅] **24/12 — B4 :** Conserver les rejets, leurs motifs, les corrections, les correspondances d’identifiants et le journal de chargement.
+- [✅] **25/12 — B5 :** Vérifier les neuf contrôles C1 à C9 et fournir les valeurs obtenues avec neuf captures.
+- [✅] **25/12 — B6 :** Produire les dix requêtes métier avec les techniques imposées, leurs résultats et leurs interprétations.
 - [ ] **24/12 :** Préparer avec Amine les exports nécessaires aux moteurs NoSQL.
 - [ ] **27/12 — B7 :** Finaliser la procédure d’import et assembler les contributions dans un rapport homogène.
 
