@@ -32,7 +32,15 @@ Journal de bord d'Ahmed Moubarak LAHLYAL, membre C. Les tâches A5 et A6 ont leu
 | `Input/output error` pendant A5 | Docker arrêté pendant les tests | Redémarrage, nettoyage A5, toutes les suites rejouées |
 | Docker Desktop : `initializing Secrets Engine` | Dossier local de socket bloqué | Dossier renommé, aucune donnée perdue |
 
-**Disponible, mais pas validé ensemble :** Neo4j, livré par Amine pendant l'intégration. Son export et sa recommandation sont vérifiés, mais le moteur n'a pas été lancé ici : son image Docker n'est pas sur ce poste. De même, `clients_avec_commandes.json` de Yasmine, vérifié mais non importé dans MongoDB.
+**Neo4j, ajouté ensuite.** Amine l'a livré pendant l'intégration. Ahmed a autorisé le téléchargement de l'image officielle `neo4j:5.26-community`. Le graphe et la recommandation sont identiques aux valeurs d'Oracle, et toutes les suites ont été rejouées dans un nouveau projet neuf.
+
+| Message ou constat | Cause | Résolution |
+|---|---|---|
+| `ORA-00937`, étape 26 | Requête de totaux mal écrite | Corrigée ; `reprendre` repart de l'étape 26 |
+| `mongos` en mauvaise santé au premier démarrage | Le mode d'emploi attendait un cluster pas encore initialisé | Commande corrigée |
+| `all predefined address pools have been fully subnetted` | Trop de réseaux Docker d'essai | Réseau de l'essai `coop-coeur` retiré ; conteneur et volume gardés |
+
+**Disponible, mais pas validé ensemble :** `clients_avec_commandes.json` de Yasmine, vérifié mais non importé dans MongoDB.
 
 **Restant à fournir :** CAP/PACELC, justification de la clé de sharding et texte L6-L7 (Amine) ; captures C1 à C9 complètes et assemblage du rapport (Yasmine) ; relecture de l'ADR-02 et de A5 (Ruben) ; journaux, déclarations IA et revue croisée (tous).
 

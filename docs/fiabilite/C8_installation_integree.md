@@ -1,6 +1,6 @@
 # C8 : installation intégrée sur une base neuve
 
-**Statut au 24/12/2026.** Le schéma de Ruben, le chargement de Yasmine, C1 à C7, l'index, la vue matérialisée, les fragments de site et les collections MongoDB d'Amine s'installent et ont été testés **ensemble**, dans un environnement neuf. **Neo4j, livré par Amine le 24/12 à 15 h 38, n'est pas encore dans l'installation commune.** **C8 n'est pas close.** Il manque des livrables et la revue croisée ; les conditions sont en [section 10](#10-conditions-pour-clore-c8).
+**Statut au 24/12/2026.** Tout ce qui s'exécute dans les contributions reçues s'installe et a été testé **ensemble**, dans un environnement neuf : schéma de Ruben, chargement de Yasmine, C1 à C7, index, vue matérialisée, fragments de site, MongoDB et Neo4j d'Amine. **C8 n'est pas close.** Il manque des livrables et la revue croisée ; les conditions sont en [section 10](#10-conditions-pour-clore-c8).
 
 Procédure pas à pas : [docker/integration](../../docker/integration/README.md).
 
@@ -40,10 +40,12 @@ Un seul lanceur, [`installer.sh`](../../scripts/installation/installer.sh), exé
 | 23 | L6 : comptes et fragments de site | admin | Refus si un des trois comptes existe : le script d'Amine commence par les supprimer |
 | 24 | L6 : clients par site | admin | Après 23 |
 | 25 | L6 : liens et vue globale | propriétaire | Après 24 |
-| 26 | L6, L7 : exports pour MongoDB | propriétaire | Dernière lecture des données |
+| 26 | L6, L7 : exports pour MongoDB et Neo4j | propriétaire | Dernière lecture des données |
 | 27 | Vérification finale | les deux | |
 
 **Ensuite, MongoDB**, avec trois commandes séparées : le cluster est un autre service. `mongo-charger` réutilise `01_creer_collections.js`, importe les exports, attend la répartition et compare les nombres de documents.
+
+**Puis Neo4j**, avec deux commandes. `installer_neo4j.sh` réutilise `01_charger_graphe.cypher`, refuse une base déjà remplie et compare le graphe aux totaux d'Oracle.
 
 **Privilèges ajoutés.** `COOP` reçoit `CREATE DATABASE LINK` et `CREATE VIEW` par le script d'Amine ; `CREATE MATERIALIZED VIEW` est contrôlé avant de commencer. Les comptes de site n'ont que `CREATE SESSION` et `CREATE TABLE`.
 
@@ -136,9 +138,26 @@ La [première trace de reprise](../preuves/ahmed/c8/oracle26ai_interruption_et_r
 
 ## 5. Résultats
 
-### Installation complète, le 24/12/2026
+### Installation complète avec Neo4j, le 24/12/2026
 
-Projet neuf `coop-commun-b`, Oracle 26ai Free 23.26.4 et MongoDB 8.0.
+Projet neuf `coop-commun-d`, Oracle 26ai Free 23.26.4, MongoDB 8.0 et Neo4j 5.26 Community (`sha256:1d8d1846…`). C'est la version de référence.
+
+| Vérification | Observé | Preuve |
+|---|---|---|
+| 27 étapes Oracle | 87 s, toutes réussies | [C8_22](../preuves/ahmed/c8/C8_22_installation_avec_neo4j.png) |
+| Neo4j : graphe | 20 472 personnes, 22 857 paniers, 340 340 achats, identiques à Oracle ; aucune coordonnée | [C8_23](../preuves/ahmed/c8/C8_23_neo4j.png) |
+| Neo4j : recommandation d'Amine | Cinq paniers, 0 différence avec la même question posée en SQL | même capture |
+| MongoDB | Chargement et mesures réussis | [trace](../preuves/ahmed/c8/C8_24_mongodb.txt) |
+| Accès, secrets, index, usage réel, panne de Laval | Tout est passé | [trace](../preuves/ahmed/c8/C8_24_integration.txt) |
+| C1 à C7, A5, A6, vérification et relance | Toutes les suites passées | [trace](../preuves/ahmed/c8/C8_24_toutes_les_suites.txt) |
+
+Le volume visible au début de C8_22 venait d'être créé, vide, par un premier démarrage que Docker avait refusé faute de sous-réseau libre. L'installeur vérifie de toute façon que le schéma est vide.
+
+Un essai précédent (`coop-commun-c`) avait échoué à l'étape 26 sur une erreur de ma requête de totaux (`ORA-00937`). Après correction, `reprendre` est reparti de l'étape 26 et a terminé l'installation.
+
+### Première installation complète, sans Neo4j, le 24/12/2026
+
+Projet neuf `coop-commun-b`, Oracle 26ai Free 23.26.4 et MongoDB 8.0. Mêmes contrôles, avec toutes les captures.
 
 | Vérification | Observé | Preuve |
 |---|---|---|
@@ -160,7 +179,7 @@ Projet neuf `coop-commun-b`, Oracle 26ai Free 23.26.4 et MongoDB 8.0.
 
 ### Interactions vérifiées
 
-- **C7 ne suit pas les copies.** La vue matérialisée, les fragments, la vue globale et MongoDB contiennent tous les sites sans filtre. Leur protection est l'absence de droit, contrôlée à chaque vérification.
+- **C7 ne suit pas les copies.** La vue matérialisée, les fragments, la vue globale, MongoDB et Neo4j contiennent tous les sites sans filtre. Leur protection est l'absence de droit, contrôlée à chaque vérification.
 - **Les commandes groupées ne changent pas.** Elles écrivent dans la base centrale seule. Une commande sur trois sites n'apparaît ni dans les fragments ni dans la vue matérialisée. Elle réussit même quand `SITE_LAVAL` est verrouillé.
 - **La vue matérialisée devient « à recompiler »** dès qu'une commande est écrite. C'est normal, mais mes contrôles « aucun objet invalide » échouaient à tort : ils ignorent maintenant cet état, et lui seul.
 - **La distribution est simulée** par trois schémas d'une même base. Aucune transaction distribuée n'est démontrée.
@@ -205,7 +224,7 @@ Branches fusionnées dans `feat/Fiabilité&sécurité` le 24/12/2026, historique
 | L6 distribution, Amine | Fragments, liens, panne | Six captures | Étapes 23 à 25 | Pas de texte pour le rapport |
 | L6 MongoDB, Amine | Trois clés de sharding comparées, panne d'un shard | Quatre captures | `mongo-charger` | **Clé retenue et justification non écrites ; CAP/PACELC absent** |
 | L7 catalogue, Amine | Recherche de paniers dans MongoDB | Une capture | `mongo-charger` | - |
-| L7 recommandation, Amine | Graphe Neo4j, chargement, requête | Deux captures | **Non intégré** : export et résultat vérifiés, moteur non lancé ici | Image `neo4j:5.26-community` absente du poste ; à ajouter à `docker/integration` |
+| L7 recommandation, Amine | Graphe Neo4j, chargement, requête | Deux captures | `installer_neo4j.sh` | - |
 | L8 | ADR-01, ADR-02 | Citées dans chaque ADR | - | ADR-02 proposé, à relire avec Ruben |
 | Rapport, journal, IA | Sections L3, L4, L5 sécurité et C8 en LaTeX ; journaux d'Ahmed | - | - | Autres sections, journaux et déclarations IA des autres membres |
 
@@ -221,7 +240,7 @@ Les cases cochées du README n'ont pas été prises comme preuves : ce tableau v
 | C5 | [annulations](C5_erreurs_et_annulations.md) | `tests/validation/c5/` | `c5/` | Validé 26ai et 11g | Pas de procédure d'annulation métier |
 | C6 | [droits](C6_droits_acces.md) | `tests/validation/c6/` | `c6/` | Validé 26ai et 11g | Profils à valider par l'équipe |
 | C7 | [sécurité par ligne](C7_securite_par_ligne.md) | `tests/validation/c7/` | `c7/` | Validé 26ai | Indisponible sur 11g XE |
-| C8 | ce document | `tests/integration/` | `c8/` | Validé 26ai et MongoDB 8 pour les contributions du 24/12 | Projet incomplet, voir sections 6 et 10 |
+| C8 | ce document | `tests/integration/` | `c8/` | Validé avec Oracle 26ai, MongoDB 8 et Neo4j 5.26 pour les contributions du 24/12 | Projet incomplet, voir sections 6 et 10 |
 
 ## 8. Limites
 
@@ -230,7 +249,8 @@ Les cases cochées du README n'ont pas été prises comme preuves : ce tableau v
 - La reprise suppose qu'un seul installeur est lancé à la fois, et que les sessions de l'installeur interrompu sont terminées.
 - Le propriétaire et les administrateurs ne sont pas filtrés par C7.
 - Les fragments et la vue matérialisée sont des copies datées. Aucune actualisation n'est programmée, et aucune procédure n'actualise les fragments : le script d'Amine les supprime et les recrée.
-- Le cluster MongoDB n'a pas d'authentification, comme celui du kit. Ses documents contiennent `id_personne`, un pseudonyme.
+- Ni le cluster MongoDB ni Neo4j n'ont d'authentification : usage local seulement. Ils contiennent `id_personne`, un pseudonyme. Dans Neo4j, il est relié aux achats de chacun.
+- `id_personne` change à chaque installation : le client de la recommandation n'a donc pas toujours le même numéro, mais les cinq paniers sont les mêmes.
 - Le périmètre complet impose le propriétaire `COOP` et la base `FREEPDB1`.
 
 ## 9. À transmettre
@@ -248,10 +268,9 @@ Les cases cochées du README n'ont pas été prises comme preuves : ce tableau v
 ## 10. Conditions pour clore C8
 
 1. Recevoir d'Amine le classement CAP/PACELC et la justification de la clé de sharding.
-2. Ajouter Neo4j à `docker/integration`, avec son chargement et son contrôle, puis le tester avec le reste.
-3. Fusionner les dernières contributions dans `main`, après revue par un autre membre.
-4. Rejouer, depuis cette version de `main` et sur des volumes neufs, l'installation Oracle, MongoDB et Neo4j, puis toutes les suites.
-5. Faire relancer l'installation par un autre membre, sur un autre ordinateur.
-6. Compiler le rapport complet et vérifier ses renvois.
+2. Fusionner les dernières contributions dans `main`, après revue par un autre membre.
+3. Rejouer, depuis cette version de `main` et sur des volumes neufs, l'installation Oracle, MongoDB et Neo4j, puis toutes les suites.
+4. Faire relancer l'installation par un autre membre, sur un autre ordinateur.
+5. Compiler le rapport complet et vérifier ses renvois.
 
-La condition 5 compte : l'installation n'a été exécutée que sur un seul poste.
+La condition 4 compte : l'installation n'a été exécutée que sur un seul poste.

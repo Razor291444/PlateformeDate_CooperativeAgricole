@@ -31,7 +31,7 @@ L'ADR-02 est une proposition : les appréciations marquées d'un astérisque ne 
 
 Les captures sont des images de fenêtres réelles, sans retouche ; seule la marge vide a été rognée. Les profils et les données visibles par chaque rôle C6, ainsi que le mécanisme retenu pour C7, sont une proposition, à valider par l'équipe. Les passages du rapport sont des propositions : Ahmed doit les relire et se les approprier.
 
-Pendant l'intégration du 24/12/2026, l'assistant s'est trompé trois fois, et les essais l'ont montré. Il envoyait d'avance les trois mots de passe demandés par le script d'Amine : SQL\*Plus n'en gardait qu'un, et l'étape 23 a échoué (`ORA-01741`). En retirant un mot de passe de la ligne de commande, il a ajouté une ligne vide qui faisait échouer à tort les tests C4 à C7. Enfin, ses contrôles prenaient l'état normal de la vue matérialisée pour une erreur. Les trois points sont corrigés et toutes les suites ont été rejouées.
+Pendant l'intégration du 24/12/2026, l'assistant s'est trompé trois fois, et les essais l'ont montré. Il envoyait d'avance les trois mots de passe demandés par le script d'Amine : SQL\*Plus n'en gardait qu'un, et l'étape 23 a échoué (`ORA-01741`). En retirant un mot de passe de la ligne de commande, il a ajouté une ligne vide qui faisait échouer à tort les tests C4 à C7. Enfin, ses contrôles prenaient l'état normal de la vue matérialisée pour une erreur. Les trois points sont corrigés et toutes les suites ont été rejouées. L'ajout de Neo4j a révélé deux autres erreurs de l'assistant, une requête de totaux refusée par Oracle et une commande de démarrage de MongoDB qui échouait la première fois, corrigées aussi avant l'essai de référence.
 
 A5 et A6 ont leur propre déclaration, dans `docs/journal/`.
 

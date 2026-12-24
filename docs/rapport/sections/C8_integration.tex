@@ -7,7 +7,7 @@
 \section{Installation intégrée}
 \label{sec:c8-integration}
 
-Une commande installe dans une base Oracle 26ai neuve les contributions des quatre membres : 27~étapes, 126~secondes, arrêt à la première erreur (fig.~\ref{fig:c8-installation}). Trois autres commandes démarrent, initialisent et chargent le cluster MongoDB. Les démonstrations, comme la panne d'un site, ne sont jamais lancées par l'installation.
+Une commande installe dans une base Oracle 26ai neuve les contributions des quatre membres : 27~étapes, 87~secondes, arrêt à la première erreur (fig.~\ref{fig:c8-installation}). Quelques commandes de plus chargent MongoDB et Neo4j. Les démonstrations, comme la panne d'un site, ne sont jamais lancées par l'installation.
 
 \begin{table}[htbp]
   \centering\small
@@ -23,12 +23,13 @@ Une commande installe dans une base Oracle 26ai neuve les contributions des quat
     Index et vue matérialisée (Amine) & Plan du contrôle de capacité ; égalité & Index utilisé ; 78~lignes identiques \\
     Fragments, liens, vue globale (Amine) & Vue globale comparée à la base centrale, deux sens & 0~manquante, 0~en trop, 0~doublon (fig.~\ref{fig:c8-copies}) \\
     Collections MongoDB (Amine) & Totaux par site et statut comparés à Oracle & 0~différence sur quatre collections (fig.~\ref{fig:c8-mongodb}) \\
+    Graphe Neo4j (Amine) & Même recommandation posée en SQL & 340\,340~achats, cinq paniers identiques (fig.~\ref{fig:c8-neo4j}) \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
 \paragraph{Des copies fermées par défaut.}
-La sécurité par ligne ne suit pas les copies. Nous vérifions donc que personne n'y a accès : les six comptes métier sont refusés sur la vue matérialisée, la vue globale, les liens et les tables des trois sites (fig.~\ref{fig:c8-acces}). Chaque compte technique de site ne lit que ses propres fragments. Le cluster MongoDB n'a pas d'authentification, comme celui du kit : il doit rester sur un poste local.
+La sécurité par ligne ne suit pas les copies. Nous vérifions donc que personne n'y a accès : les six comptes métier sont refusés sur la vue matérialisée, la vue globale, les liens et les tables des trois sites (fig.~\ref{fig:c8-acces}). Chaque compte technique de site ne lit que ses propres fragments. MongoDB et Neo4j n'ont pas d'authentification dans notre configuration : ils doivent rester sur un poste local.
 
 \paragraph{Des copies datées.}
 Une réservation groupée s'écrit dans la base centrale seulement. Après une commande sur trois sites, la vue globale et la vue matérialisée gardent les anciens chiffres (fig.~\ref{fig:c8-metier}). Rien ne met les fragments à jour automatiquement.
@@ -37,4 +38,4 @@ Une réservation groupée s'écrit dans la base centrale seulement. Après une c
 Les trois sites sont trois schémas de la même base, reliés par des liens, comme le demande le sujet : ce ne sont pas trois serveurs. Quand Laval est verrouillé, Angers et Le Mans restent lisibles un par un, mais la vue globale échoue. Les commandes groupées continuent, y compris pour Laval, car elles ne passent pas par les fragments (fig.~\ref{fig:c8-panne}).
 
 \paragraph{Relance et état d'avancement.}
-Une installation terminée refuse d'être relancée. Après une coupure, elle reprend si c'est sans risque ; sinon elle demande une base neuve et n'efface rien. \textbf{C8 n'est pas close :} il manque le classement CAP/PACELC et la revue croisée, et Neo4j, livré en dernier, n'est pas encore dans l'installation commune. Tout sera rejoué avec les dernières contributions.
+Une installation terminée refuse d'être relancée. Après une coupure, elle reprend si c'est sans risque ; sinon elle demande une base neuve et n'efface rien. \textbf{C8 n'est pas close :} il manque le classement CAP/PACELC, la revue croisée et un essai sur un autre ordinateur. Tout sera rejoué avec les dernières contributions.
