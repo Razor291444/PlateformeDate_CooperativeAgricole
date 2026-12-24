@@ -1,0 +1,34 @@
+% L5, sécurité : tâches C6 et C7 (Ahmed Moubarak LAHLYAL)
+% Section à inclure depuis docs/rapport/ :  \input{sections/L5_securite}
+% et, dans les annexes :                    \input{sections/L5_securite_annexes}
+% La partie performance de L5 est rédigée par Amine (passage_rapport_L5_performance.md).
+% Sources : docs/fiabilite/C6_droits_acces.md, C7_securite_par_ligne.md et leurs passages.
+
+\section{Sécurité : droits et protection par ligne}
+\label{sec:l5-securite}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Ce que voit et peut faire chaque profil}
+  \label{tab:l5-profils}
+  \smallskip
+  \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Profil & Voit & Ne voit pas & Peut écrire \\
+    \midrule
+    Analyste & Ventes agrégées, disponibilités & Tout client, le journal & Non \\
+    Agent de site & Commandes et paniers de son site, nom du client & Les autres sites, les coordonnées, le journal & Non \\
+    Opérateur & Disponibilités, commandes et noms, tous sites & Les coordonnées, le journal & Seulement par le package \\
+    Auditeur & Journal d'audit & Les clients, les ventes & Non \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Rôles et vues (C6).}
+Aucun rôle n'a de droit sur une table. Chacun passe par des vues en lecture seule, qui n'exposent que les colonnes utiles. Avec la même requête, les agents d'Angers et de Laval obtiennent des lignes différentes (fig.~\ref{fig:c6-restriction}). L'agent de site n'a pas le package, qui réserve sur plusieurs sites. Les droits réels, lus dans le dictionnaire Oracle, correspondent à notre matrice : 13~droits, aucun écart (tableau~\ref{tab:l5-matrice} et fig.~\ref{fig:c6-droits}, en annexe).
+
+\paragraph{Sécurité par ligne (C7).}
+Un droit donné par erreur sur une table contournerait les vues. Nous avons donc ajouté une deuxième barrière : Oracle filtre la table elle-même, quel que soit le chemin. Pour le prouver, l'agent d'Angers a reçu exprès des droits complets sur les commandes. Sans la protection, il lit les 4~commandes d'essai de tous les sites, et les coordonnées des clients. Avec elle, il ne voit que sa commande, et les coordonnées sont vides (fig.~\ref{fig:c7-effet}). Les autres mécanismes proposés par le sujet n'étaient pas nécessaires : l'audit unifié trace un accès sans l'empêcher.
+
+\paragraph{Limites.}
+Le propriétaire du schéma et les administrateurs ne sont pas filtrés. La sécurité par ligne n'existe pas dans Oracle 11g~XE. Surtout, \textbf{elle ne protège pas une copie des données} : la vue matérialisée, les fragments de site et les collections MongoDB lui échappent. Nous le traitons en section~\ref{sec:c8-integration}. Les quatre profils restent à valider par l'équipe.

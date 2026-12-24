@@ -39,7 +39,7 @@ Oracle 26ai (23.26.4), conteneur local, 23/12/2026. M1 à M3 : données synthét
 - **M2. Verrou gardé par l'autre session.** Le code fixe `WAIT 10` ; la tentative mesurée a duré 10,0 s, puis `ORA-20108`, sans réservation partielle [P2].
 - **M3. Erreur provoquée à la deuxième insertion** (`executer_c5.sh tout`). Un groupe, une commande et une trace étaient déjà écrits ; après l'erreur, le contenu est identique à celui d'avant. Une commande écrite plus tôt par l'appelant est conservée [P3].
 - **M4. Base complète, comptes métier du projet** (`executer_c8.sh metier`). Le panier historique 530 a 75 places confirmées pour 72 : un groupe qui le contient est refusé en entier. Un groupe d'essai sur trois sites est accepté [P4].
-- **M5. Somme des places d'un panier** (mesure d'Amine, branche `l5-performance`, non fusionnée ici) : lectures logiques (`Buffers`) : 2 266 avant l'index, 3 après ; temps du plan (`A-Time`) : 0,20 s avant, 0,01 s après. Ce n'est pas le temps total affiché par SQL\*Plus [P5].
+- **M5. Somme des places d'un panier** (mesure d'Amine, branche `l5-performance`) : lectures logiques (`Buffers`) : 2 266 avant l'index, 3 après ; temps du plan (`A-Time`) : 0,20 s avant, 0,01 s après. Ce n'est pas le temps total affiché par SQL\*Plus [P5].
 
 ## 5. Décision
 

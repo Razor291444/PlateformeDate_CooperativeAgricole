@@ -1,0 +1,40 @@
+% L4 : fiabilité, tâches C1 à C5 (Ahmed Moubarak LAHLYAL)
+% Section à inclure depuis docs/rapport/ :  \input{sections/L4_fiabilite}
+% et, dans les annexes :                    \input{sections/L4_fiabilite_annexes}
+% Paquets : graphicx, adjustbox, booktabs, tabularx. Voir docs/rapport/README.md.
+% Sources : docs/fiabilite/C1_C2_..., C3_..., C4_..., C5_... et leurs passages.
+
+\section{Fiabilité : transactions et concurrence}
+\label{sec:l4-fiabilite}
+
+Une réservation groupée engage plusieurs paniers, souvent sur plusieurs sites. Elle doit réussir en entier ou ne rien laisser, même quand deux personnes réservent en même temps. Les tâches C1 à C5 ci-dessous sont distinctes des valeurs de contrôle C1 à C9 du chargement.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Fiabilité : décisions, essais et résultats (Oracle 26ai et 11g)}
+  \label{tab:l4-fiabilite}
+  \smallskip
+  \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Tâche & Décision & Essai & Résultat \\
+    \midrule
+    C1 & Journal d'audit écrit par un trigger, dans la transaction de la commande & Création, modifications, suppression, puis \texttt{ROLLBACK} & Une trace par opération ; aucune après annulation (fig.~\ref{fig:c1-audit}) \\
+    C2 & Un package crée tout le groupe ou rien ; l'appelant décide du \texttt{COMMIT} & Groupe sur trois sites ; panier trop plein & Accepté ; refusé en entier, \texttt{ORA-20107} \\
+    C3 & Refuser toute hausse au-dessus de la capacité, permettre les baisses & 31~paniers déjà sur-réservés, fournis avec les données & 31~annulations acceptées sur~31, contre~14 avant (fig.~\ref{fig:c3-historique}) \\
+    C4 & Verrouiller chaque panier avant de compter les places & Deux sessions, une dernière place & 6~places pour~5 sans verrou, 5~pour~5 avec (fig.~\ref{fig:c4-avant} et~\ref{fig:c4-apres}) \\
+    C5 & Revenir au point de sauvegarde à la moindre erreur & Erreur provoquée après la première écriture & Ni groupe, ni commande, ni trace (fig.~\ref{fig:c5-erreur}) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Triggers et audit (C1).}
+Deux triggers de Ruben contrôlent la date et la capacité. Nous ajoutons \texttt{TRG\_CMD\_AUDIT}, qui garde l'auteur, l'heure et les anciennes et nouvelles valeurs, sans nom ni coordonnées. Il écrit dans la même transaction : le journal décrit exactement les changements validés, mais pas les tentatives refusées.
+
+\paragraph{Commande groupée (C2, C5).}
+\texttt{PKG\_COMMANDE\_GROUPEE} pose un point de sauvegarde, verrouille les paniers par identifiant croissant, contrôle les places et les dates, puis écrit. En cas d'erreur, il annule son propre travail sans toucher à celui de l'appelant. L'annulation métier est différente : les commandes passent à \texttt{ANNULEE} et leur historique reste. Le package ne propose pas encore cette opération. Les raisons de ce choix sont dans l'ADR-02.
+
+\paragraph{Capacité et concurrence (C3, C4).}
+Le jeu fourni contient 31~paniers sur-réservés, soit 54~places en trop. Nous ne les avons ni corrigés ni masqués : ils peuvent seulement diminuer. Sans verrou, deux sessions lisent la même dernière place et la vendent deux fois. Avec notre package, la seconde attend, relit le total et reçoit un refus. L'attente est limitée à 10~secondes (\texttt{ORA-20108}). Le trigger de capacité protège aussi une écriture directe.
+
+\paragraph{Limites.}
+L'essai porte sur deux sessions : ce n'est pas un test de charge. Tout se passe dans \textbf{une seule base centrale}. Ce n'est pas une transaction distribuée, même quand le groupe engage plusieurs sites.

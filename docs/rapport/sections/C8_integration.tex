@@ -1,0 +1,40 @@
+% C8 : installation intégrée (Ahmed Moubarak LAHLYAL)
+% Section à inclure depuis docs/rapport/ :  \input{sections/C8_integration}
+% et, dans les annexes :                    \input{sections/C8_integration_annexes}
+% Source : docs/fiabilite/C8_installation_integree.md. Statut au 24/12/2026 : à mettre
+% à jour après réception des dernières contributions.
+
+\section{Installation intégrée}
+\label{sec:c8-integration}
+
+Une commande installe dans une base Oracle 26ai neuve le travail des quatre membres : 27~étapes, 126~secondes, arrêt à la première erreur (fig.~\ref{fig:c8-installation}). Trois autres commandes démarrent, initialisent et chargent le cluster MongoDB. Les démonstrations, comme la panne d'un site, ne sont jamais lancées par l'installation.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Contributions installées et testées ensemble, le 24~décembre~2026}
+  \label{tab:c8-integration}
+  \smallskip
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Contribution & Contrôle après installation & Résultat \\
+    \midrule
+    Schéma (Ruben), chargement (Yasmine) & Fichiers et tables comparés ligne à ligne & 369\,745~commandes, 354~rejets, 0~différence \\
+    Fiabilité et sécurité (Ahmed) & Suites C1 à C7 relancées & Toutes réussies (fig.~\ref{fig:c8-suites}) \\
+    Index et vue matérialisée (Amine) & Plan du contrôle de capacité ; égalité & Index utilisé ; 78~lignes identiques \\
+    Fragments, liens, vue globale (Amine) & Vue globale comparée à la base centrale, deux sens & 0~manquante, 0~en trop, 0~doublon (fig.~\ref{fig:c8-copies}) \\
+    Collections MongoDB (Amine) & Totaux par site et statut comparés à Oracle & 0~différence sur quatre collections (fig.~\ref{fig:c8-mongodb}) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Des copies fermées par défaut.}
+La sécurité par ligne ne suit pas les copies. Nous vérifions donc que personne n'y a accès : les six comptes métier sont refusés sur la vue matérialisée, la vue globale, les liens et les tables des trois sites (fig.~\ref{fig:c8-acces}). Chaque compte technique de site ne lit que ses propres fragments. Le cluster MongoDB n'a pas d'authentification, comme celui du kit : il doit rester sur un poste local.
+
+\paragraph{Des copies datées.}
+Une réservation groupée s'écrit dans la base centrale seulement. Après une commande sur trois sites, la vue globale et la vue matérialisée gardent les anciens chiffres (fig.~\ref{fig:c8-metier}). Rien ne met les fragments à jour automatiquement.
+
+\paragraph{Une distribution simulée.}
+Les trois sites sont trois schémas de la même base, reliés par des liens, comme le demande le sujet : ce ne sont pas trois serveurs. Quand Laval est verrouillé, Angers et Le Mans restent lisibles un par un, mais la vue globale échoue. Les commandes groupées continuent, y compris pour Laval, car elles ne passent pas par les fragments (fig.~\ref{fig:c8-panne}).
+
+\paragraph{Relance et état d'avancement.}
+Une installation terminée refuse d'être relancée. Après une coupure, elle reprend si c'est sans risque ; sinon elle demande une base neuve et n'efface rien. \textbf{C8 n'est pas close :} il manque le classement CAP/PACELC, un second moteur NoSQL et la revue croisée. L'installation sera rejouée avec les dernières contributions.
