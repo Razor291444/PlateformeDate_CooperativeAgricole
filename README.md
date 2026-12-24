@@ -78,9 +78,9 @@ l’intégration. Livrables : **L4 et sécurité de L5**.
 Responsable des plans d’exécution, de la distribution, de MongoDB et
 des usages NoSQL. Livrables : **performance de L5, L6 et L7**.
 
-- [✅] **25/12 — D1 :** Sélectionner trois requêtes lentes avec Yasmine ; enregistrer les plans et les blocs lus avant optimisation.
-- [✅] **26/12 — D2 :** Tester les optimisations avec Ahmed et comparer les mesures avant/après à résultats identiques.
-- [✅] **26/12 — D3 :** Mettre en place une vue matérialisée ou un partitionnement et justifier le choix par une mesure.
+- [x] **25/12 — D1 :** Sélectionner trois requêtes lentes avec Yasmine ; enregistrer les plans et les blocs lus avant optimisation.
+- [x] **26/12 — D2 :** Tester les optimisations avec Ahmed et comparer les mesures avant/après à résultats identiques.
+- [x] **26/12 — D3 :** Mettre en place une vue matérialisée ou un partitionnement et justifier le choix par une mesure.
 - [x] **24/12 — D4 :** Définir avec Ruben les fragments par site, les liens et les vues globales ; vérifier la reconstruction.
 - [x] **26/12 — D5 :** Simuler la panne d’un site et sa restauration ; vérifier les données après reprise.
 - [x] **26/12 — D6 :** Créer une collection MongoDB shardée, comparer les clés candidates et justifier la clé retenue.
