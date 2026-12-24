@@ -15,6 +15,7 @@ Un assistant IA (Claude, d'Anthropic, via Claude Code) a été utilisé pour cet
 - pour C7 : comparaison des mécanismes proposés par le sujet, choix de la sécurité par ligne, scripts, tests, documentation et passage proposé pour le rapport ;
 - pour C8 : examen des branches, fusion de l'ADR de Ruben, lanceur d'installation, base neuve, tests, documentation, manifeste et passage proposé pour le rapport ;
 - pour l'ADR-02 : lecture des consignes, du code et des preuves, vérification de trois points dans la documentation Oracle, rédaction du texte et mise en page ;
+- pour l'intégration du 24/12/2026 : fusion des branches, extension de l'installeur aux parties d'Amine, contrôles des copies, tests d'ensemble, sections LaTeX L4, L5 sécurité et C8, documentation ;
 - captures C1 à C8 : l'assistant a lancé les commandes et photographié les fenêtres de terminal par script.
 
 **Défini par Ahmed**
@@ -29,6 +30,10 @@ Les fichiers de `docs/preuves/ahmed/` sont des sorties réelles, non retouchées
 L'ADR-02 est une proposition : les appréciations marquées d'un astérisque ne sont pas mesurées, et le seuil de réexamen comme la durée de conservation sont à valider. Ahmed doit le relire, puis Ruben.
 
 Les captures sont des images de fenêtres réelles, sans retouche ; seule la marge vide a été rognée. Les profils et les données visibles par chaque rôle C6, ainsi que le mécanisme retenu pour C7, sont une proposition, à valider par l'équipe. Les passages du rapport sont des propositions : Ahmed doit les relire et se les approprier.
+
+Pendant l'intégration du 24/12/2026, l'assistant s'est trompé trois fois, et les essais l'ont montré. Il envoyait d'avance les trois mots de passe demandés par le script d'Amine : SQL\*Plus n'en gardait qu'un, et l'étape 23 a échoué (`ORA-01741`). En retirant un mot de passe de la ligne de commande, il a ajouté une ligne vide qui faisait échouer à tort les tests C4 à C7. Enfin, ses contrôles prenaient l'état normal de la vue matérialisée pour une erreur. Les trois points sont corrigés et toutes les suites ont été rejouées.
+
+A5 et A6 ont leur propre déclaration, dans `docs/journal/`.
 
 Pour C3, les tests n'ont été faits qu'avec une seule session, et une limite connue sur `MERGE` est documentée.
 

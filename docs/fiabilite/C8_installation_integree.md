@@ -1,12 +1,12 @@
 # C8 : installation intégrée sur une base neuve
 
-**Statut au 23/12/2026.** L'installation est validée sur Oracle 26ai pour tout ce qui existe dans le dépôt : schéma de Ruben, chargement de Yasmine, C1 à C7. **C8 n'est pas terminée pour le projet entier** : la distribution, MongoDB, les usages NoSQL et l'optimisation n'ont pas encore été livrés (voir [Contributions](#6-contributions-examinées)).
+**Statut au 24/12/2026.** Tout ce que les quatre membres ont livré s'installe et a été testé **ensemble**, dans un environnement neuf : schéma de Ruben, chargement de Yasmine, C1 à C7, index, vue matérialisée, fragments de site et collections MongoDB d'Amine. **C8 n'est pas close.** Il manque des livrables et la revue croisée ; les conditions sont en [section 10](#10-conditions-pour-clore-c8).
 
 Procédure pas à pas : [docker/integration](../../docker/integration/README.md).
 
 ## 1. Principe
 
-Un seul lanceur, [`installer.sh`](../../scripts/installation/installer.sh), exécute 21 étapes dans l'ordre et s'arrête à la première erreur. Il lit aussi la sortie de chaque étape : SQL\*Plus peut rendre un code 0 malgré une erreur. L'avancement est gardé dans la table `ETAPE_INSTALLATION`.
+Un seul lanceur, [`installer.sh`](../../scripts/installation/installer.sh), exécute 27 étapes dans l'ordre et s'arrête à la première erreur. Il lit aussi la sortie de chaque étape : SQL\*Plus peut rendre un code 0 malgré une erreur. L'avancement est gardé dans la table `ETAPE_INSTALLATION`.
 
 | Code de retour | Sens |
 |---|---|
@@ -35,11 +35,27 @@ Un seul lanceur, [`installer.sh`](../../scripts/installation/installer.sh), exé
 | 13-18 | Six comptes métier | admin | Les rôles doivent exister |
 | 19 | Sites autorisés | propriétaire | Avant d'activer C7 |
 | 20 | C7 : activation des politiques | admin | En dernier : elles filtrent tout le reste |
-| 21 | Vérification finale | les deux | |
+| 21 | L5 : index `IX_CMD_PANIER_STATUT` | propriétaire | Instruction lue dans `06_places_apres.sql` d'Amine ; ses mesures ne sont pas lancées |
+| 22 | L5, L3 : vue matérialisée | propriétaire | Définition d'Amine, par le script A6 qui refuse un nom déjà pris. Installée une seule fois |
+| 23 | L6 : comptes et fragments de site | admin | Refus si un des trois comptes existe : le script d'Amine commence par les supprimer |
+| 24 | L6 : clients par site | admin | Après 23 |
+| 25 | L6 : liens et vue globale | propriétaire | Après 24 |
+| 26 | L6, L7 : exports pour MongoDB | propriétaire | Dernière lecture des données |
+| 27 | Vérification finale | les deux | |
+
+**Ensuite, MongoDB**, avec trois commandes séparées : le cluster est un autre service. `mongo-charger` réutilise `01_creer_collections.js`, importe les exports, attend la répartition et compare les nombres de documents.
+
+**Privilèges ajoutés.** `COOP` reçoit `CREATE DATABASE LINK` et `CREATE VIEW` par le script d'Amine ; `CREATE MATERIALIZED VIEW` est contrôlé avant de commencer. Les comptes de site n'ont que `CREATE SESSION` et `CREATE TABLE`.
 
 La reprise de chaque étape est décrite en [section 4](#4-relance-et-reprise).
 
-Ne sont **pas** lancés dans ce schéma : `00_compat_11g.sql` (réservé à 11g), les variantes non protégées de C4 et les démonstrations de `tests/`.
+Ne sont **pas** lancés par l'installation :
+
+- `00_compat_11g.sql`, réservé à 11g ;
+- les variantes non protégées de C4 et les démonstrations de `tests/` ;
+- les mesures avant/après d'Amine, dont certaines suppriment l'index ou la vue ;
+- la panne d'un site (`03_panne_site.sql`) ;
+- A5 : ses tables sont des copies de démonstration, créées puis retirées par `executer_a5.sh`.
 
 ## 3. Comptes et mots de passe
 
@@ -49,8 +65,11 @@ Ne sont **pas** lancés dans ce schéma : `00_compat_11g.sql` (réservé à 11g)
 | `OPERATEUR_COOP` | opérateur | les quatre |
 | `ANALYSTE_COOP` | analyste | les quatre, en statistiques |
 | `AUDITEUR_COOP` | auditeur | aucun, il ne lit que le journal |
+| `SITE_ANGERS`, `SITE_LAVAL`, `SITE_LEMANS` | comptes techniques, aucun rôle | leurs propres fragments seulement |
 
-Les mots de passe viennent de `.env`, avec au moins 12 caractères. Les comptes sont créés par l'outil de C6 : le mot de passe n'apparaît ni dans du SQL ni sur une ligne de commande. Les huit secrets ont été cherchés dans les journaux et les preuves : aucun n'a été trouvé.
+Les mots de passe viennent de `.env`, avec au moins 12 caractères. Les comptes sont créés par l'outil de C6 : le mot de passe n'apparaît ni dans du SQL ni sur une ligne de commande. Les dix secrets ont été cherchés dans les textes SQL gardés par Oracle, l'audit, les journaux et les exports : aucun n'a été trouvé.
+
+Les scripts de distribution écrivent, eux, le mot de passe entre guillemets dans un `CREATE USER` et un `CREATE DATABASE LINK`. L'installeur n'accepte donc pour ces trois comptes que des lettres et des chiffres, et répond aux invites de SQL\*Plus sans mettre de secret sur une ligne de commande.
 
 ## 4. Relance et reprise
 
@@ -77,7 +96,10 @@ Pour les rôles et les comptes, un nom identique ou un statut `DEBUT` ne prouve 
 | 13 à 18. Comptes | Reprise, si le nom n'existe pas | **Base neuve** |
 | 19. Sites | Reprise | Reprise : seules les lignes absentes sont ajoutées |
 | 20. Politiques | Reprise | Reprise : les politiques C7 de cette étape sont retirées, puis remises |
-| 21. Vérification | Reprise | Reprise : lecture seule |
+| 21, 24, 25, 26. Index, clients, liens, exports | Reprise | Reprise : `IF NOT EXISTS`, ou objets recréés |
+| 22. Vue matérialisée | Reprise, si elle n'existe pas | **Base neuve** |
+| 23. Comptes et fragments | Reprise, si aucun des trois noms n'existe | **Base neuve** |
+| 27. Vérification | Reprise | Reprise : lecture seule |
 
 **Cas d'un mot de passe refusé.** L'outil de C6 refuse avant de créer le compte, ou retire celui qu'il vient de créer après avoir vérifié son numéro interne. Le nom reste libre : la reprise est possible après correction.
 
@@ -106,11 +128,41 @@ Pour les rôles et les comptes, un nom identique ou un statut `DEBUT` ne prouve 
 | E. Installation terminée | Refus | Code 3 deux fois, état identique |
 | F. Étapes 1 et 5 tuées après leurs effets | Refus | Code 4 ; 369 745 commandes conservées |
 
-Les 77 contrôles sont passés. Preuves : [synthèse](../preuves/ahmed/c8/C8_07_reprise_refusee.png), [trace complète](../preuves/ahmed/c8/correctif_reprise_tests.txt), [installation normale avec le lanceur corrigé](../preuves/ahmed/c8/correctif_reprise_installation_normale.txt).
+Les 77 contrôles sont passés le 23/12. **Le 24/12, la suite a été rejouée avec l'installeur à 27 étapes : 82 contrôles passés** ([trace](../preuves/ahmed/c8/C8_17_reprise_nouvel_installeur.txt)), dont la reprise des étapes 21, 24, 25 et 26. Le refus à l'étape 23 a aussi été observé sur une vraie erreur de mise au point ([trace](../preuves/ahmed/c8/C8_17_refus_reel_etape_23.txt)). Preuves du 23/12 : [synthèse](../preuves/ahmed/c8/C8_07_reprise_refusee.png), [trace complète](../preuves/ahmed/c8/correctif_reprise_tests.txt), [installation normale avec le lanceur corrigé](../preuves/ahmed/c8/correctif_reprise_installation_normale.txt).
 
 La [première trace de reprise](../preuves/ahmed/c8/oracle26ai_interruption_et_reprise.txt) reste valable, mais elle ne couvrait ni les rôles ni les comptes créés partiellement : la documentation les présentait à tort comme toujours reprenables.
 
+**Ancienne installation.** Une base installée par le lanceur à 21 étapes est reconnue et laissée telle quelle : pour l'ensemble complet, utiliser une base neuve.
+
 ## 5. Résultats
+
+### Installation complète, le 24/12/2026
+
+Projet neuf `coop-commun-b`, Oracle 26ai Free 23.26.4 et MongoDB 8.0.
+
+| Vérification | Observé | Preuve |
+|---|---|---|
+| 27 étapes, base neuve | 126 s, toutes réussies | [C8_08](../preuves/ahmed/c8/C8_08_installation_complete.png) |
+| Copies : droits, liens, contraintes, contenu | 17 contrôles, 0 écart | [C8_09](../preuves/ahmed/c8/C8_09_copies_et_distribution.png) |
+| Vue globale et `COMMANDE` | 369 745 lignes et numéros distincts ; 0 manquante, 0 en trop, 0 mal placée | même trace |
+| Accès aux copies | Six comptes métier refusés ; chaque site limité à ses fragments | [C8_10](../preuves/ahmed/c8/C8_10_acces_aux_copies.png) |
+| Usage réel | Réservation sur trois sites, groupes impossibles refusés, données identiques après nettoyage | [C8_12](../preuves/ahmed/c8/C8_12_metier_et_copies.png) |
+| Panne de Laval | Laval et vue globale en erreur, puis reprise à 0 différence | [C8_11](../preuves/ahmed/c8/C8_11_panne_de_laval.png) |
+| MongoDB | Quatre collections, totaux identiques à Oracle ; mesures d'Amine relancées | [C8_13](../preuves/ahmed/c8/C8_13_mongodb_mesures.png), [après redémarrage](../preuves/ahmed/c8/C8_13_mongodb_apres_redemarrage.txt) |
+| C1 à C7, A5, A6, puis vérification et relance | Toutes les suites passées | [C8_14](../preuves/ahmed/c8/C8_14_toutes_les_suites.png) |
+| Requêtes optimisées d'Amine | 354 rejets ; 109 349 commandes, 0 différence ; index utilisé | [requêtes](../preuves/ahmed/c8/C8_16_requetes_optimisees_amine.txt), [index et secrets](../preuves/ahmed/c8/C8_16_index_et_secrets.txt) |
+| Exports de Yasmine | Trois CSV et 20 472 documents conformes | [trace](../preuves/ahmed/c8/C8_18_exports_yasmine.txt) |
+
+**Arrêt brutal.** Docker s'est arrêté pendant une première série de tests. Après redémarrage, les données étaient intactes, et les objets A5 restés en place ont été retirés par leur propre nettoyage ([trace](../preuves/ahmed/c8/C8_15_nettoyage_a5_apres_arret_docker.txt)). Toutes les suites ont ensuite été rejouées en entier.
+
+### Interactions vérifiées
+
+- **C7 ne suit pas les copies.** La vue matérialisée, les fragments, la vue globale et MongoDB contiennent tous les sites sans filtre. Leur protection est l'absence de droit, contrôlée à chaque vérification.
+- **Les commandes groupées ne changent pas.** Elles écrivent dans la base centrale seule. Une commande sur trois sites n'apparaît ni dans les fragments ni dans la vue matérialisée. Elle réussit même quand `SITE_LAVAL` est verrouillé.
+- **La vue matérialisée devient « à recompiler »** dès qu'une commande est écrite. C'est normal, mais mes contrôles « aucun objet invalide » échouaient à tort : ils ignorent maintenant cet état, et lui seul.
+- **La distribution est simulée** par trois schémas d'une même base. Aucune transaction distribuée n'est démontrée.
+
+### Première installation, le 23/12/2026 (21 étapes, sans L5 à L7)
 
 | Vérification | Attendu | Observé | Preuve |
 |---|---|---|---|
@@ -134,29 +186,26 @@ L'installation photographiée précède un seul changement du lanceur : le contr
 
 **Différences avec `storage-data`** : les données sont les mêmes (même empreinte). `storage-data` contient C1 à C3, mais ni les rôles C6 ni les politiques C7 dans `COOP`.
 
-## 6. Contributions examinées
+## 6. Contributions intégrées
 
-État des branches distantes au 23/12/2026.
+Branches fusionnées dans `feat/Fiabilité&sécurité` le 24/12/2026, historique et auteurs conservés : `main` (`8fe9893`), `Yasmine-Branch` (`5a50b38`), `l6-distribution` (`f9fc450`, qui contient les commits d'Amine de `l5-performance`).
 
-| Contribution | Branche et SHA | Fichiers disponibles | Dépendances | Intégration | Validation |
-|---|---|---|---|---|---|
-| Ruben : L1, schéma | `main` `cf92f81` | MCD, modèle, dictionnaire, DDL | - | Étape 1 | Oui |
-| Ruben : ADR-01 | `feat/architectureSQL` `782ed6f` | ADR en Markdown et PDF | - | Fusionné, auteur conservé | Document, non exécutable |
-| Yasmine : L2 | `Yasmine-Branch` `d258f05` | Staging, chargement, C1 à C9, dix requêtes, rejets | Schéma | Étapes 2 à 6 | Oui |
-| Ahmed : C1 à C7 | `feat/Fiabilité&sécurité` | Scripts, tests, preuves | Schéma et données | Étapes 7 à 20 | Oui |
-| `l5-performance` | `f15f74c` | Aucun fichier de performance : identique à mon commit C3 | - | Rien à intégrer | - |
+| Livrable | Fichiers | Preuves de l'auteur | Intégration | Reste à confirmer |
+|---|---|---|---|---|
+| L1, Ruben | Règles, MCD, schéma | CI | Étape 1 | - |
+| L2, Yasmine | Chargement, contrôles C1 à C9, dix requêtes | 18 images et la connexion dans `docs/screens` | Étapes 2 à 6 | Requête et résultat sont dans deux images séparées ; le sujet les demande ensemble, avec la connexion |
+| L2, exports de Yasmine | Trois CSV par site, un JSON de clients | - | Contenu vérifié, non importé | `commandes_denormalized.json`, cité par le script, n'est pas dans le dépôt. Le JSON contient des courriels |
+| L3, A5 et A6 | Fichier à plat, 3NF, vue matérialisée | `docs/preuves/a5`, `a6` | A6 : étape 22. A5 : validée à part | Relecture par Ruben, Yasmine et Amine |
+| L4, C1 à C5 | Triggers, package, tests | `docs/preuves/ahmed` | Étapes 7 et 8 | Relecture par un autre membre |
+| L5 performance, Amine | Trois requêtes, un index, une vue | Onze captures avant/après | Étapes 21 et 22 | - |
+| L5 sécurité, C6 et C7 | Rôles, vues, politiques | `docs/preuves/ahmed` | Étapes 9 à 20 | Profils à valider par l'équipe |
+| L6 distribution, Amine | Fragments, liens, panne | Six captures | Étapes 23 à 25 | Pas de texte pour le rapport |
+| L6 MongoDB, Amine | Trois clés de sharding comparées | Deux captures | `mongo-charger` | **Clé retenue et justification non écrites ; CAP/PACELC absent** |
+| L7, Amine | Un usage : catalogue de paniers dans MongoDB | Une capture | `mongo-charger` | **Le sujet demande au moins deux moteurs** |
+| L8 | ADR-01, ADR-02 | Citées dans chaque ADR | - | ADR-02 proposé, à relire avec Ruben |
+| Rapport, journal, IA | Sections L3, L4, L5 sécurité et C8 en LaTeX ; journaux d'Ahmed | - | - | Autres sections, journaux et déclarations IA des autres membres |
 
-**Absent du dépôt** (non réalisé ici, non simulé) :
-
-| Responsable | Manque |
-|---|---|
-| Ruben | Fichier à plat et scripts de normalisation (A5), dénormalisation (A6), relecture de l'[ADR-02](../adr/ADR-02-commandes-groupees.md) |
-| Yasmine | Neuf captures C1 à C9, exports NoSQL, rapport assemblé |
-| Amine | Performance (D1 à D3), distribution et panne d'un site (D4, D5), collection MongoDB shardée (D6), deux usages NoSQL (D7), CAP/PACELC (D8) |
-| Ahmed | Validation de l'ADR-02 (proposé le 24/12/2026), relecture et version finale de sa partie du rapport |
-| Équipe | Journal de bord, rapport, revue croisée |
-
-Le cluster MongoDB de `storage-data` démarre, mais ne contient aucune donnée du projet. La réservation multi-sites se fait dans **une seule base centrale** : ce n'est pas une transaction distribuée.
+Les cases cochées du README n'ont pas été prises comme preuves : ce tableau vient des fichiers et des essais.
 
 ## 7. Récapitulatif C1 à C8
 
@@ -168,7 +217,7 @@ Le cluster MongoDB de `storage-data` démarre, mais ne contient aucune donnée d
 | C5 | [annulations](C5_erreurs_et_annulations.md) | `tests/validation/c5/` | `c5/` | Validé 26ai et 11g | Pas de procédure d'annulation métier |
 | C6 | [droits](C6_droits_acces.md) | `tests/validation/c6/` | `c6/` | Validé 26ai et 11g | Profils à valider par l'équipe |
 | C7 | [sécurité par ligne](C7_securite_par_ligne.md) | `tests/validation/c7/` | `c7/` | Validé 26ai | Indisponible sur 11g XE |
-| C8 | ce document | `tests/integration/` | `c8/` | Validé 26ai pour le périmètre présent | Projet incomplet, voir section 6 |
+| C8 | ce document | `tests/integration/` | `c8/` | Validé 26ai et MongoDB 8 pour les contributions du 24/12 | Projet incomplet, voir sections 6 et 10 |
 
 ## 8. Limites
 
@@ -176,11 +225,29 @@ Le cluster MongoDB de `storage-data` démarre, mais ne contient aucune donnée d
 - L'installation a été exécutée sur un seul ordinateur, sous Windows avec Docker Desktop.
 - La reprise suppose qu'un seul installeur est lancé à la fois, et que les sessions de l'installeur interrompu sont terminées.
 - Le propriétaire et les administrateurs ne sont pas filtrés par C7.
-- Il n'y a aujourd'hui ni vue matérialisée ni lien de base. Ceux d'Amine devront être revus : C7 ne protège pas une copie des données.
+- Les fragments et la vue matérialisée sont des copies datées. Aucune actualisation n'est programmée, et aucune procédure n'actualise les fragments : le script d'Amine les supprime et les recrée.
+- Le cluster MongoDB n'a pas d'authentification, comme celui du kit. Ses documents contiennent `id_personne`, un pseudonyme.
+- Le périmètre complet impose le propriétaire `COOP` et la base `FREEPDB1`.
 
 ## 9. À transmettre
 
 - **Yasmine.** Dans `02_audit_rejets.sql` et `04_verify.sql`, les titres `PROMPT --- … ---` finissent par un tiret. SQL\*Plus le lit comme une suite de ligne et avale le début de la requête suivante : 29 et 13 messages d'erreur, sans code d'échec. Il suffit de retirer ces tirets. Le lanceur le fait sur une copie temporaire ; les fichiers ne sont pas modifiés.
 - **Yasmine.** L'audit des rejets a pris 365 s lors d'un essai, contre 3 s avec un index sur `STG_PANIERS(id_panier)`, à résultats identiques. Le lanceur pose cet index, puis le retire.
 - **Ruben.** `TRG_PANIER_GARDE` refuse d'augmenter partiellement la capacité d'un panier déjà sur-réservé. Dans la CI, `COOP_CI` n'a pas `CREATE PROCEDURE` : C1 à C7 n'y sont pas testées.
-- **Amine.** Ajouter ses scripts comme nouvelles étapes de `installer.sh`, après l'étape 8 pour ce qui lit les commandes.
+- **Yasmine.** Refaire une capture par contrôle C1 à C9, avec la requête, le résultat et le nom de la connexion dans la même image.
+- **Ruben.** Relire l'ADR-02 et A5. Donner son avis sur la règle du montant et sur la description de `email_source` dans son dictionnaire.
+- **Amine.** Livrer le classement CAP/PACELC, un second moteur NoSQL, la clé de sharding retenue avec sa justification, et le texte L6-L7 du rapport.
+- **Amine.** La répartition de `cmd_site` change à chaque chargement : 100/0/0 % sur sa capture, 78/22/0 % puis 54/46/0 % ici. La conclusion tient, car trois sites ne donnent que trois morceaux au plus. Éviter de présenter un pourcentage précis comme stable.
+- **Amine.** La commande `mongoimport` n'est écrite nulle part dans ses scripts ; `mongo-charger` la contient maintenant.
+- **Tous.** Journal de bord daté et déclaration d'usage de l'IA de chaque membre ; revue croisée.
+
+## 10. Conditions pour clore C8
+
+1. Recevoir d'Amine le classement CAP/PACELC et un second moteur NoSQL, avec leurs scripts et leurs preuves.
+2. Ajouter ce second moteur à `docker/integration`, avec son chargement et son contrôle.
+3. Fusionner les dernières contributions dans `main`, après revue par un autre membre.
+4. Rejouer, depuis cette version de `main` et sur des volumes neufs, l'installation Oracle, MongoDB et le second moteur, puis toutes les suites.
+5. Faire relancer l'installation par un autre membre, sur un autre ordinateur.
+6. Compiler le rapport complet et vérifier ses renvois.
+
+La condition 5 compte : l'installation n'a été exécutée que sur un seul poste.

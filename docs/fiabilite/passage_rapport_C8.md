@@ -1,5 +1,7 @@
 # Passage proposé pour le rapport : installation reproductible (C8)
 
+> **Remplacé le 24/12/2026** par [`docs/rapport/sections/C8_integration.tex`](../rapport/sections/C8_integration.tex), qui couvre aussi les parties d'Amine. Ce texte décrit la première installation, à 21 étapes. Il est gardé comme historique.
+
 > **Installer tout le projet avec une seule commande**
 >
 > Le schéma, le chargement et la sécurité ont été écrits par des personnes différentes. Pour vérifier qu'ils fonctionnent ensemble, nous les installons dans une base Oracle 26ai neuve, avec l'image du kit (figure C8_01). Un lanceur exécute 21 étapes dans l'ordre et s'arrête à la première erreur (figure C8_02).
