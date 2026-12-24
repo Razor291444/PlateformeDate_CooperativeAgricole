@@ -1,0 +1,129 @@
+% ADR-02 : Garantir les commandes groupees multi-sites (Ahmed Moubarak LAHLYAL, membre C)
+% Meme contenu que ADR-02-commandes-groupees.md : modifier les deux ensemble.
+%
+% Compiler seul, depuis docs/adr/ :
+%   latexmk -pdf ADR-02-commandes-groupees.tex      (nettoyage : latexmk -c)
+%
+% Inclure dans le rapport (L8), sans copier le texte :
+%   \newcommand{\ADRdansrapport}{}                  avant \begin{document}
+%   \input{../adr/ADR-02-commandes-groupees}        a l'endroit voulu
+% Le rapport charge alors lui-meme : inputenc, fontenc, babel (french), booktabs,
+% tabularx, enumitem, hyperref.
+\ifdefined\ADRdansrapport\else
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage[margin=15mm]{geometry}
+\usepackage{booktabs,tabularx,enumitem}
+\usepackage[colorlinks,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={ADR-02 - Garantir les commandes groupees multi-sites},pdfauthor={Ahmed Moubarak LAHLYAL}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\pagestyle{empty}
+\begin{document}
+\fi
+\begingroup
+\providecommand{\code}[1]{{\small\texttt{#1}}}
+\providecommand{\ADRtitre}[1]{{\large\bfseries #1\par}\smallskip}
+\providecommand{\ADRsection}[1]{\par\smallskip{\bfseries #1\par}\nopagebreak}
+\newenvironment{ADRtableau}%
+  {\par\smallskip\small\tabularx{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule}%
+  {\endtabularx\par\smallskip}
+\setlist{nosep,leftmargin=*}
+\sloppy
+\ADRtitre{ADR-02 \textperiodcentered{} Garantir les commandes groupées multi-sites « tout ou rien »}
+\textbf{Statut :} Proposé — à relire avec Ruben \textperiodcentered{} \textbf{Date :} 24/12/2026 \textperiodcentered{} \textbf{Auteur :} Ahmed Moubarak LAHLYAL (membre C)
+
+
+\ADRsection{1. Contexte}
+Un client peut réserver en une fois des paniers à Angers, Laval et Le Mans. Le groupe doit être accepté ou refusé en entier, sans nouvelle sur-réservation, même si deux opérateurs veulent la dernière place au même moment. L'\href{https://github.com/Razor291444/PlateformeDate_CooperativeAgricole/blob/ebfeb18/docs/adr/ADR-01-relationnelle.md}{ADR-01} a choisi le moteur, Oracle. Cet ADR choisit le mécanisme de réservation.
+
+\textbf{Nos volumes [P1] :} 369 745 commandes chargées, 22 857 paniers, 1 770 groupes sur au moins deux sites, et un pic de 4 405 commandes le 05/12/2026. Les fichiers reçus contiennent 31 paniers déjà sur-réservés. Nous les gardons comme anomalies de référence ; une nouvelle opération ne doit pas les aggraver.
+
+\textbf{Contrainte imposée :} le sujet demande une opération groupée « tout ou rien » qui refuse la sur-réservation. Nous n'avons trouvé aucune autre contrainte propre au groupe 10 dans les documents reçus. Les sites sont réunis dans une seule base centrale : ce n'est pas une transaction distribuée.
+
+
+\ADRsection{2. Options envisagées}
+\begin{itemize}
+  \item \textbf{A. Verrous ordonnés (réalisée et testée).} Dans une transaction Oracle, verrouiller les paniers par identifiant croissant, relire les places, puis écrire tout le groupe.
+  \item \textbf{B. Isolation \code{SERIALIZABLE} (étudiée).} Oracle signale un conflit par \code{ORA-08177} et l'application rejoue toute la transaction. Deux insertions de commandes distinctes ne suffisent pas à créer ce conflit : chaque réservation devrait aussi modifier la ligne du panier [O1].
+  \item \textbf{C. Compteur de places (étudiée).} Augmenter un compteur dans \code{PANIER} par un \code{UPDATE} qui vérifie la capacité ; si aucune ligne n'est modifiée, tout le groupe est annulé. Oracle 26ai propose aussi des colonnes \code{RESERVABLE}, qui évitent de garder le verrou pendant la transaction [O2].
+\end{itemize}
+
+\ADRsection{3. Critères}
+De $--$ à $++$. L'astérisque signale une appréciation non mesurée.
+
+\begin{ADRtableau}
+\textbf{Critère} & \textbf{A \textperiodcentered{} Verrous ordonnés} & \textbf{B \textperiodcentered{} \code{SERIALIZABLE}} & \textbf{C \textperiodcentered{} Compteur} \\ \midrule
+Cohérence & $++$ (5 places pour 5, M1) & $+$ si le panier est modifié à chaque fois * & $+$ si le compteur suit aussi les annulations * \\
+Disponibilité & $-$ base unique ; panier bloqué par une transaction ouverte (M2) & $-$ base unique ; refus à rejouer pendant un pic * & $-$ base unique ; verrou plus court avec \code{RESERVABLE} * \\
+Latence & $+$ sans conflit * ; sinon attente (10,0 s, M2) & $+$ sans conflit * ; sinon tout est rejoué * & $++$ aucune somme à recalculer * \\
+Volumétrie & $+$ somme par panier (2 266 blocs, 3 avec index, M5) & $+$ même somme * & $++$ une ligne lue par panier * \\
+Coût & $++$ déjà en place & $-$ reprise à écrire et à tester * & $-$ migration et reprise des 31 anomalies * \\
+Sécurité & $++$ \code{EXECUTE} seul, tables fermées (M4) & $+$ mêmes droits possibles * & $+$ mêmes droits possibles * \\
+Chiffrement & À configurer & À configurer & À configurer \\
+Maintenance & $+$ règle dans le package et un trigger * & $-$ chaque application doit savoir rejouer * & $-$ donnée dupliquée à surveiller * \\ \bottomrule
+\end{ADRtableau}
+
+\ADRsection{4. Mesures}
+Oracle 26ai (23.26.4), conteneur local, 23/12/2026. M1 à M3 : données synthétiques, comptes jetables. M4 : données du projet et paniers d'essai. M5 : poste d'Amine. Ce sont des tests fonctionnels à une ou deux sessions, pas des tests de charge. B et C n'ont pas été mesurées.
+
+\begin{itemize}
+  \item \textbf{M1. Deux sessions pour la dernière place} (\code{executer\_\allowbreak{}c4.sh tout}). Variante volontairement non protégée : 6 places confirmées pour 5. Package du projet : une réservation acceptée, l'autre refusée par \code{ORA-20107}, soit 5 pour 5 [P2].
+  \item \textbf{M2. Verrou gardé par l'autre session.} Le code fixe \code{WAIT 10} ; la tentative mesurée a duré 10,0 s, puis \code{ORA-20108}, sans réservation partielle [P2].
+  \item \textbf{M3. Erreur provoquée à la deuxième insertion} (\code{executer\_\allowbreak{}c5.sh tout}). Un groupe, une commande et une trace étaient déjà écrits ; après l'erreur, le contenu est identique à celui d'avant. Une commande écrite plus tôt par l'appelant est conservée [P3].
+  \item \textbf{M4. Base complète, comptes métier du projet} (\code{executer\_\allowbreak{}c8.sh metier}). Le panier historique 530 a 75 places confirmées pour 72 : un groupe qui le contient est refusé en entier. Un groupe d'essai sur trois sites est accepté [P4].
+  \item \textbf{M5. Somme des places d'un panier} (mesure d'Amine, branche \code{l5-performance}, non fusionnée ici) : 2 266 blocs lus et 0,20 s sans index ; 3 blocs et 0,01 s avec [P5].
+\end{itemize}
+
+\ADRsection{5. Décision}
+\textbf{Nous choisissons A}, parce qu'elle garantit le « tout ou rien » et la capacité sans dupliquer de donnée ni demander à chaque application de rejouer ses transactions. Le package \code{PKG\_\allowbreak{}COMMANDE\_\allowbreak{}GROUPEE} suit ce contrat :
+
+\begin{enumerate}
+  \item contrôler les clients, quantités et montants, et cumuler les places demandées par panier ;
+  \item verrouiller les paniers par identifiant croissant, 10 s au plus pour chacun, puis contrôler sous verrou la capacité et les dates ;
+  \item créer le groupe et ses commandes dans la transaction de l'appelant ;
+  \item en cas d'erreur, revenir au \code{SAVEPOINT} : seuls les effets de l'appel sont annulés, et l'erreur est transmise.
+\end{enumerate}
+Le package ne valide jamais : le \code{COMMIT} revient à l'appelant. Les triggers contrôlent aussi les dates et la capacité des écritures directes. Un panier déjà sur-réservé ne peut que descendre.
+
+
+\ADRsection{6. Conséquences et risques}
+\begin{itemize}
+  \item \textbf{Facile :} une seule procédure à appeler, et rien à réparer après un refus.
+  \item \textbf{Contention :} les réservations d'un même panier passent l'une après l'autre. Un appelant qui tarde à valider bloque les autres. Parade : aucune saisie entre l'appel et le \code{COMMIT}.
+  \item \textbf{Attente :} le délai vaut par panier. Un groupe de quatre paniers pourrait donc attendre jusqu'à 40 s (calcul, non mesuré). Une écriture directe attend sans limite.
+  \item \textbf{Après un refus :} terminer vite la transaction. Une session qui attendait déjà un verrou rendu par le \code{SAVEPOINT} attend encore cette fin [O3].
+  \item \textbf{Interblocage (étudié, non testé) :} l'ordre commun l'évite entre deux appels. Deux appels dans une même transaction, ou une écriture directe sur plusieurs paniers, n'ont pas cette garantie.
+  \item \textbf{Isolation :} le contrat suppose \code{READ COMMITTED}, le réglage par défaut. Un appel en \code{SERIALIZABLE} n'est pas testé et ne doit pas être utilisé.
+  \item \textbf{Limite :} il n'existe pas de procédure pour annuler un groupe déjà validé.
+\end{itemize}
+\textbf{Réexamen (règle de gouvernance proposée, pas une mesure) :} si plus de 1 \% des demandes d'une semaine finissent en \code{ORA-20108}, nous étudierons l'option C. Si chaque site reçoit sa propre base, cet ADR sera rouvert, car il faudra une transaction distribuée.
+
+
+\ADRsection{7. Volet RGPD}
+Les données sont fictives ; nous raisonnons comme pour un service réel.
+
+\begin{itemize}
+  \item \textbf{Données concernées :} identifiant client, paniers, dates et montants. L'identifiant mène au nom, au courriel et au téléphone : c'est un pseudonyme, pas une donnée anonyme. Le journal garde aussi le compte de l'opérateur. Finalité : gérer les réservations et prouver leur intégrité ; base légale à confirmer avec le responsable de traitement.
+  \item \textbf{Qui voit quoi :} le package ne reçoit que l'identifiant. L'opérateur voit nom et prénom, l'agent les commandes de son site, l'analyste des agrégats, l'auditeur le journal. Courriel et téléphone sont masqués aux comptes métier [P6].
+  \item \textbf{Conservation :} aucune durée ni purge n'existe aujourd'hui. Proposition \textbf{à valider} : 12 mois pour le journal, afin de couvrir un cycle annuel et les litiges du pic de fin d'année. La durée des commandes reste à fixer.
+  \item \textbf{Effacement :} aucune procédure n'existe. Il faudra effacer l'identité dans \code{CLIENT\_\allowbreak{}SOURCE} et \code{PERSONNE}, et traiter le journal, qui survit exprès à la suppression d'une commande. Même traitement pour les copies : tables \code{STG\_\allowbreak{}*}, CSV et historique Git, rejets, exports, vues matérialisées, fragments. Aucune sauvegarde n'est organisée ; il faudra réappliquer les effacements après une restauration.
+  \item \textbf{Localisation :} base locale sous Docker ; CSV fictifs sur GitHub, dont le lieu d'hébergement n'est pas vérifié. Avec des données réelles : hébergement dans l'UE, transferts à examiner et aucun CSV dans Git.
+  \item \textbf{Chiffrement :} ni le chiffrement des échanges ni celui des fichiers n'est configuré ou vérifié. Les deux sont à mettre en place avant un usage réel.
+\end{itemize}
+
+\ADRsection{8. Liens}
+\begin{itemize}
+  \item \textbf{Preuves} (dans \code{docs/preuves/ahmed/}) : P1 \href{https://github.com/Razor291444/PlateformeDate_CooperativeAgricole/blob/ebfeb18/docs/preuves/ahmed/c8/oracle26ai_chargement_et_controles.txt}{c8/oracle26ai\_chargement\_et\_controles.txt} \textperiodcentered{} P2 \href{https://github.com/Razor291444/PlateformeDate_CooperativeAgricole/blob/ebfeb18/docs/preuves/ahmed/c4/oracle26ai_correctif_comptes.txt}{c4/oracle26ai\_correctif\_comptes.txt} \textperiodcentered{} P3 \href{https://github.com/Razor291444/PlateformeDate_CooperativeAgricole/blob/ebfeb18/docs/preuves/ahmed/c5/oracle26ai_correctif_comptes.txt}{c5/oracle26ai\_correctif\_comptes.txt} \textperiodcentered{} P4 \href{https://github.com/Razor291444/PlateformeDate_CooperativeAgricole/blob/ebfeb18/docs/preuves/ahmed/c8/oracle26ai_tests_metier.txt}{c8/oracle26ai\_tests\_metier.txt} \textperiodcentered{} dernière relance de C4 et C5 : \href{https://github.com/Razor291444/PlateformeDate_CooperativeAgricole/blob/ebfeb18/docs/preuves/ahmed/c8/oracle26ai_non_regression.txt}{c8/oracle26ai\_non\_regression.txt}
+  \item \textbf{Autres preuves :} P5 \href{https://github.com/Razor291444/PlateformeDate_CooperativeAgricole/blob/5a7e679/docs/preuves/amine/l5_06_places_apres.png}{l5\_06\_places\_apres.png}, branche d'Amine \textperiodcentered{} P6 \href{https://github.com/Razor291444/PlateformeDate_CooperativeAgricole/blob/ebfeb18/docs/fiabilite/C6_droits_acces.md}{droits C6} et \href{https://github.com/Razor291444/PlateformeDate_CooperativeAgricole/blob/ebfeb18/docs/fiabilite/C7_securite_par_ligne.md}{masquage C7}
+  \item \textbf{Code :} \href{https://github.com/Razor291444/PlateformeDate_CooperativeAgricole/blob/ebfeb18/sql/06_transactions/04_c2_pkg_commande_groupee_body.sql}{package} et \href{https://github.com/Razor291444/PlateformeDate_CooperativeAgricole/blob/ebfeb18/sql/06_transactions/06_c3_trg_cmd_capacite.sql}{trigger de capacité} dans \code{sql/06\_\allowbreak{}transactions/} \textperiodcentered{} tests \href{https://github.com/Razor291444/PlateformeDate_CooperativeAgricole/blob/ebfeb18/tests/concurrency/executer_c4.sh}{C4}, \href{https://github.com/Razor291444/PlateformeDate_CooperativeAgricole/blob/ebfeb18/tests/validation/c5/executer_c5.sh}{C5} et \href{https://github.com/Razor291444/PlateformeDate_CooperativeAgricole/blob/ebfeb18/tests/integration/executer_c8.sh}{C8}
+  \item \textbf{Documentation Oracle :} \href{https://docs.oracle.com/en/database/oracle/oracle-database/26/cncpt/data-concurrency-and-consistency.html}{O1} isolation \textperiodcentered{} \href{https://docs.oracle.com/en/database/oracle/oracle-database/23/adfns/using-lock-free-reservation.html}{O2} réservation sans verrou \textperiodcentered{} \href{https://docs.oracle.com/en/database/oracle/oracle-database/23/sqlrf/ROLLBACK.html}{O3} \code{ROLLBACK}
+  \item \textbf{Rapport :} livrables L4, L5 et L8 ; passages \href{https://github.com/Razor291444/PlateformeDate_CooperativeAgricole/blob/ebfeb18/docs/fiabilite/passage_rapport_C4.md}{C4} et \href{https://github.com/Razor291444/PlateformeDate_CooperativeAgricole/blob/ebfeb18/docs/fiabilite/passage_rapport_C5.md}{C5}
+\end{itemize}
+\endgroup
+\ifdefined\ADRdansrapport\else
+\end{document}
+\fi

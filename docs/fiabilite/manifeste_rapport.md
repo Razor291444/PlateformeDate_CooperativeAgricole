@@ -1,6 +1,6 @@
 # Manifeste du rapport
 
-Ce que le dépôt contient déjà pour le rapport (12 pages au plus hors annexes), et ce qui manque. Yasmine assemble le rapport ; ce fichier sert à coordonner, il ne le remplace pas. État au 23/12/2026.
+Ce que le dépôt contient déjà pour le rapport (12 pages au plus hors annexes), et ce qui manque. Yasmine assemble le rapport ; ce fichier sert à coordonner, il ne le remplace pas. État au 23/12/2026, ligne L8 mise à jour le 24/12/2026.
 
 | Livrable | Texte | Schémas et figures | Preuves | Manque |
 |---|---|---|---|---|
@@ -12,10 +12,17 @@ Ce que le dépôt contient déjà pour le rapport (12 pages au plus hors annexes
 | L5 performance | - | - | - | Tout |
 | L6 distribution, MongoDB | - | - | - | Tout |
 | L7 NoSQL | - | - | - | Tout |
-| L8 ADR | [ADR-01](../adr/ADR-01-relationnelle.md) | - | - | Deuxième ADR, avec Ahmed ou Amine |
+| L8 ADR | [ADR-01](../adr/ADR-01-relationnelle.md) de Ruben, [ADR-02](../adr/ADR-02-commandes-groupees.md) d'Ahmed ([PDF](../adr/ADR-02-commandes-groupees.pdf), 2 pages) | - | Citées dans chaque ADR | Relecture de l'ADR-02 par Ruben |
 | Installation | [Passage C8](passage_rapport_C8.md), [document C8](C8_installation_integree.md) | C8_01, C8_02, C8_05, C8_06 | `c8/` | Étapes L5 à L7 |
 | Déclaration IA | [Note d'Ahmed](note_assistance_IA_C1_C2.md) | - | - | Déclaration des autres membres |
 | Journal de bord | - | - | - | Tout, à dater par chaque membre |
+
+**Intégrer l'ADR-02 au rapport.** Il n'existe pas encore de rapport LaTeX dans le dépôt. Selon l'outil choisi :
+
+- **Word ou PDF :** insérer les deux pages du [PDF](../adr/ADR-02-commandes-groupees.pdf).
+- **LaTeX :** mettre `\newcommand{\ADRdansrapport}{}` avant `\begin{document}`, puis `\input{../adr/ADR-02-commandes-groupees}` dans L8. Le texte n'est pas recopié.
+
+Compiler l'ADR seul, depuis `docs/adr/` : `latexmk -pdf ADR-02-commandes-groupees.tex`. **Cette compilation n'a pas encore été faite** : aucun outil LaTeX n'est installé sur le poste utilisé. Le PDF actuel est imprimé avec Chrome depuis le texte du fichier Markdown. Le fichier `.tex` a été généré depuis ce même texte.
 
 Index des figures d'Ahmed, avec légendes : [index_captures.md](../preuves/ahmed/index_captures.md). Les preuves citées par leur dossier sont dans `docs/preuves/ahmed/`.
 

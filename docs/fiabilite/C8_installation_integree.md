@@ -150,10 +150,10 @@ L'installation photographiée précède un seul changement du lanceur : le contr
 
 | Responsable | Manque |
 |---|---|
-| Ruben | Fichier à plat et scripts de normalisation (A5), dénormalisation (A6), deuxième ADR (A7) |
+| Ruben | Fichier à plat et scripts de normalisation (A5), dénormalisation (A6), relecture de l'[ADR-02](../adr/ADR-02-commandes-groupees.md) |
 | Yasmine | Neuf captures C1 à C9, exports NoSQL, rapport assemblé |
 | Amine | Performance (D1 à D3), distribution et panne d'un site (D4, D5), collection MongoDB shardée (D6), deux usages NoSQL (D7), CAP/PACELC (D8) |
-| Ahmed | Partie de l'ADR sur les commandes groupées, relecture et version finale de sa partie du rapport |
+| Ahmed | Validation de l'ADR-02 (proposé le 24/12/2026), relecture et version finale de sa partie du rapport |
 | Équipe | Journal de bord, rapport, revue croisée |
 
 Le cluster MongoDB de `storage-data` démarre, mais ne contient aucune donnée du projet. La réservation multi-sites se fait dans **une seule base centrale** : ce n'est pas une transaction distribuée.
