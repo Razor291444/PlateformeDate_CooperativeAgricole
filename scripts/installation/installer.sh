@@ -144,13 +144,18 @@ e_liens() {
 e_exports() {
   local d=${ECHANGES:-/echanges} f
   mkdir -p "$d" && touch "$d/.essai" || { echo "ECHEC : dossier d'echange non modifiable : $d"; return 1; }
-  proprietaire sql/09_distribution @05_export_mongodb.sql && proprietaire sql/09_distribution @06_export_catalogue.sql || return 1
+  proprietaire sql/09_distribution @05_export_mongodb.sql && proprietaire sql/09_distribution @06_export_catalogue.sql \
+    && proprietaire sql/09_distribution @07_export_graphe.sql || return 1
   for f in commandes catalogue; do
     if grep -qvE '^\{.*\}$' "/tmp/$f.json"; then echo "ECHEC : ligne inattendue dans $f.json"; return 1; fi
     mv "/tmp/$f.json" "$d/$f.json" && echo "$f.json : $(wc -l < "$d/$f.json") documents"
   done
-  # Totaux calcules par Oracle : executer_mongodb.sh les compare a ceux de MongoDB.
-  proprietaire scripts/installation @totaux_mongodb.sql > "$d/totaux.txt" || return 1
+  for f in paniers_graphe achats_graphe; do
+    if grep -qE '^(ORA|SP2)-' "/tmp/$f.csv"; then echo "ECHEC : erreur dans $f.csv"; return 1; fi
+    mv "/tmp/$f.csv" "$d/$f.csv" && echo "$f.csv : $(($(wc -l < "$d/$f.csv") - 1)) lignes"
+  done
+  # Totaux calcules par Oracle, compares ensuite a ceux de MongoDB et de Neo4j.
+  proprietaire scripts/installation @totaux_nosql.sql > "$d/totaux.txt" || return 1
   sed -i '/^$/d' "$d/totaux.txt"; cat "$d/totaux.txt"
   [ "$(wc -l < "$d/commandes.json") $(wc -l < "$d/catalogue.json")" = "369745 22857" ] || { echo "ECHEC : nombre de documents inattendu"; return 1; }
 }
@@ -190,7 +195,7 @@ ETAPES+=("19|Sites autorises des comptes|proprietaire|oui|e_sites"
          "23|L6 : comptes et fragments de site|admin|noms|e_fragments"
          "24|L6 : clients par site|admin|oui|e_clients"
          "25|L6 : liens et vue globale|proprietaire|oui|e_liens"
-         "26|L6, L7 : exports pour MongoDB|proprietaire|oui|e_exports")
+         "26|L6, L7 : exports MongoDB et Neo4j|proprietaire|oui|e_exports")
 if [ $PERIMETRE = coeur ]; then
   garde=(); for e in "${ETAPES[@]}"; do [ "${e%%|*}" -le 20 ] && garde+=("$e"); done; ETAPES=("${garde[@]}")
 fi
@@ -209,7 +214,7 @@ prerequis() {
   if [ $PERIMETRE = complet ]; then
     [ "$P/${SERVICE_BASE:-}" = COOP/FREEPDB1 ] || { echo "PERIMETRE=complet demande COOP dans FREEPDB1, pas $P dans ${SERVICE_BASE:-?}"; manque=1; }
     for f in sql/07_performance/06_places_apres.sql sql/05_normalization/02_a6_creer_vue.sql sql/09_distribution/01_fragments_sites.sql \
-             sql/09_distribution/02_liens_vue_globale.sql sql/09_distribution/04_clients_sites.sql; do
+             sql/09_distribution/02_liens_vue_globale.sql sql/09_distribution/04_clients_sites.sql sql/09_distribution/07_export_graphe.sql; do
       [ -s "$RACINE/$f" ] || { echo "Fichier absent : $f"; manque=1; }
     done
     # Ces scripts placent le mot de passe entre guillemets dans du SQL : lettres et chiffres seulement.
@@ -296,7 +301,7 @@ executer() {   # executer <premiere etape>
   done
   grep -hE 'controles sont passes|^C6 matrice|^C7 politiques|^Perimetre' "$JOURNAL"/06_*.log "$JOURNAL"/${FIN}_*.log | sed 's/^/        /'
   echo "INSTALLATION TERMINEE en $((SECONDS-debut)) s. Schema $P, perimetre $PERIMETRE, journaux dans $JOURNAL."
-  [ $PERIMETRE = coeur ] || echo "MongoDB s'installe ensuite, depuis le poste : docker/integration/README.md, etape 4."
+  [ $PERIMETRE = coeur ] || echo "MongoDB et Neo4j s'installent ensuite, depuis le poste : docker/integration/README.md, etapes 4 et 5."
 }
 
 MODE=${1:-}

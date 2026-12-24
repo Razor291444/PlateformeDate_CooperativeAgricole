@@ -3,6 +3,7 @@
 # projet, des ports, des volumes et des mots de passe distincts.
 #   oracle              toujours
 #   profil mongodb      cluster sharde d'Amine (L6, L7), vide au depart
+#   profil neo4j        base de graphes d'Amine (L7), vide au depart
 #   profil mongo-init   deux commandes ponctuelles : mongo-init, puis mongo-charger
 # Mode d'emploi : README.md.
 
@@ -28,7 +29,7 @@ services:
     volumes:
       - ../../scripts:/projet/scripts:ro
       - ${JOURNAL_LOCAL:-./journal}:/journal   # un fichier par etape, ignore par Git
-      - ${ECHANGES_LOCAL:-./echanges}:/echanges   # exports Oracle lus par MongoDB, ignores par Git
+      - ${ECHANGES_LOCAL:-./echanges}:/echanges   # exports Oracle pour MongoDB et Neo4j, ignores par Git
 
   configsvr1:
     extends: {file: ../storage-data/compose.yaml, service: configsvr1}
@@ -60,6 +61,21 @@ services:
       - ${ECHANGES_LOCAL:-./echanges}:/echanges:ro
     entrypoint: ["bash", "/projet/scripts/installation/installer_mongodb.sh"]
 
+  # Service d'Amine, avec d'autres ports. Chargement, apres l'etape 26 :
+  #   docker compose exec neo4j bash /projet/scripts/installation/installer_neo4j.sh
+  neo4j:
+    extends: {file: ../storage-data/compose.neo4j.yaml, service: neo4j}
+    profiles: ["neo4j"]
+    networks: [storage-data]
+    ports: !override
+      - "127.0.0.1:${NEO4J_HTTP_PORT:-17574}:7474"
+      - "127.0.0.1:${NEO4J_BOLT_PORT:-17787}:7687"
+    volumes:
+      - ../../nosql:/projet/nosql:ro
+      - ../../scripts:/projet/scripts:ro
+      - ../../tests:/projet/tests:ro
+      - ${ECHANGES_LOCAL:-./echanges}:/echanges:ro
+
 # Prefixes par le nom du projet : ni le reseau ni le volume de storage-data.
 networks:
   storage-data: {}
@@ -70,3 +86,4 @@ volumes:
   mongo-shard1-donnees:
   mongo-shard2-donnees:
   mongo-shard3-donnees:
+  neo4j-donnees:
