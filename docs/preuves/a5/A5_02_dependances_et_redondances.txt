@@ -1,0 +1,45 @@
+
+2026-12-24 13:06:42 UTC | tests/validation> sqlplus COOP_A5@//localhost/FREEPDB1 @a5_dependances_test.sql
+
+
+=== A5, dependances fonctionnelles sur le fichier a plat ===
+Retenues : garanties par une regle et une cle du schema
+  OK    id_commande -> date, quantite, montant, statut, groupe, client, panier                   0 exception(s)
+  OK    id_client_source -> attributs source, id_personne, client_site_id                        0 exception(s)
+  OK    id_personne -> courriel normalise                                                        0 exception(s)
+  OK    id_panier -> attributs du panier, panier_site_id                                         0 exception(s)
+  OK    client_site_id -> nom, ville, role                                                       0 exception(s)
+  OK    panier_site_id -> nom, ville, role                                                       0 exception(s)
+  OK    courriel normalise -> id_personne, seulement s'il est present                            0 exception(s)
+Refusees : contre-exemples dans les donnees
+  FAUX  courriel normalise -> id_personne, avec les absents (NULL : plusieurs personnes)         1 exception(s)
+  FAUX  nom, prenom -> id_personne                                                            2000 exception(s)
+  FAUX  id_personne -> id_client_source                                                         65 exception(s)
+  FAUX  courriel normalise present -> attributs source du client                                65 exception(s)
+  FAUX  id_groupe present -> id_client_source                                                    9 exception(s)
+  FAUX  id_groupe present -> panier_site_id                                                   1770 exception(s)
+Observees seulement : aucune regle ne les garantit, elles ne sont pas retenues
+  VU    id_panier, quantite -> montant (= quantite x prix unitaire)                              0 exception(s)
+  VU    client_site_id -> client_ville                                                           0 exception(s)
+  VU    panier_site_nom -> panier_site_id                                                        0 exception(s)
+  VU    panier_libelle -> id_panier                                                              0 exception(s)
+  VU    id_groupe present -> commande_statut                                                     0 exception(s)
+
+=== Redondances : combien de fois une meme description est-elle recopiee ? ===
+
+DESCRIPTION                           VALEURS     COPIES   MOYENNE    MAXIMUM
+---------------------------------- ---------- ---------- --------- ----------
+1. Site du panier                           3     369745  123248.3     169685
+2. Site d'origine du client                 3     369745  123248.3     167049
+3. Panier                               22857     369745      16.2         45
+4. Client source                        20537     369745      18.0         37
+
+Requete executee :
+  1  SELECT description, COUNT(*) AS valeurs, SUM(n) AS copies, ROUND(AVG(n), 1) AS moyenne, MAX(n) AS maximum
+  2    FROM (SELECT '1. Site du panier' AS description, panier_site_id AS id, COUNT(*) AS n FROM A5_PLAT GROUP BY panier_site_id
+  3          UNION ALL SELECT '2. Site d''origine du client', client_site_id, COUNT(*) FROM A5_PLAT GROUP BY client_site_id
+  4          UNION ALL SELECT '3. Panier', id_panier, COUNT(*) FROM A5_PLAT GROUP BY id_panier
+  5          UNION ALL SELECT '4. Client source', id_client_source, COUNT(*) FROM A5_PLAT GROUP BY id_client_source)
+  6*  GROUP BY description ORDER BY description
+A5 DEPENDANCES : TOUS LES CONTROLES SONT PASSES
+code de sortie : 0
