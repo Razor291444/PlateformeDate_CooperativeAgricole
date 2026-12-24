@@ -7,7 +7,7 @@
 \section{Installation intégrée}
 \label{sec:c8-integration}
 
-Une commande installe dans une base Oracle 26ai neuve le travail des quatre membres : 27~étapes, 126~secondes, arrêt à la première erreur (fig.~\ref{fig:c8-installation}). Trois autres commandes démarrent, initialisent et chargent le cluster MongoDB. Les démonstrations, comme la panne d'un site, ne sont jamais lancées par l'installation.
+Une commande installe dans une base Oracle 26ai neuve les contributions des quatre membres : 27~étapes, 126~secondes, arrêt à la première erreur (fig.~\ref{fig:c8-installation}). Trois autres commandes démarrent, initialisent et chargent le cluster MongoDB. Les démonstrations, comme la panne d'un site, ne sont jamais lancées par l'installation.
 
 \begin{table}[htbp]
   \centering\small
@@ -37,4 +37,4 @@ Une réservation groupée s'écrit dans la base centrale seulement. Après une c
 Les trois sites sont trois schémas de la même base, reliés par des liens, comme le demande le sujet : ce ne sont pas trois serveurs. Quand Laval est verrouillé, Angers et Le Mans restent lisibles un par un, mais la vue globale échoue. Les commandes groupées continuent, y compris pour Laval, car elles ne passent pas par les fragments (fig.~\ref{fig:c8-panne}).
 
 \paragraph{Relance et état d'avancement.}
-Une installation terminée refuse d'être relancée. Après une coupure, elle reprend si c'est sans risque ; sinon elle demande une base neuve et n'efface rien. \textbf{C8 n'est pas close :} il manque le classement CAP/PACELC, un second moteur NoSQL et la revue croisée. L'installation sera rejouée avec les dernières contributions.
+Une installation terminée refuse d'être relancée. Après une coupure, elle reprend si c'est sans risque ; sinon elle demande une base neuve et n'efface rien. \textbf{C8 n'est pas close :} il manque le classement CAP/PACELC et la revue croisée, et Neo4j, livré en dernier, n'est pas encore dans l'installation commune. Tout sera rejoué avec les dernières contributions.

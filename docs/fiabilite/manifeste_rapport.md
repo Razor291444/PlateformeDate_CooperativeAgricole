@@ -10,8 +10,8 @@ Ce que le dépôt contient déjà pour le rapport (12 pages au plus hors annexes
 | L4 transactions | [L4_fiabilite.tex](../rapport/sections/L4_fiabilite.tex) | `fig:c1-…` à `fig:c5-…` | `c1/` à `c5/` | Relecture |
 | L5 sécurité | [L5_securite.tex](../rapport/sections/L5_securite.tex) | `fig:c6-…`, `fig:c7-…` | `c6/`, `c7/` | Profils à valider |
 | L5 performance | [Passage d'Amine](../rapport/passage_rapport_L5_performance.md) | `docs/preuves/amine/l5_*` | idem ; [relance](../preuves/ahmed/c8/C8_16_requetes_optimisees_amine.txt) | Version LaTeX |
-| L6 distribution, MongoDB | - | `docs/preuves/amine/l6_*` | idem ; C8_09 à C8_13 | **Texte, clé de sharding justifiée, CAP/PACELC** (Amine) |
-| L7 NoSQL | - | `docs/preuves/amine/l7_01_catalogue.png` | idem ; C8_13 | **Texte et second moteur** (Amine) |
+| L6 distribution, MongoDB | - | `docs/preuves/amine/l6_*` | idem ; C8_09 à C8_13, C8_21 | **Texte, clé de sharding justifiée, CAP/PACELC** (Amine) |
+| L7 NoSQL | - | `docs/preuves/amine/l7_*` | idem ; C8_13, C8_20 | **Texte** (Amine) ; Neo4j à ajouter à l'installation commune (Ahmed) |
 | L8 ADR | [ADR-01](../adr/ADR-01-relationnelle.md) de Ruben, [ADR-02](../adr/ADR-02-commandes-groupees.md) d'Ahmed ([PDF](../adr/ADR-02-commandes-groupees.pdf), 2 pages) | - | Citées dans chaque ADR | Relecture de l'ADR-02 par Ruben ; il reste « Proposé » |
 | Installation | [C8_integration.tex](../rapport/sections/C8_integration.tex), [document C8](C8_installation_integree.md) | `fig:c8-…` | `c8/` | À rejouer avec les dernières contributions |
 | Déclaration IA | [Note d'Ahmed](note_assistance_IA_C1_C2.md) | - | - | Déclaration des autres membres |

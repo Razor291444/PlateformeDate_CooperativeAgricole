@@ -32,8 +32,8 @@ Journal de bord d'Ahmed Moubarak LAHLYAL, membre C. Les tâches A5 et A6 ont leu
 | `Input/output error` pendant A5 | Docker arrêté pendant les tests | Redémarrage, nettoyage A5, toutes les suites rejouées |
 | Docker Desktop : `initializing Secrets Engine` | Dossier local de socket bloqué | Dossier renommé, aucune donnée perdue |
 
-**Disponible, mais pas validé ensemble :** `clients_avec_commandes.json` de Yasmine, vérifié mais non importé dans MongoDB.
+**Disponible, mais pas validé ensemble :** Neo4j, livré par Amine pendant l'intégration. Son export et sa recommandation sont vérifiés, mais le moteur n'a pas été lancé ici : son image Docker n'est pas sur ce poste. De même, `clients_avec_commandes.json` de Yasmine, vérifié mais non importé dans MongoDB.
 
-**Restant à fournir :** CAP/PACELC, second moteur NoSQL et texte L6-L7 (Amine) ; captures C1 à C9 complètes et assemblage du rapport (Yasmine) ; relecture de l'ADR-02 et de A5 (Ruben) ; journaux, déclarations IA et revue croisée (tous).
+**Restant à fournir :** CAP/PACELC, justification de la clé de sharding et texte L6-L7 (Amine) ; captures C1 à C9 complètes et assemblage du rapport (Yasmine) ; relecture de l'ADR-02 et de A5 (Ruben) ; journaux, déclarations IA et revue croisée (tous).
 
 Aucune réunion ni validation collective n'a eu lieu pour cette intégration. C8 reste ouverte.

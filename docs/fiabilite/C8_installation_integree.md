@@ -1,6 +1,6 @@
 # C8 : installation intégrée sur une base neuve
 
-**Statut au 24/12/2026.** Tout ce que les quatre membres ont livré s'installe et a été testé **ensemble**, dans un environnement neuf : schéma de Ruben, chargement de Yasmine, C1 à C7, index, vue matérialisée, fragments de site et collections MongoDB d'Amine. **C8 n'est pas close.** Il manque des livrables et la revue croisée ; les conditions sont en [section 10](#10-conditions-pour-clore-c8).
+**Statut au 24/12/2026.** Le schéma de Ruben, le chargement de Yasmine, C1 à C7, l'index, la vue matérialisée, les fragments de site et les collections MongoDB d'Amine s'installent et ont été testés **ensemble**, dans un environnement neuf. **Neo4j, livré par Amine le 24/12 à 15 h 38, n'est pas encore dans l'installation commune.** **C8 n'est pas close.** Il manque des livrables et la revue croisée ; les conditions sont en [section 10](#10-conditions-pour-clore-c8).
 
 Procédure pas à pas : [docker/integration](../../docker/integration/README.md).
 
@@ -151,6 +151,9 @@ Projet neuf `coop-commun-b`, Oracle 26ai Free 23.26.4 et MongoDB 8.0.
 | MongoDB | Quatre collections, totaux identiques à Oracle ; mesures d'Amine relancées | [C8_13](../preuves/ahmed/c8/C8_13_mongodb_mesures.png), [après redémarrage](../preuves/ahmed/c8/C8_13_mongodb_apres_redemarrage.txt) |
 | C1 à C7, A5, A6, puis vérification et relance | Toutes les suites passées | [C8_14](../preuves/ahmed/c8/C8_14_toutes_les_suites.png) |
 | Requêtes optimisées d'Amine | 354 rejets ; 109 349 commandes, 0 différence ; index utilisé | [requêtes](../preuves/ahmed/c8/C8_16_requetes_optimisees_amine.txt), [index et secrets](../preuves/ahmed/c8/C8_16_index_et_secrets.txt) |
+| Panne d'un shard MongoDB (script d'Amine) | Un tiers des commandes hachées indisponible, 19 782 sur 29 977 en réponse partielle, puis retour complet : mêmes nombres que sa capture | [C8_21](../preuves/ahmed/c8/C8_21_panne_d_un_shard.png) |
+| Export du graphe pour Neo4j (script d'Amine) | 22 857 paniers et 340 340 achats conformes. Sa recommandation, recalculée sans Neo4j, donne les cinq mêmes paniers | [trace](../preuves/ahmed/c8/C8_20_export_graphe.txt) |
+| Périmètre `coeur`, propriétaire `COOP_A5` | 21 étapes, conforme | [trace](../preuves/ahmed/c8/C8_19_perimetre_coeur.txt) |
 | Exports de Yasmine | Trois CSV et 20 472 documents conformes | [trace](../preuves/ahmed/c8/C8_18_exports_yasmine.txt) |
 
 **Arrêt brutal.** Docker s'est arrêté pendant une première série de tests. Après redémarrage, les données étaient intactes, et les objets A5 restés en place ont été retirés par leur propre nettoyage ([trace](../preuves/ahmed/c8/C8_15_nettoyage_a5_apres_arret_docker.txt)). Toutes les suites ont ensuite été rejouées en entier.
@@ -188,7 +191,7 @@ L'installation photographiée précède un seul changement du lanceur : le contr
 
 ## 6. Contributions intégrées
 
-Branches fusionnées dans `feat/Fiabilité&sécurité` le 24/12/2026, historique et auteurs conservés : `main` (`8fe9893`), `Yasmine-Branch` (`5a50b38`), `l6-distribution` (`f9fc450`, qui contient les commits d'Amine de `l5-performance`).
+Branches fusionnées dans `feat/Fiabilité&sécurité` le 24/12/2026, historique et auteurs conservés : `main` (`f5eda2e`), `Yasmine-Branch` (`5a50b38`), `l6-distribution` (`daa67fd`, qui contient les commits d'Amine de `l5-performance`).
 
 | Livrable | Fichiers | Preuves de l'auteur | Intégration | Reste à confirmer |
 |---|---|---|---|---|
@@ -200,8 +203,9 @@ Branches fusionnées dans `feat/Fiabilité&sécurité` le 24/12/2026, historique
 | L5 performance, Amine | Trois requêtes, un index, une vue | Onze captures avant/après | Étapes 21 et 22 | - |
 | L5 sécurité, C6 et C7 | Rôles, vues, politiques | `docs/preuves/ahmed` | Étapes 9 à 20 | Profils à valider par l'équipe |
 | L6 distribution, Amine | Fragments, liens, panne | Six captures | Étapes 23 à 25 | Pas de texte pour le rapport |
-| L6 MongoDB, Amine | Trois clés de sharding comparées | Deux captures | `mongo-charger` | **Clé retenue et justification non écrites ; CAP/PACELC absent** |
-| L7, Amine | Un usage : catalogue de paniers dans MongoDB | Une capture | `mongo-charger` | **Le sujet demande au moins deux moteurs** |
+| L6 MongoDB, Amine | Trois clés de sharding comparées, panne d'un shard | Quatre captures | `mongo-charger` | **Clé retenue et justification non écrites ; CAP/PACELC absent** |
+| L7 catalogue, Amine | Recherche de paniers dans MongoDB | Une capture | `mongo-charger` | - |
+| L7 recommandation, Amine | Graphe Neo4j, chargement, requête | Deux captures | **Non intégré** : export et résultat vérifiés, moteur non lancé ici | Image `neo4j:5.26-community` absente du poste ; à ajouter à `docker/integration` |
 | L8 | ADR-01, ADR-02 | Citées dans chaque ADR | - | ADR-02 proposé, à relire avec Ruben |
 | Rapport, journal, IA | Sections L3, L4, L5 sécurité et C8 en LaTeX ; journaux d'Ahmed | - | - | Autres sections, journaux et déclarations IA des autres membres |
 
@@ -236,17 +240,17 @@ Les cases cochées du README n'ont pas été prises comme preuves : ce tableau v
 - **Ruben.** `TRG_PANIER_GARDE` refuse d'augmenter partiellement la capacité d'un panier déjà sur-réservé. Dans la CI, `COOP_CI` n'a pas `CREATE PROCEDURE` : C1 à C7 n'y sont pas testées.
 - **Yasmine.** Refaire une capture par contrôle C1 à C9, avec la requête, le résultat et le nom de la connexion dans la même image.
 - **Ruben.** Relire l'ADR-02 et A5. Donner son avis sur la règle du montant et sur la description de `email_source` dans son dictionnaire.
-- **Amine.** Livrer le classement CAP/PACELC, un second moteur NoSQL, la clé de sharding retenue avec sa justification, et le texte L6-L7 du rapport.
+- **Amine.** Livrer le classement CAP/PACELC, la clé de sharding retenue avec sa justification, et le texte L6-L7 du rapport.
 - **Amine.** La répartition de `cmd_site` change à chaque chargement : 100/0/0 % sur sa capture, 78/22/0 % puis 54/46/0 % ici. La conclusion tient, car trois sites ne donnent que trois morceaux au plus. Éviter de présenter un pourcentage précis comme stable.
 - **Amine.** La commande `mongoimport` n'est écrite nulle part dans ses scripts ; `mongo-charger` la contient maintenant.
 - **Tous.** Journal de bord daté et déclaration d'usage de l'IA de chaque membre ; revue croisée.
 
 ## 10. Conditions pour clore C8
 
-1. Recevoir d'Amine le classement CAP/PACELC et un second moteur NoSQL, avec leurs scripts et leurs preuves.
-2. Ajouter ce second moteur à `docker/integration`, avec son chargement et son contrôle.
+1. Recevoir d'Amine le classement CAP/PACELC et la justification de la clé de sharding.
+2. Ajouter Neo4j à `docker/integration`, avec son chargement et son contrôle, puis le tester avec le reste.
 3. Fusionner les dernières contributions dans `main`, après revue par un autre membre.
-4. Rejouer, depuis cette version de `main` et sur des volumes neufs, l'installation Oracle, MongoDB et le second moteur, puis toutes les suites.
+4. Rejouer, depuis cette version de `main` et sur des volumes neufs, l'installation Oracle, MongoDB et Neo4j, puis toutes les suites.
 5. Faire relancer l'installation par un autre membre, sur un autre ordinateur.
 6. Compiler le rapport complet et vérifier ses renvois.
 
