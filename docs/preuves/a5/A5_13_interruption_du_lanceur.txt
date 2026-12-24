@@ -1,0 +1,13 @@
+2026-12-24 13:42:25 UTC | base coop-a5, schema COOP_A5 : lanceur tue (KILL), relance refusee, puis executer_a5.sh nettoyer
+lanceur tue pendant l'export ; derniere ligne : 
+/tmp/a5_jeton_COOP_A5
+REFUS : une execution precedente n'est pas nettoyee (/tmp/a5_jeton_COOP_A5). Lancer : bash executer_a5.sh nettoyer
+relance sans nettoyer : code 1
+sql/05_normalization> sqlplus COOP_A5@//localhost/FREEPDB1 @a5_99_nettoyer.sql COOP_A5 <jeton>
+  RETIRE     V_A5_COMMANDE_PLATE     VIEW 73827
+A5 : 1 objets retires, 0 conserve(s), 0 incertain. Registre retire.
+nettoyer : code 0
+ls: cannot access '/tmp/a5_jeton_*': No such file or directory
+COMMANDE          369745  empreinte 794554806659731
+Sur-reserves          31  empreinte
+Objets                44  empreinte 98004002511

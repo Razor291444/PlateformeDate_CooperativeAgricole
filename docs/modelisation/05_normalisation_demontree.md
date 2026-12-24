@@ -353,7 +353,7 @@ Exécutions du 24/12/2026, heures en UTC. Chaque image a sa trace `.txt` de la m
 | [A5_04](../preuves/a5/A5_04_reconstruction_sans_perte.png) | Reconstruction du fichier, puis des six tables |
 | [A5_05](../preuves/a5/A5_05_cas_particuliers_et_bilan.png) | Cas particuliers, nettoyage, état final |
 | [A5_07](../preuves/a5/A5_07_collisions_refusees.png) | Correctif : objet et registre étrangers préservés (B, C) |
-| [A5_08](../preuves/a5/A5_08_interruptions.png) | Correctif : interruptions (D) |
+| [A5_08](../preuves/a5/A5_08_interruptions.png) | Correctif : interruptions (D) ; voir aussi le [lanceur tué, puis `nettoyer`](../preuves/a5/A5_13_interruption_du_lanceur.txt) |
 | [A5_09](../preuves/a5/A5_09_objets_remplaces.png) | Correctif : objets remplacés, recréés, renommés (E) |
 | [A5_10](../preuves/a5/A5_10_demonstration_normale.png) | Correctif : démonstration normale (A) et essai BCNF |
 | [A5_11](../preuves/a5/A5_11_bcnf_theorie.png) | Analyse BCNF par calcul, sans données |
