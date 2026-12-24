@@ -70,7 +70,7 @@ l’intégration. Livrables : **L4 et sécurité de L5**.
 - [✅] **26/12 — C5 :** Tester les erreurs et annulations ; vérifier l’absence de réservation partielle.
 - [✅] **25/12 — C6 :** Créer les rôles, privilèges et vues de restriction ; fournir la matrice des droits.
 - [✅] **26/12 — C7 :** Implémenter la protection supplémentaire prévue par le kit et démontrer les accès autorisés et refusés.
-- [ ] **26/12 :** Contribuer à l’ADR sur les commandes groupées et fournir sa partie du rapport avec ses preuves.
+- [✅] **26/12 :** Contribuer à l’ADR sur les commandes groupées et fournir sa partie du rapport avec ses preuves.
 - [ ] **27/12 — C8 :** Finaliser l’ordre d’exécution et coordonner une installation complète sur un kit neuf.
 
 ### Membre D — Amine : Distribution et performance
@@ -78,9 +78,9 @@ l’intégration. Livrables : **L4 et sécurité de L5**.
 Responsable des plans d’exécution, de la distribution, de MongoDB et
 des usages NoSQL. Livrables : **performance de L5, L6 et L7**.
 
-- [X] **25/12 — D1 :** Sélectionner trois requêtes lentes avec Yasmine ; enregistrer les plans et les blocs lus avant optimisation.
-- [X] **26/12 — D2 :** Tester les optimisations avec Ahmed et comparer les mesures avant/après à résultats identiques.
-- [X] **26/12 — D3 :** Mettre en place une vue matérialisée ou un partitionnement et justifier le choix par une mesure.
+- [✅] **25/12 — D1 :** Sélectionner trois requêtes lentes avec Yasmine ; enregistrer les plans et les blocs lus avant optimisation.
+- [✅] **26/12 — D2 :** Tester les optimisations avec Ahmed et comparer les mesures avant/après à résultats identiques.
+- [✅] **26/12 — D3 :** Mettre en place une vue matérialisée ou un partitionnement et justifier le choix par une mesure.
 - [ ] **24/12 — D4 :** Définir avec Ruben les fragments par site, les liens et les vues globales ; vérifier la reconstruction.
 - [ ] **26/12 — D5 :** Simuler la panne d’un site et sa restauration ; vérifier les données après reprise.
 - [ ] **26/12 — D6 :** Créer une collection MongoDB shardée, comparer les clés candidates et justifier la clé retenue.
