@@ -1,0 +1,485 @@
+% ============================================================================
+%  L2.tex — Ingestion & Qualité des Données
+%  Auteur : Yasmine (Membre B) — Groupe 10
+%  Coopérative Agricole — Data Storage Systems
+% ============================================================================
+
+\section{Ingestion et qualité des données (L2)}
+\label{sec:l2}
+
+% ----------------------------------------------------------------------------
+\subsection{Données source}
+\label{sec:l2:donnees}
+
+Quatre fichiers CSV ont été fournis par la professeure dans le dossier
+\texttt{data/raw/}~:
+
+\begin{table}[h]
+\centering
+\caption{Fichiers CSV source}
+\label{tab:csv}
+\begin{tabular}{llrl}
+\toprule
+\textbf{Fichier} & \textbf{Description} & \textbf{Lignes} & \textbf{Clé primaire} \\
+\midrule
+\texttt{fermes.csv}    & Sites de la coopérative        &      4 & \texttt{id\_ferme}    \\
+\texttt{clients.csv}   & Clients inscrits               & 20\,537 & \texttt{id\_client}   \\
+\texttt{paniers.csv}   & Paniers (ressources)           & 22\,857 & \texttt{id\_panier}   \\
+\texttt{commandes.csv} & Commandes passées              & 370\,099 & \texttt{id\_commande} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ----------------------------------------------------------------------------
+\subsection{Stratégie de chargement}
+\label{sec:l2:strategie}
+
+Le chargement suit une approche en trois phases~:
+\textbf{staging} $\rightarrow$ \textbf{audit \& rejets} $\rightarrow$
+\textbf{transformation vers les tables cibles}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.8cm,
+    block/.style={rectangle, draw, fill=blue!8, text width=3.2cm,
+                  text centered, rounded corners, minimum height=1cm,
+                  font=\small},
+    arrow/.style={-{Stealth[length=3mm]}, thick}
+]
+\node[block] (csv)    {4 fichiers CSV\\(\texttt{data/raw/})};
+\node[block, right=of csv] (stg)    {Tables staging\\(\texttt{STG\_*})};
+\node[block, right=of stg] (audit)  {Audit \& rejets\\(354 commandes)};
+\node[block, below=1.2cm of stg] (target) {6 tables cibles\\(schéma de Ruben)};
+\node[block, below=1.2cm of audit] (reject) {Fichier de rejets\\(\texttt{commandes\_rejetees.csv})};
+
+\draw[arrow] (csv)   -- node[above, font=\scriptsize] {SQL*Loader} (stg);
+\draw[arrow] (stg)   -- node[above, font=\scriptsize] {02\_audit} (audit);
+\draw[arrow] (audit) -- (reject);
+\draw[arrow] (stg)   -- node[left, font=\scriptsize] {03\_load\_target} (target);
+\end{tikzpicture}
+\caption{Pipeline de chargement — des CSV aux tables Oracle}
+\label{fig:pipeline}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+\subsubsection{Phase 1 — Tables staging (chargement brut)}
+\label{sec:l2:staging}
+
+Le script \texttt{sql/02\_loading/01\_create\_staging.sql} crée quatre tables
+\texttt{STG\_FERMES}, \texttt{STG\_CLIENTS}, \texttt{STG\_PANIERS} et
+\texttt{STG\_COMMANDES}, toutes en \texttt{VARCHAR2} pur, \textbf{sans
+aucune contrainte}. Cette approche permet de charger l'intégralité des
+données, y compris les anomalies, pour les auditer ensuite en SQL.
+
+Les fichiers sont chargés via \textbf{SQL*Loader} avec les control files
+situés dans \texttt{loader/*.ctl}. La variable d'environnement
+\texttt{NLS\_LANG=AMERICAN\_AMERICA.AL32UTF8} est obligatoire pour
+interpréter correctement le point décimal des montants.
+
+% ----------------------------------------------------------------------------
+\subsubsection{Phase 2 — Audit et rejets}
+\label{sec:l2:audit}
+
+Le script \texttt{sql/02\_loading/02\_audit\_rejets.sql} identifie les
+\textbf{354~commandes non valides} selon la définition du sujet~:
+
+\begin{table}[h]
+\centering
+\caption{Commandes rejetées par motif}
+\label{tab:rejets}
+\begin{tabular}{lr}
+\toprule
+\textbf{Motif de rejet} & \textbf{Nombre} \\
+\midrule
+Panier inexistant (\texttt{PANIER\_INEXISTANT})       & 260 \\
+Montant négatif (\texttt{MONTANT\_NEGATIF})            &  30 \\
+Date commande $>$ début panier (\texttt{DATE\_APRES\_DEBUT}) &  64 \\
+\midrule
+\textbf{Total}                                         & \textbf{354} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ces commandes sont exportées dans \texttt{data/rejected/commandes\_rejetees.csv}
+avec la colonne \texttt{motif\_rejet}. Conformément à la consigne~:
+\emph{aucune donnée n'est supprimée}, les rejets sont documentés et tracés.
+
+\medskip
+\noindent Autres anomalies détectées~:
+\begin{itemize}
+    \item \textbf{65~doublons email} (casse ou espaces différents)
+          $\rightarrow$ dédupliqués par \texttt{LOWER(TRIM(email))}.
+    \item \textbf{34~clients sans email}
+          $\rightarrow$ chacun reçoit sa propre ligne \texttt{PERSONNE}
+          avec \texttt{courriel\_normalise = NULL}.
+\end{itemize}
+
+% ----------------------------------------------------------------------------
+\subsubsection{Phase 3 — Transformation et chargement dans les tables cibles}
+\label{sec:l2:transform}
+
+Le script \texttt{sql/02\_loading/03\_load\_target.sql} charge les données
+dans les 6~tables cibles du schéma de Ruben, en respectant l'ordre des
+clés étrangères~:
+
+\begin{enumerate}
+    \item \textbf{SITE} $\leftarrow$ \texttt{STG\_FERMES} (4~lignes) \\
+          Normalisation du rôle~: \texttt{siège} $\rightarrow$ \texttt{SIEGE},
+          \texttt{site} $\rightarrow$ \texttt{SITE}.
+
+    \item \textbf{PERSONNE} $\leftarrow$ \texttt{STG\_CLIENTS} (20\,472~personnes) \\
+          Déduplication par \texttt{LOWER(TRIM(email))}~; les 34 clients sans
+          email reçoivent chacun leur propre \texttt{PERSONNE}.
+
+    \item \textbf{CLIENT\_SOURCE} $\leftarrow$ \texttt{STG\_CLIENTS} (20\,537~lignes) \\
+          Correspondance 1:1 avec le CSV, lié à \texttt{PERSONNE} via une
+          table temporaire de mapping (\texttt{TMP\_CLIENT\_PERSONNE}).
+
+    \item \textbf{PANIER} $\leftarrow$ \texttt{STG\_PANIERS} (22\,857~lignes) \\
+          Conversion des dates texte en \texttt{TIMESTAMP}.
+
+    \item \textbf{GROUPE} $\leftarrow$ \texttt{STG\_COMMANDES} (2\,515~groupes) \\
+          Conversion \texttt{G00001} $\rightarrow$ \texttt{1}
+          via \texttt{TO\_NUMBER(REGEXP\_REPLACE(...))}.
+
+    \item \textbf{COMMANDE} $\leftarrow$ \texttt{STG\_COMMANDES} (369\,745~lignes valides) \\
+          Les 354~commandes rejetées sont exclues par la clause \texttt{WHERE}.
+\end{enumerate}
+
+\paragraph{Gestion des triggers.}
+Les triggers de Ruben sont temporairement désactivés pendant le chargement massif~:
+\begin{itemize}
+    \item \texttt{TRG\_CMD\_R08} (validation date)~: désactivé car les
+          violations sont déjà filtrées en amont.
+    \item \texttt{TRG\_CMD\_CAPACITE} (vérification capacité)~: désactivé
+          car les sur-réservations historiques doivent être chargées pour le calcul de C7.
+\end{itemize}
+
+Les triggers sont réactivés immédiatement après l'insertion. En cas d'erreur,
+un bloc \texttt{EXCEPTION} garantit la réactivation avant de propager l'erreur,
+évitant ainsi de laisser la base dans un état incohérent.
+
+% ============================================================================
+\subsection{Valeurs de contrôle C1--C9}
+\label{sec:l2:controle}
+
+Les 9~valeurs de contrôle sont calculées par le script
+\texttt{sql/03\_queries/C1\_C9\_controle.sql}. La professeure possède la clé
+de vérification (3~points de la note).
+
+\medskip
+\noindent\textbf{Définitions imposées~:}
+\begin{itemize}
+    \item Opération \textbf{valide}~: la ressource existe \textbf{ET} montant $\geq 0$
+          \textbf{ET} \texttt{date\_commande} $\leq$ début de la ressource.
+    \item \textbf{Site} d'une commande~= site de son panier.
+    \item \textbf{Même personne}~= même email après \texttt{LOWER(TRIM(email))}.
+          Pas d'email $\rightarrow$ 1~personne chacun.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Résultats des valeurs de contrôle C1--C9}
+\label{tab:c1c9}
+\begin{tabular}{clr}
+\toprule
+\textbf{C} & \textbf{Mesure} & \textbf{Valeur obtenue} \\
+\midrule
+C1 & Personnes distinctes                      & 20\,472 \\
+C2 & Opérations non valides (total)            & 354 \\
+C3 & Opérations valides confirmées             & 340\,714 \\
+C4 & Jour le plus actif                        & 05/12/2026 — 4\,405 op. \\
+C5 & CA par site                               & voir tableau~\ref{tab:c5} \\
+C6 & Personnes multi-sites ($\geq 2$)          & 12\,426 \\
+C7 & Paniers en sur-réservation                & 31 \\
+C8 & Groupes multi-sites ($\geq 2$ sites)      & 1\,770 \\
+C9 & Places confirmées par catégorie           & voir tableau~\ref{tab:c9} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{C5 — Chiffre d'affaires par site}
+\label{tab:c5}
+\begin{tabular}{lr}
+\toprule
+\textbf{Site} & \textbf{CA (EUR)} \\
+\midrule
+Siège (Paris)  &           0 \\
+Angers         &   9\,231\,000 \\
+Laval          &   4\,415\,718 \\
+Le Mans        &   6\,391\,489 \\
+\midrule
+\textbf{Total} & \textbf{20\,038\,207} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{C9 — Places confirmées par catégorie}
+\label{tab:c9}
+\begin{tabular}{lr}
+\toprule
+\textbf{Catégorie} & \textbf{Places confirmées} \\
+\midrule
+Fromage  & 136\,050 \\
+Fruits   & 131\,966 \\
+Légumes  & 133\,755 \\
+Mixte    & 132\,409 \\
+Viande   & 133\,507 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% --- Captures d'écran C1 à C9 ---
+
+\subsubsection{C1 — Personnes distinctes}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{C1_requete.png}\\[0.3cm]
+\includegraphics[width=0.65\textwidth]{C1_resultat.png}
+\caption{C1 — Requête et résultat : 20\,472 personnes distinctes}
+\label{fig:c1}
+\end{figure}
+
+\subsubsection{C2 — Opérations non valides par motif}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{C2_requete.png}\\[0.3cm]
+\includegraphics[width=0.65\textwidth]{C2_resultat.png}
+\caption{C2 — 354 opérations non valides (260 + 30 + 64)}
+\label{fig:c2}
+\end{figure}
+
+\subsubsection{C3 — Opérations valides confirmées}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{C3_requete.png}\\[0.3cm]
+\includegraphics[width=0.65\textwidth]{C3_resultat.png}
+\caption{C3 — 340\,714 opérations valides confirmées}
+\label{fig:c3}
+\end{figure}
+
+\subsubsection{C4 — Jour avec le plus d'opérations valides}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{C4_requete.png}\\[0.3cm]
+\includegraphics[width=0.65\textwidth]{C4_resultat.png}
+\caption{C4 — 05/12/2026 avec 4\,405 opérations}
+\label{fig:c4}
+\end{figure}
+
+\subsubsection{C5 — Chiffre d'affaires par site}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{C5_requete.png}\\[0.3cm]
+\includegraphics[width=0.65\textwidth]{C5_resultat.png}
+\caption{C5 — CA par site (Siège~: 0, Angers~: 9\,231\,000, Laval~: 4\,415\,718, Le Mans~: 6\,391\,489)}
+\label{fig:c5}
+\end{figure}
+
+\subsubsection{C6 — Personnes multi-sites}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{C6_requete.png}\\[0.3cm]
+\includegraphics[width=0.65\textwidth]{C6_resultat.png}
+\caption{C6 — 12\,426 personnes avec commandes sur $\geq 2$ sites}
+\label{fig:c6}
+\end{figure}
+
+\subsubsection{C7 — Paniers en sur-réservation}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{C7_requete.png}\\[0.3cm]
+\includegraphics[width=0.65\textwidth]{C7_resultat.png}
+\caption{C7 — 31 paniers en sur-réservation}
+\label{fig:c7}
+\end{figure}
+
+\subsubsection{C8 — Groupes multi-sites}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{C8_requete.png}\\[0.3cm]
+\includegraphics[width=0.65\textwidth]{C8_resultat.png}
+\caption{C8 — 1\,770 groupes engageant $\geq 2$ sites}
+\label{fig:c8}
+\end{figure}
+
+\subsubsection{C9 — Places confirmées par catégorie}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{C9_requete.png}\\[0.3cm]
+\includegraphics[width=0.65\textwidth]{C9_resultat.png}
+\caption{C9 — Places confirmées par catégorie}
+\label{fig:c9}
+\end{figure}
+
+% ============================================================================
+\subsection{Requêtes métier}
+\label{sec:l2:requetes}
+
+Dix requêtes métier couvrent les cinq techniques imposées par le sujet.
+Elles sont regroupées dans \texttt{sql/03\_queries/10\_requetes\_metier.sql}.
+
+\begin{table}[H]
+\centering
+\caption{Requêtes métier — techniques utilisées}
+\label{tab:requetes}
+\begin{tabular}{clp{6.5cm}}
+\toprule
+\textbf{\#} & \textbf{Technique} & \textbf{Description} \\
+\midrule
+Q1  & Jointure externe       & Paniers sans aucune commande \\
+Q2  & HAVING                 & Catégories à CA moyen par panier $> 870$~\euro{} \\
+Q3  & Jointure externe       & CA par site, y compris le siège à 0 \\
+Q4  & Sous-requête (CTE)     & Clients dont toutes les commandes dépassent la moyenne du site \\
+Q5  & HAVING                 & Sites à taux d'annulation $> 10$\,\% \\
+Q6  & Division relationnelle & Personnes ayant commandé dans les 5~catégories \\
+Q7  & Sous-requête corrélée  & Meilleur client par panier (cumul de places) \\
+Q8  & Fenêtrage (RANK)       & Site n\textsuperscript{o}1 par mois en CA \\
+Q9  & Fenêtrage (AVG OVER)   & Moyenne glissante 7~jours du CA journalier \\
+Q10 & Fenêtrage (ROW\_NUMBER) & Top~5 clients par site \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Exemple — Q7 : meilleur client par panier (sous-requête corrélée).}
+Pour chaque panier, on identifie le client ayant cumulé le plus de places
+confirmées. La requête agrège d'abord \texttt{SUM(nb\_places)} par couple
+(client, panier), puis utilise une sous-requête corrélée pour ne retenir
+que le maximum~:
+
+\begin{lstlisting}[language=SQL, basicstyle=\ttfamily\footnotesize,
+    frame=single, backgroundcolor=\color{gray!5}]
+SELECT agg.id_panier, p.libelle,
+       agg.id_client_source, cs.nom_source,
+       agg.total_places
+  FROM (
+    SELECT id_panier, id_client_source,
+           SUM(nb_places) AS total_places
+      FROM COMMANDE WHERE statut = 'CONFIRMEE'
+     GROUP BY id_panier, id_client_source
+  ) agg
+  JOIN PANIER p         ON p.id_panier = agg.id_panier
+  JOIN CLIENT_SOURCE cs ON cs.id_client_source
+                         = agg.id_client_source
+ WHERE agg.total_places = (
+    SELECT MAX(a2.total_places) FROM (
+        SELECT SUM(nb_places) AS total_places
+          FROM COMMANDE
+         WHERE statut = 'CONFIRMEE'
+           AND id_panier = agg.id_panier
+         GROUP BY id_client_source
+    ) a2
+ );
+\end{lstlisting}
+
+\paragraph{Exemple — Q6 : division relationnelle.}
+Identification des personnes ayant commandé dans \textbf{toutes} les catégories
+de paniers (fromage, fruits, légumes, mixte, viande)~:
+
+\begin{lstlisting}[language=SQL, basicstyle=\ttfamily\footnotesize,
+    frame=single, backgroundcolor=\color{gray!5}]
+SELECT per.id_personne, per.courriel_normalise,
+       COUNT(DISTINCT p.categorie) AS nb_categories
+  FROM PERSONNE per
+  JOIN CLIENT_SOURCE cs ON cs.id_personne = per.id_personne
+  JOIN COMMANDE cmd     ON cmd.id_client_source
+                         = cs.id_client_source
+  JOIN PANIER p         ON p.id_panier = cmd.id_panier
+ GROUP BY per.id_personne, per.courriel_normalise
+HAVING COUNT(DISTINCT p.categorie) =
+       (SELECT COUNT(DISTINCT categorie) FROM PANIER);
+\end{lstlisting}
+
+% ============================================================================
+\subsection{Exports NoSQL}
+\label{sec:l2:nosql}
+
+Des exports ont été préparés pour les livrables L6 et L7 (Amine, Membre~D)~:
+
+\begin{table}[H]
+\centering
+\caption{Fichiers d'export NoSQL}
+\label{tab:exports}
+\begin{tabular}{lp{7cm}}
+\toprule
+\textbf{Fichier} & \textbf{Contenu} \\
+\midrule
+\texttt{clients\_avec\_commandes.json} & 20\,472 documents JSON (1 par personne) avec statistiques agrégées \\
+\texttt{commandes\_site\_angers.csv}  & 169\,685 commandes du site Angers \\
+\texttt{commandes\_site\_laval.csv}   & 81\,766 commandes du site Laval \\
+\texttt{commandes\_site\_lemans.csv}  & 118\,294 commandes du site Le Mans \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le script de génération est \texttt{data/exports/export\_nosql.sql},
+à exécuter depuis la racine du projet~:
+
+\begin{verbatim}
+sqlplus coop/coop123@XE @data/exports/export_nosql.sql
+\end{verbatim}
+
+% ============================================================================
+\subsection{Procédure de reproduction complète}
+\label{sec:l2:repro}
+
+\begin{enumerate}
+    \item Installer Oracle (11g XE ou supérieur) et démarrer le service.
+    \item Exécuter le schéma de Ruben~:\\
+          \texttt{sqlplus coop/coop123@XE @sql/01\_schema/01\_schema\_oracle.sql}
+    \item Adaptation 11g (facultatif si Oracle 12c+)~:\\
+          \texttt{sqlplus coop/coop123@XE @sql/02\_loading/00\_compat\_11g.sql}
+    \item Créer les tables staging~:\\
+          \texttt{sqlplus coop/coop123@XE @sql/02\_loading/01\_create\_staging.sql}
+    \item Charger les CSV via SQL*Loader~:
+\begin{verbatim}
+export NLS_LANG=AMERICAN_AMERICA.AL32UTF8
+sqlldr coop/coop123@XE control=loader/fermes.ctl
+       data=data/raw/fermes.csv
+sqlldr coop/coop123@XE control=loader/clients.ctl
+       data=data/raw/clients.csv
+sqlldr coop/coop123@XE control=loader/paniers.ctl
+       data=data/raw/paniers.csv
+sqlldr coop/coop123@XE control=loader/commandes.ctl
+       data=data/raw/commandes.csv
+\end{verbatim}
+    \item Auditer les anomalies~:\\
+          \texttt{sqlplus coop/coop123@XE @sql/02\_loading/02\_audit\_rejets.sql}
+    \item Transformer et charger les tables cibles~:\\
+          \texttt{sqlplus coop/coop123@XE @sql/02\_loading/03\_load\_target.sql}
+    \item Vérifier~:\\
+          \texttt{sqlplus coop/coop123@XE @sql/02\_loading/04\_verify.sql}
+    \item Calculer C1--C9~:\\
+          \texttt{sqlplus coop/coop123@XE @sql/03\_queries/C1\_C9\_controle.sql}
+    \item Exécuter les requêtes métier~:\\
+          \texttt{sqlplus coop/coop123@XE @sql/03\_queries/10\_requetes\_metier.sql}
+\end{enumerate}
+
+% ============================================================================
+\subsection{Connexion Oracle SQL Developer}
+\label{sec:l2:connexion}
+
+La figure~\ref{fig:connexion} montre la création de la connexion
+\texttt{coop\_agricole} dans Oracle SQL Developer, utilisée pour
+l'exécution des requêtes et les captures d'écran de ce rapport.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{connexion.png}
+\caption{Création de la connexion Oracle SQL Developer}
+\label{fig:connexion}
+\end{figure}
