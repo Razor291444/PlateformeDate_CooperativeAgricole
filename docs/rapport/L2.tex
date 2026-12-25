@@ -2,7 +2,72 @@
 %  L2.tex — Ingestion & Qualité des Données
 %  Auteur : Yasmine (Membre B) — Groupe 10
 %  Coopérative Agricole — Data Storage Systems
+%
+%  Ce fichier compile de manière autonome sur Overleaf.
+%  Pour l'intégrer dans le rapport commun, retirer le préambule
+%  (de \documentclass à \begin{document}) et \end{document},
+%  puis utiliser \input{L2} dans rapport.tex.
 % ============================================================================
+
+\documentclass[12pt, a4paper]{article}
+
+% --- Encodage et langue ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+
+% --- Mise en page ---
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{parskip}
+
+% --- Tableaux ---
+\usepackage{booktabs}
+\usepackage{array}
+
+% --- Images ---
+\usepackage{graphicx}
+\graphicspath{{./}}
+
+% --- Flottants (placement [H]) ---
+\usepackage{float}
+
+% --- Schémas TikZ ---
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta}
+
+% --- Code SQL ---
+\usepackage{listings}
+\usepackage{xcolor}
+\lstset{
+    language=SQL,
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{blue}\bfseries,
+    stringstyle=\color{red!70!black},
+    commentstyle=\color{green!50!black}\itshape,
+    frame=single,
+    backgroundcolor=\color{gray!5},
+    breaklines=true,
+    showstringspaces=false
+}
+
+% --- Euro ---
+\usepackage{eurosym}
+
+% --- Hyperliens ---
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue!60!black, urlcolor=blue!60!black}
+
+% --- En-tête ---
+\title{\textbf{Livrable L2 — Ingestion \& Qualité des Données}\\[0.3cm]
+\large Coopérative Agricole — Groupe 10\\
+Data Storage Systems}
+\author{Yasmine (Membre B)}
+\date{Décembre 2026}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
 
 \section{Ingestion et qualité des données (L2)}
 \label{sec:l2}
@@ -483,3 +548,5 @@ l'exécution des requêtes et les captures d'écran de ce rapport.
 \caption{Création de la connexion Oracle SQL Developer}
 \label{fig:connexion}
 \end{figure}
+
+\end{document}
