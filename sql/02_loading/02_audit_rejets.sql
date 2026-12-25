@@ -18,24 +18,24 @@ PROMPT   AUDIT DES DONNÉES DE STAGING
 PROMPT ========================================
 
 PROMPT
-PROMPT --- Comptages bruts ---
+PROMPT Comptages bruts
 SELECT 'STG_FERMES'    AS source, COUNT(*) AS lignes FROM STG_FERMES    UNION ALL
 SELECT 'STG_CLIENTS',              COUNT(*)          FROM STG_CLIENTS   UNION ALL
 SELECT 'STG_PANIERS',              COUNT(*)          FROM STG_PANIERS   UNION ALL
 SELECT 'STG_COMMANDES',            COUNT(*)          FROM STG_COMMANDES;
 
 PROMPT
-PROMPT --- Fermes : répartition des rôles ---
+PROMPT Fermes : repartition des roles
 SELECT role, COUNT(*) AS nb FROM STG_FERMES GROUP BY role;
 
 PROMPT
-PROMPT --- Clients : emails vides ---
+PROMPT Clients : emails vides
 SELECT COUNT(*) AS clients_sans_email
   FROM STG_CLIENTS
  WHERE TRIM(email) IS NULL;
 
 PROMPT
-PROMPT --- Clients : doublons email (LOWER TRIM) ---
+PROMPT Clients : doublons email (LOWER TRIM)
 SELECT COUNT(*) AS nb_emails_en_doublon
   FROM (
     SELECT LOWER(TRIM(email)) AS em
@@ -46,13 +46,13 @@ SELECT COUNT(*) AS nb_emails_en_doublon
   );
 
 PROMPT
-PROMPT --- Commandes : montants négatifs ---
+PROMPT Commandes : montants negatifs
 SELECT COUNT(*) AS montants_negatifs
   FROM STG_COMMANDES
  WHERE montant < 0;
 
 PROMPT
-PROMPT --- Commandes : panier inexistant ---
+PROMPT Commandes : panier inexistant
 SELECT COUNT(*) AS panier_inexistant
   FROM STG_COMMANDES c
  WHERE NOT EXISTS (
@@ -60,7 +60,7 @@ SELECT COUNT(*) AS panier_inexistant
  );
 
 PROMPT
-PROMPT --- Commandes : date_commande > début panier ---
+PROMPT Commandes : date_commande apres debut panier
 SELECT COUNT(*) AS date_apres_debut
   FROM STG_COMMANDES c
   JOIN STG_PANIERS p ON p.id_panier = c.id_panier
@@ -68,7 +68,7 @@ SELECT COUNT(*) AS date_apres_debut
      > TO_TIMESTAMP(p.debut,          'YYYY-MM-DD HH24:MI:SS');
 
 PROMPT
-PROMPT --- Commandes : client inexistant ---
+PROMPT Commandes : client inexistant
 SELECT COUNT(*) AS client_inexistant
   FROM STG_COMMANDES c
  WHERE NOT EXISTS (
@@ -76,7 +76,7 @@ SELECT COUNT(*) AS client_inexistant
  );
 
 PROMPT
-PROMPT --- Résumé des rejets (union sans doublon) ---
+PROMPT Resume des rejets (union sans doublon)
 SELECT COUNT(*) AS total_commandes_rejetees
   FROM STG_COMMANDES c
  WHERE montant < 0
@@ -89,7 +89,7 @@ SELECT COUNT(*) AS total_commandes_rejetees
     );
 
 PROMPT
-PROMPT --- Commandes valides ---
+PROMPT Commandes valides
 SELECT COUNT(*) AS total_commandes_valides
   FROM STG_COMMANDES c
  WHERE montant >= 0

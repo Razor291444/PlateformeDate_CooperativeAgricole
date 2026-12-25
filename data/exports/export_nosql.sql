@@ -11,10 +11,11 @@
  *   - par_site/commandes_site_lemans.csv   (commandes du site Le Mans)
  *
  * Usage MongoDB :
- *   mongoimport --db coop --collection commandes --file commandes_denormalized.json
- *   mongoimport --db coop --collection clients   --file clients_avec_commandes.json
+ *   mongoimport --db coop --collection commandes --file data/exports/mongodb/commandes_denormalized.json
+ *   mongoimport --db coop --collection clients   --file data/exports/mongodb/clients_avec_commandes.json
  *
- * Note : adapter les chemins SPOOL ci-dessous selon votre installation.
+ * Les chemins SPOOL sont relatifs a la racine du projet.
+ * Executer depuis la racine : sqlplus coop/coop123@XE @data/exports/export_nosql.sql
  */
 
 SET ECHO OFF
@@ -31,7 +32,7 @@ SET LONG 100000
 --    Clés de sharding candidates : site.id_site, panier.categorie, date_commande
 -- ================================================================
 
-SPOOL mongodb/commandes_denormalized.json
+SPOOL data/exports/mongodb/commandes_denormalized.json
 
 SELECT '{'
     || '"id_commande":' || cmd.id_commande || ','
@@ -75,7 +76,7 @@ SPOOL OFF
 -- 2. Clients avec statistiques (MongoDB - collection secondaire)
 -- ================================================================
 
-SPOOL mongodb/clients_avec_commandes.json
+SPOOL data/exports/mongodb/clients_avec_commandes.json
 
 SELECT '{'
     || '"id_personne":' || per.id_personne || ','
@@ -98,7 +99,7 @@ SPOOL OFF
 -- 3. Commandes par site (fragmentation — pour D4)
 -- ================================================================
 
-SPOOL par_site/commandes_site_angers.csv
+SPOOL data/exports/par_site/commandes_site_angers.csv
 SELECT 'id_commande,id_client_source,id_panier,id_groupe,date_commande,nb_places,montant,statut' FROM DUAL;
 SELECT cmd.id_commande || ',' || cmd.id_client_source || ',' || cmd.id_panier || ','
     || NVL(TO_CHAR(cmd.id_groupe), '') || ','
@@ -107,7 +108,7 @@ SELECT cmd.id_commande || ',' || cmd.id_client_source || ',' || cmd.id_panier ||
   FROM COMMANDE cmd JOIN PANIER p ON p.id_panier = cmd.id_panier WHERE p.id_site = 2 ORDER BY cmd.id_commande;
 SPOOL OFF
 
-SPOOL par_site/commandes_site_laval.csv
+SPOOL data/exports/par_site/commandes_site_laval.csv
 SELECT 'id_commande,id_client_source,id_panier,id_groupe,date_commande,nb_places,montant,statut' FROM DUAL;
 SELECT cmd.id_commande || ',' || cmd.id_client_source || ',' || cmd.id_panier || ','
     || NVL(TO_CHAR(cmd.id_groupe), '') || ','
@@ -116,7 +117,7 @@ SELECT cmd.id_commande || ',' || cmd.id_client_source || ',' || cmd.id_panier ||
   FROM COMMANDE cmd JOIN PANIER p ON p.id_panier = cmd.id_panier WHERE p.id_site = 3 ORDER BY cmd.id_commande;
 SPOOL OFF
 
-SPOOL par_site/commandes_site_lemans.csv
+SPOOL data/exports/par_site/commandes_site_lemans.csv
 SELECT 'id_commande,id_client_source,id_panier,id_groupe,date_commande,nb_places,montant,statut' FROM DUAL;
 SELECT cmd.id_commande || ',' || cmd.id_client_source || ',' || cmd.id_panier || ','
     || NVL(TO_CHAR(cmd.id_groupe), '') || ','
