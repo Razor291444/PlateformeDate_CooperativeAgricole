@@ -1,0 +1,41 @@
+2026-12-26 14:08:55 UTC | /projet/tests/integration/executer_corrections_chargement.sh
+=== 1. Q7
+Q7, places cumulees : 108023 meilleurs clients (ex aequo compris) pour 22857 paniers sur 22857
+Calcul independant  : 108023 lignes ; differences 0 et 0
+Ancienne Q7, plus grosse commande : 109317 couples client-panier ; paniers dont le resultat change : 325
+C8 Q7 : tout est passe.
+OK    code de c8_q7.sql : 0
+=== 2. 04_verify.sql
+OK    code : 0
+OK    erreurs ORA ou SP2 : 0
+OK    titres suivis de leur resultat : 7
+SITE		       4	  4
+PERSONNE	   20472      20472
+CLIENT_SOURCE	   20537      20537
+PANIER		   22857      22857
+GROUPE		    2515
+COMMANDE	  369745     369745
+SITE						  3
+=== 3. Chargement des commandes en echec (deja chargees : cle en double)
+avant : 
+commandes 369745, audit 0, triggers actifs 4 sur 4
+OK    chargement refuse : ORA-00001
+OK    etat apres l'echec : 
+commandes 369745, audit 0, triggers actifs 4 sur 4
+OK    triggers inactifs : 0
+=== 4. export_nosql.sql, lance depuis une racine vide
+OK    code : 0
+OK    par_site/commandes_site_angers.csv, empreinte : 4c4aa061844cbbf3
+OK    par_site/commandes_site_laval.csv, empreinte : 6909048aeeaa21cd
+OK    par_site/commandes_site_lemans.csv, empreinte : a5c8ad332e259a3c
+OK    clients, sans id_personne : 1c078c54731c8cc6
+OK    commandes exportees : 369745
+=== 5. Controle de connexion de executer_non_regression.sh
+ECHEC : connexion de COOP a FREEPDB1 impossible (code 1). Aucun test lance.
+ORA-01017: invalid credential or not authorized; logon denied
+OK    mot de passe faux, code et tests lances : 1 0
+ECHEC : connexion de COOP a ABSENTE impossible (code 1). Aucun test lance.
+ORA-12514: Cannot connect to database. Service ABSENTE is not registered with
+OK    service absent, code et tests lances : 1 0
+CORRECTIONS DU CHARGEMENT : tout est passe.
+code de sortie : 0

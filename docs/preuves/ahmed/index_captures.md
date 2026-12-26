@@ -59,5 +59,6 @@ Chaque image a sa trace texte de la même exécution (`oracle26ai_…txt`), et l
 | [c8/C8_21_panne_d_un_shard.png](c8/C8_21_panne_d_un_shard.png) | Panne d'un shard | Script d'Amine : avant, pendant et après l'arrêt de `shard3a` | Une partie des données devient illisible, pas tout |
 | [c8/C8_22_installation_avec_neo4j.png](c8/C8_22_installation_avec_neo4j.png) | Installation de référence | 27 étapes en 87 s, exports MongoDB et Neo4j compris | Tout ce qui est livré s'installe en une commande |
 | [c8/C8_23_neo4j.png](c8/C8_23_neo4j.png) | Neo4j | Graphe et recommandation d'Amine identiques aux valeurs d'Oracle | Deux moteurs, la même réponse |
+| [c8/C8_25_installation_version_reunie.png](c8/C8_25_installation_version_reunie.png) | Version réunie avec `main` (26/12) | 27 étapes en 95 s, corrections de Yasmine comprises | La version proposée à la fusion s'installe en une commande |
 
 **Pour le rapport :** `C4_02` et `C4_04` suffisent à montrer l'avant et l'après. Les images C4 sont larges ; prévoir une page en paysage. Pour C5, `C5_02` et `C5_04` sont les plus parlantes ; pour C6, `C6_01`, `C6_03` et `C6_04` ; pour C7, `C7_04` suffit à montrer l'effet ; pour C8, `C8_02` et `C8_05`.

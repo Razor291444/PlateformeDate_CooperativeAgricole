@@ -1,6 +1,6 @@
 # Manifeste du rapport
 
-Ce que le dépôt contient déjà pour le rapport (12 pages au plus hors annexes), et ce qui manque. Yasmine assemble le rapport ; ce fichier sert à coordonner, il ne le remplace pas. État au 24/12/2026, après intégration des branches (détail et preuves : [C8, section 6](C8_installation_integree.md#6-contributions-intégrées)).
+Ce que le dépôt contient déjà pour le rapport (12 pages au plus hors annexes), et ce qui manque. Yasmine assemble le rapport ; ce fichier sert à coordonner, il ne le remplace pas. État au 26/12/2026, après intégration des branches et de la PR 83 (détail et preuves : [C8, section 6](C8_installation_integree.md#6-contributions-intégrées)).
 
 | Livrable | Texte | Schémas et figures | Preuves | Manque |
 |---|---|---|---|---|
@@ -9,7 +9,7 @@ Ce que le dépôt contient déjà pour le rapport (12 pages au plus hors annexes
 | L3 normalisation | [A5](../rapport/sections/L3_normalisation.tex), [A6](../rapport/sections/L3_denormalisation.tex) | `fig:a5-…`, `fig:a6-…` | `docs/preuves/a5`, `a6`, `amine` | Relecture |
 | L4 transactions | [L4_fiabilite.tex](../rapport/sections/L4_fiabilite.tex) | `fig:c1-…` à `fig:c5-…` | `c1/` à `c5/` | Relecture |
 | L5 sécurité | [L5_securite.tex](../rapport/sections/L5_securite.tex) | `fig:c6-…`, `fig:c7-…` | `c6/`, `c7/` | Profils à valider |
-| L5 performance | [Passage d'Amine](../rapport/passage_rapport_L5_performance.md) | `docs/preuves/amine/l5_*` | idem ; [relance](../preuves/ahmed/c8/C8_16_requetes_optimisees_amine.txt) | Version LaTeX |
+| L5 performance | [Passage d'Amine](../rapport/passage_rapport_L5_performance.md) | `docs/preuves/amine/l5_*` | idem ; [relance](../preuves/ahmed/c8/C8_16_requetes_optimisees_amine.txt) | Version LaTeX ; mesures de Q7 à refaire ou à dater, car la requête a changé (PR 83) |
 | L6 distribution, MongoDB | - | `docs/preuves/amine/l6_*` | idem ; C8_09 à C8_13, C8_21 | **Texte, clé de sharding justifiée, CAP/PACELC** (Amine) |
 | L7 NoSQL | - | `docs/preuves/amine/l7_*` | idem ; C8_13, C8_23 | **Texte** (Amine) |
 | L8 ADR | [ADR-01](../adr/ADR-01-relationnelle.md) de Ruben, [ADR-02](../adr/ADR-02-commandes-groupees.md) d'Ahmed ([PDF](../adr/ADR-02-commandes-groupees.pdf), 2 pages) | - | Citées dans chaque ADR | Relecture de l'ADR-02 par Ruben ; il reste « Proposé » |

@@ -138,9 +138,27 @@ La [première trace de reprise](../preuves/ahmed/c8/oracle26ai_interruption_et_r
 
 ## 5. Résultats
 
+### Version réunie avec `main`, le 26/12/2026
+
+`main` contient depuis le 25/12 la PR 83 de Yasmine (`ebc9146`). Elle a été fusionnée dans `feat/Fiabilité&sécurité`, sans conflit ni retouche de ses fichiers, puis tout a été rejoué dans un projet neuf, `coop-pr`. **C'est la version de référence.**
+
+| Vérification | Observé | Preuve |
+|---|---|---|
+| 27 étapes Oracle, contrôles C1 à C9 compris | 95 s, toutes réussies | [C8_25](../preuves/ahmed/c8/C8_25_installation_version_reunie.png), [trace](../preuves/ahmed/c8/C8_25_installation_version_reunie.txt) |
+| Corrections de Yasmine | Q7 conforme, `04_verify.sql` sans erreur, triggers actifs après un chargement en échec, exports identiques au dépôt | [trace](../preuves/ahmed/c8/C8_26_corrections_chargement.txt) |
+| MongoDB et Neo4j | Chargements conformes, usages d'Amine relancés, mêmes totaux et mêmes recommandations qu'Oracle | [trace](../preuves/ahmed/c8/C8_27_mongodb_neo4j.txt) |
+| C1 à C7, N1 à N3, A5, A6, vérification et relance | Toutes les suites passées | [trace](../preuves/ahmed/c8/C8_28_toutes_les_suites.txt) |
+| Accès, secrets, index, usage réel, panne de Laval | Tout est passé | [trace](../preuves/ahmed/c8/C8_29_integration.txt) |
+
+Le volume visible en haut de C8_25 venait d'être créé par un premier lancement interrompu avant l'étape 1 ; l'installeur a vérifié que le schéma était vide.
+
+**Q7 a changé de sens.** Elle cumule maintenant les places de chaque client par panier ; avant, elle retenait la plus grosse commande. Le résultat change pour 325 paniers sur 22 857. La nouvelle requête est comparée à un calcul indépendant : 108 023 lignes, 0 différence. **Les mesures d'Amine** (`03_q7_avant.sql`, `04_q7_apres.sql`, 109 349 commandes) **portent sur l'ancienne requête** : elles restent exactes pour elle, mais ne valident pas la nouvelle.
+
+**Contrôle de connexion corrigé.** `executer_non_regression.sh` ignorait un échec de sa première connexion : les traces C8_14 et C8_24 montrent `SP2-0751` à cet endroit, alors que les tests suivants se connectaient bien. Le script s'arrête maintenant si la connexion échoue.
+
 ### Installation complète avec Neo4j, le 24/12/2026
 
-Projet neuf `coop-commun-d`, Oracle 26ai Free 23.26.4, MongoDB 8.0 et Neo4j 5.26 Community (`sha256:1d8d1846…`). C'est la version de référence.
+Projet neuf `coop-commun-d`, Oracle 26ai Free 23.26.4, MongoDB 8.0 et Neo4j 5.26 Community (`sha256:1d8d1846…`).
 
 | Vérification | Observé | Preuve |
 |---|---|---|
@@ -210,7 +228,7 @@ L'installation photographiée précède un seul changement du lanceur : le contr
 
 ## 6. Contributions intégrées
 
-Branches fusionnées dans `feat/Fiabilité&sécurité` le 24/12/2026, historique et auteurs conservés : `main` (`f5eda2e`), `Yasmine-Branch` (`5a50b38`), `l6-distribution` (`daa67fd`, qui contient les commits d'Amine de `l5-performance`).
+Branches fusionnées dans `feat/Fiabilité&sécurité`, historique et auteurs conservés. Le 26/12/2026 : `main` (`ab32f9b`, PR 83). Le 24/12/2026 : `main` (`f5eda2e`), `Yasmine-Branch` (`5a50b38`), `l6-distribution` (`daa67fd`, qui contient les commits d'Amine de `l5-performance`).
 
 | Livrable | Fichiers | Preuves de l'auteur | Intégration | Reste à confirmer |
 |---|---|---|---|---|
@@ -240,7 +258,7 @@ Les cases cochées du README n'ont pas été prises comme preuves : ce tableau v
 | C5 | [annulations](C5_erreurs_et_annulations.md) | `tests/validation/c5/` | `c5/` | Validé 26ai et 11g | Pas de procédure d'annulation métier |
 | C6 | [droits](C6_droits_acces.md) | `tests/validation/c6/` | `c6/` | Validé 26ai et 11g | Profils à valider par l'équipe |
 | C7 | [sécurité par ligne](C7_securite_par_ligne.md) | `tests/validation/c7/` | `c7/` | Validé 26ai | Indisponible sur 11g XE |
-| C8 | ce document | `tests/integration/` | `c8/` | Validé avec Oracle 26ai, MongoDB 8 et Neo4j 5.26 pour les contributions du 24/12 | Projet incomplet, voir sections 6 et 10 |
+| C8 | ce document | `tests/integration/` | `c8/` | Validé avec Oracle 26ai, MongoDB 8 et Neo4j 5.26 pour `main` au 26/12 | Projet incomplet, voir sections 6 et 10 |
 
 ## 8. Limites
 
@@ -255,7 +273,8 @@ Les cases cochées du README n'ont pas été prises comme preuves : ce tableau v
 
 ## 9. À transmettre
 
-- **Yasmine.** Dans `02_audit_rejets.sql` et `04_verify.sql`, les titres `PROMPT --- … ---` finissent par un tiret. SQL\*Plus le lit comme une suite de ligne et avale le début de la requête suivante : 29 et 13 messages d'erreur, sans code d'échec. Il suffit de retirer ces tirets. Le lanceur le fait sur une copie temporaire ; les fichiers ne sont pas modifiés.
+- **Yasmine.** Les titres `PROMPT` terminés par un tiret, qui masquaient des requêtes, sont corrigés dans la PR 83.
+- **Amine.** Q7 cumule maintenant les places (PR 83). `03_q7_avant.sql`, `04_q7_apres.sql` et le passage L5 décrivent l'ancienne requête : les remesurer, ou l'indiquer dans le rapport. `00_mesure_requetes.sql` cherche `MAX(c2.nb_places)`, qui n'existe plus : sa ligne Q7 sera vide.
 - **Yasmine.** L'audit des rejets a pris 365 s lors d'un essai, contre 3 s avec un index sur `STG_PANIERS(id_panier)`, à résultats identiques. Le lanceur pose cet index, puis le retire.
 - **Ruben.** `TRG_PANIER_GARDE` refuse d'augmenter partiellement la capacité d'un panier déjà sur-réservé. Dans la CI, `COOP_CI` n'a pas `CREATE PROCEDURE` : C1 à C7 n'y sont pas testées.
 - **Yasmine.** Refaire une capture par contrôle C1 à C9, avec la requête, le résultat et le nom de la connexion dans la même image.
