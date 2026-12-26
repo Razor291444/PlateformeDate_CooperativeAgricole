@@ -1,0 +1,54 @@
+Service : oracle (gvenzl/oracle-free:23-slim)
+Trace enregistree le : 2026-12-23 11:38:13 +0100 ; heures ci-dessous en UTC
+Contenu : demonstration c3_01_capacite
+
+
+COMPTE   SERVICE    VERSION                                                                                           
+-------- ---------- -------------------------------------------------------------------------------------             
+COOP     freepdb1   Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free               
+
+1 row selected.
+
+10:36:56 COOP> @@&demo..sql
+10:36:56 COOP> -- C3 : panier du Mans, capacite 3, sans passer par le package
+10:36:56 COOP> INSERT INTO COMMANDE (id_commande, id_client_source, id_panier, date_commande, nb_places, montant, statut)
+10:36:56   2  VALUES (9000000000101, 9000000000001, 9000000000004, TIMESTAMP '2030-05-01 09:00:00', 3, 24, 'CONFIRMEE');
+
+1 row created.
+
+10:36:56 COOP> SELECT p.id_panier, p.capacite, SUM(c.nb_places) AS confirmees, COUNT(*) AS commandes
+10:36:56   2    FROM PANIER p JOIN COMMANDE c ON c.id_panier = p.id_panier AND c.statut = 'CONFIRMEE'
+10:36:56   3   WHERE p.id_panier = 9000000000004 GROUP BY p.id_panier, p.capacite;
+
+     ID_PANIER   CAPACITE CONFIRMEES  COMMANDES                                                                       
+-------------- ---------- ---------- ----------                                                                       
+ 9000000000004          3          3          1                                                                       
+
+1 row selected.
+
+10:36:57 COOP> -- Une place de plus : refus du trigger TRG_CMD_CAPACITE
+10:36:57 COOP> INSERT INTO COMMANDE (id_commande, id_client_source, id_panier, date_commande, nb_places, montant, statut)
+10:36:57   2  VALUES (9000000000102, 9000000000002, 9000000000004, TIMESTAMP '2030-05-01 09:00:00', 1, 8, 'CONFIRMEE');
+INSERT INTO COMMANDE (id_commande, id_client_source, id_panier, date_commande, nb_places, montant, statut)
+            *
+ERROR at line 1:
+ORA-20003: R12: capacite du panier depassee
+ORA-06512: at "COOP.TRG_CMD_CAPACITE", line 62
+ORA-04088: error during execution of trigger 'COOP.TRG_CMD_CAPACITE' 
+
+
+10:36:57 COOP> SELECT p.id_panier, p.capacite, SUM(c.nb_places) AS confirmees, COUNT(*) AS commandes
+10:36:57   2    FROM PANIER p JOIN COMMANDE c ON c.id_panier = p.id_panier AND c.statut = 'CONFIRMEE'
+10:36:57   3   WHERE p.id_panier = 9000000000004 GROUP BY p.id_panier, p.capacite;
+
+     ID_PANIER   CAPACITE CONFIRMEES  COMMANDES                                                                       
+-------------- ---------- ---------- ----------                                                                       
+ 9000000000004          3          3          1                                                                       
+
+1 row selected.
+
+10:36:57 COOP> ROLLBACK;
+
+Rollback complete.
+
+10:36:57 COOP> SET ECHO OFF

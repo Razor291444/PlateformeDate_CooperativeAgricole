@@ -1,0 +1,22 @@
+-- TRIGGER : meme variante SANS verrou ni relecture, mais triggers actifs.
+EXEC C4_OUTILS.IDENTITE('B')
+ALTER SESSION SET ISOLATION_LEVEL = READ COMMITTED;
+SELECT trigger_name, status FROM USER_TRIGGERS WHERE trigger_name LIKE 'TRG_CMD%' ORDER BY 1;
+-- 2. B lit aussi la derniere place
+SELECT * FROM C4_PLACES WHERE id_panier = 101;
+EXEC :lues := C4_SANS_PROTECTION.LIRE(101)
+EXEC C4_OUTILS.SIGNALER('B_LU')
+EXEC C4_OUTILS.ATTENDRE('A_LU')
+EXEC C4_OUTILS.ATTENDRE('A_RESERVE')
+-- 4. B tente avec sa valeur perimee : attente, puis refus par le trigger C3
+EXEC C4_OUTILS.CHRONO_DEBUT
+WHENEVER SQLERROR CONTINUE
+EXEC C4_SANS_PROTECTION.RESERVER('B', 2, 101, :lues)
+WHENEVER SQLERROR EXIT FAILURE ROLLBACK
+EXEC C4_OUTILS.CHRONO_FIN
+-- 6. Rien ne subsiste cote B
+SELECT (SELECT COUNT(*) FROM COMMANDE WHERE id_client_source = 2) AS commandes_b,
+       (SELECT COUNT(*) FROM AUDIT_COMMANDE WHERE utilisateur_appli = 'C4_B') AS traces_b
+  FROM DUAL;
+ROLLBACK;
+EXEC C4_OUTILS.SIGNALER('B_FIN')

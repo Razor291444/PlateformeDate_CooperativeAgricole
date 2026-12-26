@@ -1,0 +1,78 @@
+% C8, annexes : commandes et captures de l'installation intégrée (Ahmed Moubarak LAHLYAL)
+% À inclure après \appendix, depuis docs/rapport/ :  \input{sections/C8_integration_annexes}
+
+\section{Preuves : installation intégrée (C8)}
+\label{sec:c8-annexe}
+
+Exécutions du 24~décembre~2026, heures en UTC. Les figures~\ref{fig:c8-installation} et~\ref{fig:c8-neo4j} viennent de l'installation de référence (\texttt{coop-commun-d}), les autres d'une première installation (\texttt{coop-commun-b}) ; leurs contrôles ont été rejoués sur la référence. Certaines captures montrent un extrait ; les traces complètes sont dans \texttt{docs/preuves/ahmed/c8}.
+
+\paragraph{Commandes,} depuis \texttt{docker/integration}, dans PowerShell :
+{\footnotesize
+\begin{verbatim}
+powershell -ExecutionPolicy Bypass -File .\preparer_env.ps1
+docker compose up -d --wait oracle
+docker compose exec oracle bash /projet/scripts/installation/installer.sh installer
+docker compose --profile mongodb up -d configsvr1 shard1a shard2a shard3a mongos
+docker compose run --rm mongo-init
+docker compose run --rm mongo-charger
+docker compose --profile neo4j up -d --wait neo4j
+docker compose exec neo4j bash /projet/scripts/installation/installer_neo4j.sh
+\end{verbatim}
+}
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{width=\linewidth}{../preuves/ahmed/c8/C8_22_installation_avec_neo4j.png}
+  \caption{Installation complète dans une base vide : 27~étapes réussies en 87~s}
+  \label{fig:c8-installation}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{width=\linewidth}{../preuves/ahmed/c8/C8_09_copies_et_distribution.png}
+  \caption{Contrôle des copies : droits, liens, contraintes et fragments comparés à la base centrale}
+  \label{fig:c8-copies}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{width=\linewidth}{../preuves/ahmed/c8/C8_12_metier_et_copies.png}
+  \caption{Usage réel : l'opérateur réserve sur trois sites ; les copies gardent les anciens chiffres}
+  \label{fig:c8-metier}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \adjustimage{max width=\linewidth,max height=0.86\textheight}{../preuves/ahmed/c8/C8_10_acces_aux_copies.png}
+  \caption{Accès aux copies (fin de l'exécution) : comptes métier refusés, chaque site limité à ses fragments}
+  \label{fig:c8-acces}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \adjustimage{max width=\linewidth,max height=0.86\textheight}{../preuves/ahmed/c8/C8_11_panne_de_laval.png}
+  \caption{Panne simulée de Laval (script d'Amine), reprise, puis commandes groupées pendant une seconde panne}
+  \label{fig:c8-panne}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \adjustimage{max width=\linewidth,max height=0.86\textheight}{../preuves/ahmed/c8/C8_13_mongodb_mesures.png}
+  \caption{MongoDB : totaux comparés à Oracle, puis mesures d'Amine relancées}
+  \label{fig:c8-mongodb}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{width=\linewidth}{../preuves/ahmed/c8/C8_23_neo4j.png}
+  \caption{Neo4j : graphe et recommandation d'Amine comparés aux valeurs d'Oracle}
+  \label{fig:c8-neo4j}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{width=\linewidth}{../preuves/ahmed/c8/C8_14_toutes_les_suites.png}
+  \caption{Toutes les suites existantes, relancées sur la base intégrée}
+  \label{fig:c8-suites}
+\end{figure}
+\clearpage   % garde ces figures dans leur annexe

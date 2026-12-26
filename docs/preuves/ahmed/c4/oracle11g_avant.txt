@@ -1,0 +1,133 @@
+Service : oracle11g (gvenzl/oracle-xe:11-slim)
+Trace enregistree le : 2026-12-23 11:38:16 +0100 ; heures ci-dessous en UTC
+Contenu : scenario C4 avant
+################ SCENARIO avant
+Scenario avant : TRG_CMD_R08 et TRG_CMD_CAPACITE DISABLED
+
+======== SESSION A
+10:33:26 SESSION A> @@c4_&scenario._&role..sql
+10:33:26 SESSION A> -- AVANT : variante SANS protection. A et B veulent la derniere place.
+10:33:26 SESSION A> EXEC C4_OUTILS.IDENTITE('A')
+ROLE A | compte COOP_C4 | service XE | SID 32, serie 171
+Oracle Database 11g Express Edition Release 11.2.0.2.0 - 64bit Production
+10:33:26.326  le 23/12/2026, heure du serveur (UTC+00:00)
+10:33:26 SESSION A> ALTER SESSION SET ISOLATION_LEVEL = READ COMMITTED;
+10:33:26 SESSION A> SELECT trigger_name, status FROM USER_TRIGGERS WHERE trigger_name LIKE 'TRG_CMD%' ORDER BY 1;
+
+TRIGGER_NAME       STATUS
+------------------ --------
+TRG_CMD_AUDIT      ENABLED
+TRG_CMD_CAPACITE   DISABLED
+TRG_CMD_R08        DISABLED
+10:33:26 SESSION A> -- 1. A lit les places restantes, sans verrou
+10:33:26 SESSION A> SELECT * FROM C4_PLACES WHERE id_panier = 101;
+
+  ID_PANIER VILLE      CAPACITE CONFIRMEES  RESTANTES
+----------- -------- ---------- ---------- ----------
+        101 Angers            5          4          1
+10:33:26 SESSION A> EXEC :lues := C4_SANS_PROTECTION.LIRE(101)
+10:33:26 SESSION A> EXEC C4_OUTILS.SIGNALER('A_LU')
+10:33:26.362  signal envoye : A_LU
+10:33:26 SESSION A> EXEC C4_OUTILS.ATTENDRE('B_LU')
+10:33:26.465  signal recu   : B_LU
+10:33:26 SESSION A> EXEC C4_OUTILS.PAUSE(&pause)
+10:33:28 SESSION A> -- 3. A reserve avec la valeur lue a l'etape 1
+10:33:28 SESSION A> EXEC C4_SANS_PROTECTION.RESERVER('A', 1, 101, :lues)
+10:33:28 SESSION A> EXEC C4_OUTILS.SIGNALER('A_RESERVE')
+10:33:28.476  signal envoye : A_RESERVE
+10:33:28 SESSION A> EXEC C4_OUTILS.ATTENDRE('B_RESERVE')
+10:33:28.526  signal recu   : B_RESERVE
+10:33:28 SESSION A> -- 5. A valide
+10:33:28 SESSION A> COMMIT;
+10:33:28 SESSION A> EXEC C4_OUTILS.SIGNALER('A_VALIDE')
+10:33:28.531  signal envoye : A_VALIDE
+10:33:28 SESSION A> EXEC C4_OUTILS.ATTENDRE('B_VALIDE')
+10:33:28.533  signal recu   : B_VALIDE
+10:33:28 SESSION A> -- 7. Etat final : 6 places confirmees pour une capacite de 5
+10:33:28 SESSION A> SELECT * FROM C4_RESERVATIONS ORDER BY 1;
+
+ID_COMMANDE ID_GROUPE CLIENT         ID_PANIER  NB_PLACES STATUT
+----------- --------- ------------ ----------- ---------- ----------
+          2         1 Client de A          101          1 CONFIRMEE
+          3         2 Client de B          101          1 CONFIRMEE
+10:33:28 SESSION A> SELECT * FROM C4_PLACES WHERE id_panier = 101;
+
+  ID_PANIER VILLE      CAPACITE CONFIRMEES  RESTANTES
+----------- -------- ---------- ---------- ----------
+        101 Angers            5          6         -1
+10:33:28 SESSION A> SPOOL OFF
+
+======== SESSION B
+10:33:26 SESSION B> @@c4_&scenario._&role..sql
+10:33:26 SESSION B> -- AVANT : variante SANS protection. A et B veulent la derniere place.
+10:33:26 SESSION B> EXEC C4_OUTILS.IDENTITE('B')
+ROLE B | compte COOP_C4 | service XE | SID 25, serie 565
+Oracle Database 11g Express Edition Release 11.2.0.2.0 - 64bit Production
+10:33:26.374  le 23/12/2026, heure du serveur (UTC+00:00)
+10:33:26 SESSION B> ALTER SESSION SET ISOLATION_LEVEL = READ COMMITTED;
+10:33:26 SESSION B> SELECT trigger_name, status FROM USER_TRIGGERS WHERE trigger_name LIKE 'TRG_CMD%' ORDER BY 1;
+
+TRIGGER_NAME       STATUS
+------------------ --------
+TRG_CMD_AUDIT      ENABLED
+TRG_CMD_CAPACITE   DISABLED
+TRG_CMD_R08        DISABLED
+10:33:26 SESSION B> -- 2. B lit aussi la derniere place, sans verrou
+10:33:26 SESSION B> SELECT * FROM C4_PLACES WHERE id_panier = 101;
+
+  ID_PANIER VILLE      CAPACITE CONFIRMEES  RESTANTES
+----------- -------- ---------- ---------- ----------
+        101 Angers            5          4          1
+10:33:26 SESSION B> EXEC :lues := C4_SANS_PROTECTION.LIRE(101)
+10:33:26 SESSION B> EXEC C4_OUTILS.SIGNALER('B_LU')
+10:33:26.465  signal envoye : B_LU
+10:33:26 SESSION B> EXEC C4_OUTILS.ATTENDRE('A_LU')
+10:33:26.466  signal recu   : A_LU
+10:33:26 SESSION B> EXEC C4_OUTILS.PAUSE(&pause)
+10:33:28 SESSION B> -- 4. B reserve avec la valeur lue a l'etape 2
+10:33:28 SESSION B> EXEC C4_SANS_PROTECTION.RESERVER('B', 2, 101, :lues)
+10:33:28 SESSION B> EXEC C4_OUTILS.SIGNALER('B_RESERVE')
+10:33:28.526  signal envoye : B_RESERVE
+10:33:28 SESSION B> EXEC C4_OUTILS.ATTENDRE('A_RESERVE')
+10:33:28.527  signal recu   : A_RESERVE
+10:33:28 SESSION B> -- 6. B valide
+10:33:28 SESSION B> COMMIT;
+10:33:28 SESSION B> EXEC C4_OUTILS.SIGNALER('B_VALIDE')
+10:33:28.533  signal envoye : B_VALIDE
+10:33:28 SESSION B> EXEC C4_OUTILS.ATTENDRE('A_VALIDE')
+10:33:28.534  signal recu   : A_VALIDE
+10:33:28 SESSION B> -- 7. Etat final : 6 places confirmees pour une capacite de 5
+10:33:28 SESSION B> SELECT * FROM C4_RESERVATIONS ORDER BY 1;
+
+ID_COMMANDE ID_GROUPE CLIENT         ID_PANIER  NB_PLACES STATUT
+----------- --------- ------------ ----------- ---------- ----------
+          2         1 Client de A          101          1 CONFIRMEE
+          3         2 Client de B          101          1 CONFIRMEE
+10:33:28 SESSION B> SELECT * FROM C4_PLACES WHERE id_panier = 101;
+
+  ID_PANIER VILLE      CAPACITE CONFIRMEES  RESTANTES
+----------- -------- ---------- ---------- ----------
+        101 Angers            5          6         -1
+10:33:28 SESSION B> SPOOL OFF
+
+======== CONTROLE
+OK    deux sessions distinctes : A = SID 32, serie 171 ; B = SID 25, serie 565
+OK    erreur attendue : aucune ; observee : aucune
+OK    les deux sessions ont lu 1 place restante
+OK    places confirmees a Angers (capacite 5) : 6
+OK    places confirmees a Laval (capacite 5) : 0
+OK    commandes validees par A : 1
+OK    commandes validees par B : 1
+OK    groupes : 2
+OK    groupes sans commande : 0
+OK    traces INSERT de A : 1
+OK    traces INSERT de B : 1
+OK    traces en tout : 2
+OK    operation anterieure de B validee : 0
+OK    autres sessions COOP_C4 ouvertes : 0
+OK    transactions COOP_C4 en cours : 0
+OK    objets COOP_C4 verrouilles : 0
+OK    apres nettoyage : places a Angers : 4
+OK    apres nettoyage : lignes restantes (la commande initiale) : 1
+C4 avant : REUSSI
+

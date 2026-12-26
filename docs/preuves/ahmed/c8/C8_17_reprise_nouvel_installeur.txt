@@ -1,0 +1,356 @@
+
+################ Preparation
+Bases clonees : C8_C1 C8_F1
+
+################ D1. Interruption reelle pendant le chargement des CSV (etape 3)
+$ installer.sh installer      (base FREEPDB1), tue par KILL : pause CSV 3
+  | [ 1/27] Schema de Ruben                            [proprietaire]         OK    3 s
+  | [ 2/27] Staging de Yasmine                         [proprietaire]         OK    0 s
+OK    installeur tue pendant la pause CSV 3
+  0 role(s) ou compte(s) du projet
+  derniere etape OK : 2 ; non reussies : 3 DEBUT
+$ installer.sh reprendre      (base FREEPDB1), tue par KILL : pause APRES 4
+  | Reprise a l'etape 2.
+  | [ 2/27] Staging de Yasmine                         [proprietaire]         OK    1 s
+  | [ 3/27] Chargement des quatre CSV                  [proprietaire]         OK   29 s
+OK    installeur tue pendant la pause APRES 4
+OK    reprise a l'etape 2, puis nouvel arret a la fin de la 4
+$ installer.sh reprendre      (base FREEPDB1), tue par KILL : pause AVANT 5
+  | Reprise a l'etape 4.
+  | [ 4/27] Audit des rejets                           [proprietaire]         OK    3 s
+OK    installeur tue pendant la pause AVANT 5
+Bases clonees : C8_F5
+
+################ D2. Etapes 7 et 8 rejouees apres tous leurs effets
+$ installer.sh reprendre      (base FREEPDB1), tue par KILL : pause APRES 7
+  | Reprise a l'etape 5.
+  | [ 5/27] Transformation vers les tables cibles      [proprietaire]         OK   10 s
+  | [ 6/27] Controles du chargement, C1 a C9           [proprietaire]         OK   12 s
+OK    installeur tue pendant la pause APRES 7
+$ installer.sh reprendre      (base FREEPDB1), tue par KILL : pause APRES 8
+  | Reprise a l'etape 7.
+  | [ 7/27] C1-C2 : audit, sequences, package          [proprietaire]         OK    1 s
+OK    installeur tue pendant la pause APRES 8
+$ installer.sh reprendre      (base FREEPDB1), tue par KILL : pause AVANT 9
+  | Reprise a l'etape 8.
+  | [ 8/27] C3 : trigger de capacite                   [proprietaire]         OK    0 s
+OK    installeur tue pendant la pause AVANT 9
+  0 role(s) ou compte(s) du projet
+  derniere etape OK : 8 ; non reussies : aucune
+Bases clonees : C8_A C8_A2 C8_B1 C8_B2 C8_C2 C8_C3
+
+################ A. Arret apres la creation du premier role (etape 9)
+$ installer.sh reprendre      (base C8_A), tue par KILL : pause ROLE x
+  | Reprise a l'etape 9.
+OK    installeur tue pendant la pause ROLE x
+  role   ROLE_COOP_ANALYSTE    no 137 cree 14:36:33 droits [CREATE SESSION]
+  1 role(s) ou compte(s) du projet
+  derniere etape OK : 8 ; non reussies : 9 DEBUT
+OK    un seul role cree, etape 9 non reussie
+$ installer.sh reprendre      (base C8_A)
+  | REFUS : l'etape 9 (C6 : roles) n'est pas enregistree comme reussie, mais au moins un de ses noms existe deja :
+  |     PRESENT role   ROLE_COOP_ANALYSTE     numero interne 137, cree le 24/12/2026 14:36:33
+  |   Leur origine n'est pas prouvee.
+  |   Rien n'est modifie ni supprime. Garder cette base pour le diagnostic et installer
+  |   dans une base neuve, avec un autre projet Compose et un autre port :
+  |     docker/integration/README.md, section "Apres un refus de reprise"
+OK    code de retour 4
+OK    message : ROLE_COOP_ANALYSTE
+OK    message : base neuve
+OK    aucune etape executee
+  role   ROLE_COOP_ANALYSTE    no 137 cree 14:36:33 droits [CREATE SESSION]
+  1 role(s) ou compte(s) du projet
+  derniere etape OK : 8 ; non reussies : 9 DEBUT
+OK    roles et suivi identiques avant et apres
+
+################ A2. Erreur Oracle apres la creation du premier role, installeur non tue (etape 9)
+$ installer.sh reprendre      (base C8_A2)
+  | Reprise a l'etape 9.
+  | [ 9/27] C6 : roles                                 [admin]                ECHEC
+  |         ORA-04088: error during execution of trigger 'SYS.C8_PAUSE'
+  |         ORA-00604: Error occurred at recursive SQL level 2. Check subsequent errors.
+  |         ORA-20909: Pause de test C8
+  | Installation arretee a l'etape 9. Journal : /tmp/c8r/C8_A2/09_C6_roles.log
+  | REFUS : l'etape 9 (C6 : roles) n'est pas enregistree comme reussie, mais au moins un de ses noms existe deja :
+  |     PRESENT role   ROLE_COOP_ANALYSTE     numero interne 137, cree le 24/12/2026 14:36:33
+  |   Leur origine n'est pas prouvee.
+  |   Rien n'est modifie ni supprime. Garder cette base pour le diagnostic et installer
+  |   dans une base neuve, avec un autre projet Compose et un autre port :
+  |     docker/integration/README.md, section "Apres un refus de reprise"
+OK    code de retour 4
+OK    message : ORA-20909
+OK    message : ROLE_COOP_ANALYSTE
+OK    message : base neuve
+OK    aucune etape apres la 9
+  role   ROLE_COOP_ANALYSTE    no 137 cree 14:36:33 droits [CREATE SESSION]
+  1 role(s) ou compte(s) du projet
+  derniere etape OK : 8 ; non reussies : 9 ECHEC
+OK    etape 9 enregistree en echec
+$ installer.sh reprendre      (base C8_A2)
+  | REFUS : l'etape 9 (C6 : roles) n'est pas enregistree comme reussie, mais au moins un de ses noms existe deja :
+  |     PRESENT role   ROLE_COOP_ANALYSTE     numero interne 137, cree le 24/12/2026 14:36:33
+  |   Leur origine n'est pas prouvee.
+  |   Rien n'est modifie ni supprime. Garder cette base pour le diagnostic et installer
+  |   dans une base neuve, avec un autre projet Compose et un autre port :
+  |     docker/integration/README.md, section "Apres un refus de reprise"
+OK    code de retour 4
+OK    roles et suivi identiques avant et apres
+
+################ B1. Compte cree et actif, succes non enregistre (etape 13)
+$ installer.sh reprendre      (base C8_B1), tue par KILL : pause APRES 13
+  | Reprise a l'etape 9.
+  | [ 9/27] C6 : roles                                 [admin]                OK    3 s
+  | [10/27] C6 : vues et COMPTE_SITE                   [proprietaire]         OK    2 s
+  | [11/27] C6 : privileges                            [proprietaire]         OK    0 s
+  | [12/27] C7 : regles de securite                    [proprietaire]         OK    0 s
+OK    installeur tue pendant la pause APRES 13
+  role   ROLE_COOP_ANALYSTE    no 137 cree 14:36:33 droits [CREATE SESSION, READ V_PANIER_DISPO, READ V_STAT_VENTES]
+  role   ROLE_COOP_AGENT_SITE  no 138 cree 14:36:33 droits [CREATE SESSION, READ V_COMMANDE_SITE, READ V_PANIER_SITE]
+  role   ROLE_COOP_OPERATEUR   no 139 cree 14:36:33 droits [CREATE SESSION, EXECUTE PKG_COMMANDE_GROUPEE, READ V_CLIENT_OPERATEUR, READ V_COMMANDE_OPERATEUR, READ V_PANIER_DISPO]
+  role   ROLE_COOP_AUDITEUR    no 140 cree 14:36:33 droits [CREATE SESSION, READ V_AUDIT_COMMANDE]
+  compte ANALYSTE_COOP         no 141 cree 14:36:38 OPEN mdp 14:36:38 temoin 496210441 droits [ROLE_COOP_ANALYSTE]
+  5 role(s) ou compte(s) du projet
+  derniere etape OK : 12 ; non reussies : 13 DEBUT
+OK    compte ouvert avec son role, etape 13 non reussie
+$ installer.sh reprendre      (base C8_B1)
+  | REFUS : l'etape 13 (Compte ANALYSTE_COOP) n'est pas enregistree comme reussie, mais au moins un de ses noms existe deja :
+  |     PRESENT compte ANALYSTE_COOP          numero interne 141, cree le 24/12/2026 14:36:38
+  |   Leur origine n'est pas prouvee.
+  |   Rien n'est modifie ni supprime. Garder cette base pour le diagnostic et installer
+  |   dans une base neuve, avec un autre projet Compose et un autre port :
+  |     docker/integration/README.md, section "Apres un refus de reprise"
+OK    code de retour 4
+OK    message : compte ANALYSTE_COOP
+OK    aucune etape executee
+  role   ROLE_COOP_ANALYSTE    no 137 cree 14:36:33 droits [CREATE SESSION, READ V_PANIER_DISPO, READ V_STAT_VENTES]
+  role   ROLE_COOP_AGENT_SITE  no 138 cree 14:36:33 droits [CREATE SESSION, READ V_COMMANDE_SITE, READ V_PANIER_SITE]
+  role   ROLE_COOP_OPERATEUR   no 139 cree 14:36:33 droits [CREATE SESSION, EXECUTE PKG_COMMANDE_GROUPEE, READ V_CLIENT_OPERATEUR, READ V_COMMANDE_OPERATEUR, READ V_PANIER_DISPO]
+  role   ROLE_COOP_AUDITEUR    no 140 cree 14:36:33 droits [CREATE SESSION, READ V_AUDIT_COMMANDE]
+  compte ANALYSTE_COOP         no 141 cree 14:36:38 OPEN mdp 14:36:38 temoin 496210441 droits [ROLE_COOP_ANALYSTE]
+  5 role(s) ou compte(s) du projet
+  derniere etape OK : 12 ; non reussies : 13 DEBUT
+OK    compte, droits, mot de passe et suivi identiques
+OK    mot de passe d'origine toujours accepte
+OK    autre mot de passe donne a la reprise : refuse (ORA-01017)
+
+################ B2. Compte cree, encore verrouille et sans role (etape 13)
+$ installer.sh reprendre      (base C8_B2), tue par KILL : pause COMPTE x
+  | Reprise a l'etape 9.
+  | [ 9/27] C6 : roles                                 [admin]                OK    2 s
+  | [10/27] C6 : vues et COMPTE_SITE                   [proprietaire]         OK    1 s
+  | [11/27] C6 : privileges                            [proprietaire]         OK    0 s
+  | [12/27] C7 : regles de securite                    [proprietaire]         OK    4 s
+OK    installeur tue pendant la pause COMPTE x
+  role   ROLE_COOP_ANALYSTE    no 137 cree 14:36:48 droits [CREATE SESSION, READ V_PANIER_DISPO, READ V_STAT_VENTES]
+  role   ROLE_COOP_AGENT_SITE  no 138 cree 14:36:48 droits [CREATE SESSION, READ V_COMMANDE_SITE, READ V_PANIER_SITE]
+  role   ROLE_COOP_OPERATEUR   no 139 cree 14:36:48 droits [CREATE SESSION, EXECUTE PKG_COMMANDE_GROUPEE, READ V_CLIENT_OPERATEUR, READ V_COMMANDE_OPERATEUR, READ V_PANIER_DISPO]
+  role   ROLE_COOP_AUDITEUR    no 140 cree 14:36:48 droits [CREATE SESSION, READ V_AUDIT_COMMANDE]
+  compte ANALYSTE_COOP         no 141 cree 14:36:55 LOCKED mdp - temoin - droits []
+  5 role(s) ou compte(s) du projet
+  derniere etape OK : 12 ; non reussies : 13 DEBUT
+OK    compte verrouille sans droit, etape 13 non reussie
+$ installer.sh reprendre      (base C8_B2)
+  | REFUS : l'etape 13 (Compte ANALYSTE_COOP) n'est pas enregistree comme reussie, mais au moins un de ses noms existe deja :
+  |     PRESENT compte ANALYSTE_COOP          numero interne 141, cree le 24/12/2026 14:36:55
+  |   Leur origine n'est pas prouvee.
+  |   Rien n'est modifie ni supprime. Garder cette base pour le diagnostic et installer
+  |   dans une base neuve, avec un autre projet Compose et un autre port :
+  |     docker/integration/README.md, section "Apres un refus de reprise"
+OK    code de retour 4
+OK    message : compte ANALYSTE_COOP
+OK    aucune etape executee
+  role   ROLE_COOP_ANALYSTE    no 137 cree 14:36:48 droits [CREATE SESSION, READ V_PANIER_DISPO, READ V_STAT_VENTES]
+  role   ROLE_COOP_AGENT_SITE  no 138 cree 14:36:48 droits [CREATE SESSION, READ V_COMMANDE_SITE, READ V_PANIER_SITE]
+  role   ROLE_COOP_OPERATEUR   no 139 cree 14:36:48 droits [CREATE SESSION, EXECUTE PKG_COMMANDE_GROUPEE, READ V_CLIENT_OPERATEUR, READ V_COMMANDE_OPERATEUR, READ V_PANIER_DISPO]
+  role   ROLE_COOP_AUDITEUR    no 140 cree 14:36:48 droits [CREATE SESSION, READ V_AUDIT_COMMANDE]
+  compte ANALYSTE_COOP         no 141 cree 14:36:55 LOCKED mdp - temoin - droits []
+  5 role(s) ou compte(s) du projet
+  derniere etape OK : 12 ; non reussies : 13 DEBUT
+OK    compte et suivi identiques avant et apres
+
+################ C1. Role etranger, avant toute installation
+  role   ROLE_COOP_OPERATEUR   no 137 cree 14:36:30 droits [CREATE TABLE]
+  1 role(s) ou compte(s) du projet
+$ installer.sh installer      (base C8_C1)
+  | Version : Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+  | Securite par ligne : disponible
+  | Objets dans le schema COOP : 0
+  | DECLARE
+  | *
+  | ERROR at line 1:
+  | ORA-20904: Roles ou comptes deja pris : ROLE_COOP_OPERATEUR. Rien n'est modifie
+  | ORA-06512: at line 29
+  | REFUS : prerequis non satisfaits, rien n'est modifie.
+OK    code de retour 1
+OK    message : ORA-20904
+OK    message : ROLE_COOP_OPERATEUR
+OK    role etranger identique, avec son droit CREATE TABLE
+OK    schema COOP toujours vide
+
+################ C2. Compte etranger AGENT_LAVAL, cree pendant l'arret (etape 15 jamais commencee)
+  compte AGENT_LAVAL           no 137 cree 14:36:35 OPEN mdp 14:36:35 temoin 2777214015 droits [CREATE SESSION, CREATE TABLE]
+  1 role(s) ou compte(s) du projet
+  derniere etape OK : 8 ; non reussies : aucune
+$ installer.sh reprendre      (base C8_C2)
+  | REFUS : l'etape 15 (Compte AGENT_LAVAL) n'est pas enregistree comme reussie, mais au moins un de ses noms existe deja :
+  |     PRESENT compte AGENT_LAVAL            numero interne 137, cree le 24/12/2026 14:36:35
+  |   Leur origine n'est pas prouvee.
+  |   Rien n'est modifie ni supprime. Garder cette base pour le diagnostic et installer
+  |   dans une base neuve, avec un autre projet Compose et un autre port :
+  |     docker/integration/README.md, section "Apres un refus de reprise"
+OK    code de retour 4
+OK    message : compte AGENT_LAVAL
+OK    aucune etape executee, meme avant la 15
+  compte AGENT_LAVAL           no 137 cree 14:36:35 OPEN mdp 14:36:35 temoin 2777214015 droits [CREATE SESSION, CREATE TABLE]
+  1 role(s) ou compte(s) du projet
+  derniere etape OK : 8 ; non reussies : aucune
+OK    compte etranger, droits et mot de passe identiques
+OK    le compte etranger se connecte toujours avec son mot de passe
+OK    le mot de passe du projet ne lui a pas ete donne
+
+################ C3. Role etranger, cree pendant l'arret (etape 9 jamais commencee)
+  role   ROLE_COOP_AUDITEUR    no 137 cree 14:36:39 droits [CREATE TABLE]
+  1 role(s) ou compte(s) du projet
+  derniere etape OK : 8 ; non reussies : aucune
+$ installer.sh reprendre      (base C8_C3)
+  | REFUS : l'etape 9 (C6 : roles) n'est pas enregistree comme reussie, mais au moins un de ses noms existe deja :
+  |     PRESENT role   ROLE_COOP_AUDITEUR     numero interne 137, cree le 24/12/2026 14:36:39
+  |   Leur origine n'est pas prouvee.
+  |   Rien n'est modifie ni supprime. Garder cette base pour le diagnostic et installer
+  |   dans une base neuve, avec un autre projet Compose et un autre port :
+  |     docker/integration/README.md, section "Apres un refus de reprise"
+OK    code de retour 4
+OK    message : ROLE_COOP_AUDITEUR
+OK    aucune etape executee
+OK    message : ORA-20908
+OK    role etranger et suivi identiques
+
+################ F1. Schema cree, succes non enregistre (etape 1)
+$ installer.sh installer      (base C8_F1), tue par KILL : pause APRES 1
+OK    installeur tue pendant la pause APRES 1
+$ installer.sh reprendre      (base C8_F1)
+  | REFUS : l'etape 1 (Schema de Ruben) valide chaque CREATE ; elle ne se reprend pas.
+  |   Rien n'est modifie ni supprime. Garder cette base pour le diagnostic et installer
+  |   dans une base neuve, avec un autre projet Compose et un autre port :
+  |     docker/integration/README.md, section "Apres un refus de reprise"
+OK    code de retour 4
+OK    message : l'etape 1
+OK    aucune etape executee
+
+################ F2. Donnees chargees, succes non enregistre (etape 5)
+$ installer.sh reprendre      (base C8_F5), tue par KILL : pause APRES 5
+  | Reprise a l'etape 5.
+OK    installeur tue pendant la pause APRES 5
+$ installer.sh reprendre      (base C8_F5)
+  | REFUS : l'etape 5 (Transformation vers les tables cibles) a deja charge des lignes.
+  |   Rien n'est modifie ni supprime. Garder cette base pour le diagnostic et installer
+  |   dans une base neuve, avec un autre projet Compose et un autre port :
+  |     docker/integration/README.md, section "Apres un refus de reprise"
+OK    code de retour 4
+OK    message : l'etape 5
+OK    aucune etape executee
+OK    COMMANDE toujours a 369745 lignes
+
+################ D2 suite. Etapes 10, 11 et 12 rejouees apres tous leurs effets
+$ installer.sh reprendre      (base FREEPDB1), tue par KILL : pause APRES 10
+  | Reprise a l'etape 9.
+  | [ 9/27] C6 : roles                                 [admin]                OK    1 s
+OK    installeur tue pendant la pause APRES 10
+$ installer.sh reprendre      (base FREEPDB1), tue par KILL : pause APRES 11
+  | Reprise a l'etape 10.
+  | [10/27] C6 : vues et COMPTE_SITE                   [proprietaire]         OK    0 s
+OK    installeur tue pendant la pause APRES 11
+$ installer.sh reprendre      (base FREEPDB1), tue par KILL : pause APRES 12
+  | Reprise a l'etape 11.
+  | [11/27] C6 : privileges                            [proprietaire]         OK    0 s
+OK    installeur tue pendant la pause APRES 12
+
+################ D3. Mot de passe refuse avant la creation du compte (etape 18), puis corrige
+$ installer.sh reprendre      (base FREEPDB1)
+  | Reprise a l'etape 12.
+  | [12/27] C7 : regles de securite                    [proprietaire]         OK    0 s
+  | [13/27] Compte ANALYSTE_COOP                       [admin]                OK    2 s
+  | [14/27] Compte AGENT_ANGERS                        [admin]                OK    1 s
+  | [15/27] Compte AGENT_LAVAL                         [admin]                OK    1 s
+  | [16/27] Compte AGENT_LE_MANS                       [admin]                OK    1 s
+  | [17/27] Compte OPERATEUR_COOP                      [admin]                OK    1 s
+  | [18/27] Compte AUDITEUR_COOP                       [admin]                ECHEC
+  |         REFUS : guillemet double non pris en charge. Aucun compte cree.
+  | Installation arretee a l'etape 18. Journal : /tmp/c8r/FREEPDB1/18_Compte_AUDITEUR_COOP.log
+  | Corriger la cause, puis : bash installer.sh reprendre
+OK    code de retour 1
+OK    message : Aucun compte cree
+OK    message : puis : bash installer.sh reprendre
+OK    AUDITEUR_COOP absent
+
+################ D4. Etapes 19 et 20 rejouees apres tous leurs effets
+$ installer.sh reprendre      (base FREEPDB1), tue par KILL : pause APRES 19
+  | Reprise a l'etape 18.
+  | [18/27] Compte AUDITEUR_COOP                       [admin]                OK    0 s
+OK    installeur tue pendant la pause APRES 19
+$ installer.sh reprendre      (base FREEPDB1), tue par KILL : pause APRES 20
+  | Reprise a l'etape 19.
+  | [19/27] Sites autorises des comptes                [proprietaire]         OK    0 s
+OK    installeur tue pendant la pause APRES 20
+
+################ D5. Etapes L5 et L6 rejouables (21, 24, 25, 26), apres tous leurs effets
+$ installer.sh reprendre      (base FREEPDB1), tue par KILL : pause APRES 21
+  | Reprise a l'etape 20.
+  | [20/27] C7 : activation des politiques             [admin]                OK    0 s
+OK    installeur tue pendant la pause APRES 21
+$ installer.sh reprendre      (base FREEPDB1), tue par KILL : pause APRES 24
+  | Reprise a l'etape 21.
+  | [21/27] L5 : index du controle de capacite         [proprietaire]         OK    0 s
+  | [22/27] L5, L3 : vue materialisee                  [proprietaire]         OK    1 s
+  | [23/27] L6 : comptes et fragments de site          [admin]                OK    3 s
+OK    installeur tue pendant la pause APRES 24
+$ installer.sh reprendre      (base FREEPDB1), tue par KILL : pause APRES 25
+  | Reprise a l'etape 24.
+  | [24/27] L6 : clients par site                      [admin]                OK    2 s
+OK    installeur tue pendant la pause APRES 25
+$ installer.sh reprendre      (base FREEPDB1), tue par KILL : pause APRES 26
+  | Reprise a l'etape 25.
+  | [25/27] L6 : liens et vue globale                  [proprietaire]         OK    5 s
+OK    installeur tue pendant la pause APRES 26
+$ installer.sh reprendre      (base FREEPDB1)
+  | Reprise a l'etape 26.
+  | [26/27] L6, L7 : exports pour MongoDB              [proprietaire]         OK   19 s
+  | [27/27] Verification finale                        [admin et proprietaire] OK   20 s
+  |         Chargement : les 25 controles sont passes.
+  |         Installation : les 13 controles sont passes.
+  |         C6 matrice : 13 droits reels, 13 attendus, aucun ecart.
+  |         C7 politiques : 4 actives, conformes, aucune en trop.
+  |         Copies : les 17 controles sont passes.
+  |         Distribution : les 5 controles sont passes.
+  | INSTALLATION TERMINEE en 39 s. Schema COOP, perimetre complet, journaux dans /tmp/c8r/FREEPDB1.
+  | MongoDB s'installe ensuite, depuis le poste : docker/integration/README.md, etape 4.
+OK    code de retour 0
+OK    message : INSTALLATION TERMINEE
+OK    message : perimetre complet
+
+################ E. Installation terminee : deux refus sans effet
+$ installer.sh installer      (base FREEPDB1)
+  | DEJA INSTALLE : les 27 etapes sont terminees dans COOP. Rien n'est modifie.
+OK    code de retour 3
+$ installer.sh reprendre      (base FREEPDB1)
+  | DEJA INSTALLE : les 27 etapes sont terminees dans COOP. Rien n'est modifie.
+OK    code de retour 3
+  role   ROLE_COOP_ANALYSTE    no 137 cree 14:37:06 droits [CREATE SESSION, READ V_PANIER_DISPO, READ V_STAT_VENTES]
+  role   ROLE_COOP_AGENT_SITE  no 138 cree 14:37:06 droits [CREATE SESSION, READ V_COMMANDE_SITE, READ V_PANIER_SITE]
+  role   ROLE_COOP_OPERATEUR   no 139 cree 14:37:06 droits [CREATE SESSION, EXECUTE PKG_COMMANDE_GROUPEE, READ V_CLIENT_OPERATEUR, READ V_COMMANDE_OPERATEUR, READ V_PANIER_DISPO]
+  role   ROLE_COOP_AUDITEUR    no 140 cree 14:37:06 droits [CREATE SESSION, READ V_AUDIT_COMMANDE]
+  compte ANALYSTE_COOP         no 141 cree 14:37:13 OPEN mdp 14:37:13 temoin 2463872693 droits [ROLE_COOP_ANALYSTE]
+  compte AGENT_ANGERS          no 142 cree 14:37:16 OPEN mdp 14:37:16 temoin 3986610968 droits [ROLE_COOP_AGENT_SITE]
+  compte AGENT_LAVAL           no 143 cree 14:37:16 OPEN mdp 14:37:16 temoin 1996763281 droits [ROLE_COOP_AGENT_SITE]
+  compte AGENT_LE_MANS         no 144 cree 14:37:17 OPEN mdp 14:37:17 temoin 2765296497 droits [ROLE_COOP_AGENT_SITE]
+  compte OPERATEUR_COOP        no 145 cree 14:37:18 OPEN mdp 14:37:18 temoin 2003171084 droits [ROLE_COOP_OPERATEUR]
+  compte AUDITEUR_COOP         no 146 cree 14:37:20 OPEN mdp 14:37:20 temoin 1311215522 droits [ROLE_COOP_AUDITEUR]
+  10 role(s) ou compte(s) du projet
+  derniere etape OK : 27 ; non reussies : aucune CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190 COMPTE_SITE=11/22641780020 DROITS=10 OBJETS=51
+OK    donnees, objets, roles, comptes et mots de passe identiques
+
+################ BILAN
+OK    aucune pause de test restante
+OK    aucun mot de passe du projet dans les sorties
+C8 reprise : les 82 controles sont passes.
+code 0

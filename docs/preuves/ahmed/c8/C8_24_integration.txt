@@ -1,0 +1,337 @@
+2026-12-24 16:36:52 UTC | /projet/tests/integration/executer_integration.sh acces
+
+################ ANALYSTE_COOP @c8_copies_refusees.sql
+
+Compte ANALYSTE_COOP, service freepdb1, roles ROLE_COOP_ANALYSTE, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    vue materialisee : ORA-00942: table or view "COOP"."MV_CA_SITE_MOIS" does not exist
+OK    vue globale : ORA-00942: table or view "COOP"."V_COMMANDE_GLOBALE" does not exist
+OK    lien de base : ORA-02019: connection description for remote database not found
+OK    SITE_ANGERS, commandes : ORA-00942: table or view "SITE_ANGERS"."COMMANDE" does not exist
+OK    SITE_ANGERS, fiches client : ORA-00942: table or view "SITE_ANGERS"."CLIENT_SOURCE" does not exist
+OK    SITE_ANGERS, copie reduite : ORA-00942: table or view "SITE_ANGERS"."CLIENT_REDUIT" does not exist
+OK    SITE_LAVAL, commandes : ORA-00942: table or view "SITE_LAVAL"."COMMANDE" does not exist
+OK    SITE_LAVAL, fiches client : ORA-00942: table or view "SITE_LAVAL"."CLIENT_SOURCE" does not exist
+OK    SITE_LAVAL, copie reduite : ORA-00942: table or view "SITE_LAVAL"."CLIENT_REDUIT" does not exist
+OK    SITE_LEMANS, commandes : ORA-00942: table or view "SITE_LEMANS"."COMMANDE" does not exist
+OK    SITE_LEMANS, fiches client : ORA-00942: table or view "SITE_LEMANS"."CLIENT_SOURCE" does not exist
+OK    SITE_LEMANS, copie reduite : ORA-00942: table or view "SITE_LEMANS"."CLIENT_REDUIT" does not exist
+C8 ANALYSTE_COOP : les 12 controles sont passes.
+
+################ AGENT_ANGERS @c8_copies_refusees.sql
+
+Compte AGENT_ANGERS, service freepdb1, roles ROLE_COOP_AGENT_SITE, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    vue materialisee : ORA-00942: table or view "COOP"."MV_CA_SITE_MOIS" does not exist
+OK    vue globale : ORA-00942: table or view "COOP"."V_COMMANDE_GLOBALE" does not exist
+OK    lien de base : ORA-02019: connection description for remote database not found
+OK    SITE_ANGERS, commandes : ORA-00942: table or view "SITE_ANGERS"."COMMANDE" does not exist
+OK    SITE_ANGERS, fiches client : ORA-00942: table or view "SITE_ANGERS"."CLIENT_SOURCE" does not exist
+OK    SITE_ANGERS, copie reduite : ORA-00942: table or view "SITE_ANGERS"."CLIENT_REDUIT" does not exist
+OK    SITE_LAVAL, commandes : ORA-00942: table or view "SITE_LAVAL"."COMMANDE" does not exist
+OK    SITE_LAVAL, fiches client : ORA-00942: table or view "SITE_LAVAL"."CLIENT_SOURCE" does not exist
+OK    SITE_LAVAL, copie reduite : ORA-00942: table or view "SITE_LAVAL"."CLIENT_REDUIT" does not exist
+OK    SITE_LEMANS, commandes : ORA-00942: table or view "SITE_LEMANS"."COMMANDE" does not exist
+OK    SITE_LEMANS, fiches client : ORA-00942: table or view "SITE_LEMANS"."CLIENT_SOURCE" does not exist
+OK    SITE_LEMANS, copie reduite : ORA-00942: table or view "SITE_LEMANS"."CLIENT_REDUIT" does not exist
+C8 AGENT_ANGERS : les 12 controles sont passes.
+
+################ AGENT_LAVAL @c8_copies_refusees.sql
+
+Compte AGENT_LAVAL, service freepdb1, roles ROLE_COOP_AGENT_SITE, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    vue materialisee : ORA-00942: table or view "COOP"."MV_CA_SITE_MOIS" does not exist
+OK    vue globale : ORA-00942: table or view "COOP"."V_COMMANDE_GLOBALE" does not exist
+OK    lien de base : ORA-02019: connection description for remote database not found
+OK    SITE_ANGERS, commandes : ORA-00942: table or view "SITE_ANGERS"."COMMANDE" does not exist
+OK    SITE_ANGERS, fiches client : ORA-00942: table or view "SITE_ANGERS"."CLIENT_SOURCE" does not exist
+OK    SITE_ANGERS, copie reduite : ORA-00942: table or view "SITE_ANGERS"."CLIENT_REDUIT" does not exist
+OK    SITE_LAVAL, commandes : ORA-00942: table or view "SITE_LAVAL"."COMMANDE" does not exist
+OK    SITE_LAVAL, fiches client : ORA-00942: table or view "SITE_LAVAL"."CLIENT_SOURCE" does not exist
+OK    SITE_LAVAL, copie reduite : ORA-00942: table or view "SITE_LAVAL"."CLIENT_REDUIT" does not exist
+OK    SITE_LEMANS, commandes : ORA-00942: table or view "SITE_LEMANS"."COMMANDE" does not exist
+OK    SITE_LEMANS, fiches client : ORA-00942: table or view "SITE_LEMANS"."CLIENT_SOURCE" does not exist
+OK    SITE_LEMANS, copie reduite : ORA-00942: table or view "SITE_LEMANS"."CLIENT_REDUIT" does not exist
+C8 AGENT_LAVAL : les 12 controles sont passes.
+
+################ AGENT_LE_MANS @c8_copies_refusees.sql
+
+Compte AGENT_LE_MANS, service freepdb1, roles ROLE_COOP_AGENT_SITE, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    vue materialisee : ORA-00942: table or view "COOP"."MV_CA_SITE_MOIS" does not exist
+OK    vue globale : ORA-00942: table or view "COOP"."V_COMMANDE_GLOBALE" does not exist
+OK    lien de base : ORA-02019: connection description for remote database not found
+OK    SITE_ANGERS, commandes : ORA-00942: table or view "SITE_ANGERS"."COMMANDE" does not exist
+OK    SITE_ANGERS, fiches client : ORA-00942: table or view "SITE_ANGERS"."CLIENT_SOURCE" does not exist
+OK    SITE_ANGERS, copie reduite : ORA-00942: table or view "SITE_ANGERS"."CLIENT_REDUIT" does not exist
+OK    SITE_LAVAL, commandes : ORA-00942: table or view "SITE_LAVAL"."COMMANDE" does not exist
+OK    SITE_LAVAL, fiches client : ORA-00942: table or view "SITE_LAVAL"."CLIENT_SOURCE" does not exist
+OK    SITE_LAVAL, copie reduite : ORA-00942: table or view "SITE_LAVAL"."CLIENT_REDUIT" does not exist
+OK    SITE_LEMANS, commandes : ORA-00942: table or view "SITE_LEMANS"."COMMANDE" does not exist
+OK    SITE_LEMANS, fiches client : ORA-00942: table or view "SITE_LEMANS"."CLIENT_SOURCE" does not exist
+OK    SITE_LEMANS, copie reduite : ORA-00942: table or view "SITE_LEMANS"."CLIENT_REDUIT" does not exist
+C8 AGENT_LE_MANS : les 12 controles sont passes.
+
+################ OPERATEUR_COOP @c8_copies_refusees.sql
+
+Compte OPERATEUR_COOP, service freepdb1, roles ROLE_COOP_OPERATEUR, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    vue materialisee : ORA-00942: table or view "COOP"."MV_CA_SITE_MOIS" does not exist
+OK    vue globale : ORA-00942: table or view "COOP"."V_COMMANDE_GLOBALE" does not exist
+OK    lien de base : ORA-02019: connection description for remote database not found
+OK    SITE_ANGERS, commandes : ORA-00942: table or view "SITE_ANGERS"."COMMANDE" does not exist
+OK    SITE_ANGERS, fiches client : ORA-00942: table or view "SITE_ANGERS"."CLIENT_SOURCE" does not exist
+OK    SITE_ANGERS, copie reduite : ORA-00942: table or view "SITE_ANGERS"."CLIENT_REDUIT" does not exist
+OK    SITE_LAVAL, commandes : ORA-00942: table or view "SITE_LAVAL"."COMMANDE" does not exist
+OK    SITE_LAVAL, fiches client : ORA-00942: table or view "SITE_LAVAL"."CLIENT_SOURCE" does not exist
+OK    SITE_LAVAL, copie reduite : ORA-00942: table or view "SITE_LAVAL"."CLIENT_REDUIT" does not exist
+OK    SITE_LEMANS, commandes : ORA-00942: table or view "SITE_LEMANS"."COMMANDE" does not exist
+OK    SITE_LEMANS, fiches client : ORA-00942: table or view "SITE_LEMANS"."CLIENT_SOURCE" does not exist
+OK    SITE_LEMANS, copie reduite : ORA-00942: table or view "SITE_LEMANS"."CLIENT_REDUIT" does not exist
+C8 OPERATEUR_COOP : les 12 controles sont passes.
+
+################ AUDITEUR_COOP @c8_copies_refusees.sql
+
+Compte AUDITEUR_COOP, service freepdb1, roles ROLE_COOP_AUDITEUR, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    vue materialisee : ORA-00942: table or view "COOP"."MV_CA_SITE_MOIS" does not exist
+OK    vue globale : ORA-00942: table or view "COOP"."V_COMMANDE_GLOBALE" does not exist
+OK    lien de base : ORA-02019: connection description for remote database not found
+OK    SITE_ANGERS, commandes : ORA-00942: table or view "SITE_ANGERS"."COMMANDE" does not exist
+OK    SITE_ANGERS, fiches client : ORA-00942: table or view "SITE_ANGERS"."CLIENT_SOURCE" does not exist
+OK    SITE_ANGERS, copie reduite : ORA-00942: table or view "SITE_ANGERS"."CLIENT_REDUIT" does not exist
+OK    SITE_LAVAL, commandes : ORA-00942: table or view "SITE_LAVAL"."COMMANDE" does not exist
+OK    SITE_LAVAL, fiches client : ORA-00942: table or view "SITE_LAVAL"."CLIENT_SOURCE" does not exist
+OK    SITE_LAVAL, copie reduite : ORA-00942: table or view "SITE_LAVAL"."CLIENT_REDUIT" does not exist
+OK    SITE_LEMANS, commandes : ORA-00942: table or view "SITE_LEMANS"."COMMANDE" does not exist
+OK    SITE_LEMANS, fiches client : ORA-00942: table or view "SITE_LEMANS"."CLIENT_SOURCE" does not exist
+OK    SITE_LEMANS, copie reduite : ORA-00942: table or view "SITE_LEMANS"."CLIENT_REDUIT" does not exist
+C8 AUDITEUR_COOP : les 12 controles sont passes.
+
+################ SITE_ANGERS @c8_site.sql 169685 9307 SITE_LAVAL
+
+Compte SITE_ANGERS, service freepdb1, roles aucun, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    ses commandes : 169685
+OK    ses fiches completes, puis la copie reduite : 9307, 20537
+OK    commandes de SITE_LAVAL : ORA-00942: table or view "SITE_LAVAL"."COMMANDE" does not exist
+OK    fiches client de SITE_LAVAL : ORA-00942: table or view "SITE_LAVAL"."CLIENT_SOURCE" does not exist
+OK    base centrale : ORA-00942: table or view "COOP"."COMMANDE" does not exist
+OK    vue materialisee : ORA-00942: table or view "COOP"."MV_CA_SITE_MOIS" does not exist
+OK    commande groupee : ORA-06550: line 1, column 7: PLS-00201: identifier 'COOP.PKG_COMMANDE_GROUPEE' must be declared
+C8 SITE_ANGERS : les 7 controles sont passes.
+
+################ SITE_LAVAL @c8_site.sql 81766 4630 SITE_LEMANS
+
+Compte SITE_LAVAL, service freepdb1, roles aucun, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    ses commandes : 81766
+OK    ses fiches completes, puis la copie reduite : 4630, 20537
+OK    commandes de SITE_LEMANS : ORA-00942: table or view "SITE_LEMANS"."COMMANDE" does not exist
+OK    fiches client de SITE_LEMANS : ORA-00942: table or view "SITE_LEMANS"."CLIENT_SOURCE" does not exist
+OK    base centrale : ORA-00942: table or view "COOP"."COMMANDE" does not exist
+OK    vue materialisee : ORA-00942: table or view "COOP"."MV_CA_SITE_MOIS" does not exist
+OK    commande groupee : ORA-06550: line 1, column 7: PLS-00201: identifier 'COOP.PKG_COMMANDE_GROUPEE' must be declared
+C8 SITE_LAVAL : les 7 controles sont passes.
+
+################ SITE_LEMANS @c8_site.sql 118294 6600 SITE_ANGERS
+
+Compte SITE_LEMANS, service freepdb1, roles aucun, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    ses commandes : 118294
+OK    ses fiches completes, puis la copie reduite : 6600, 20537
+OK    commandes de SITE_ANGERS : ORA-00942: table or view "SITE_ANGERS"."COMMANDE" does not exist
+OK    fiches client de SITE_ANGERS : ORA-00942: table or view "SITE_ANGERS"."CLIENT_SOURCE" does not exist
+OK    base centrale : ORA-00942: table or view "COOP"."COMMANDE" does not exist
+OK    vue materialisee : ORA-00942: table or view "COOP"."MV_CA_SITE_MOIS" does not exist
+OK    commande groupee : ORA-06550: line 1, column 7: PLS-00201: identifier 'COOP.PKG_COMMANDE_GROUPEE' must be declared
+C8 SITE_LEMANS : les 7 controles sont passes.
+
+INTEGRATION acces : tout est passe.
+code de sortie : 0
+2026-12-24 16:36:54 UTC | /projet/tests/integration/executer_integration.sh secrets
+OK    10 secret(s) cherche(s) dans V$SQL et l'audit, aucun retrouve (temoin retrouve)
+OK    10 secret(s) cherche(s) dans /journal et /echanges, aucun retrouve
+
+INTEGRATION secrets : tout est passe.
+code de sortie : 0
+2026-12-24 16:37:23 UTC | /projet/tests/integration/executer_integration.sh index
+
+################ COOP @c8_index.sql
+
+OK    acces choisi par Oracle : INDEX RANGE SCAN IX_CMD_PANIER_STATUT
+OK    la table n'est pas ouverte : 0
+OK    paniers dont la somme differe avec et sans index : 0
+C8 COOP : les 3 controles sont passes.
+
+INTEGRATION index : tout est passe.
+code de sortie : 0
+2026-12-24 16:37:04 UTC | /projet/tests/integration/executer_c8.sh metier
+Jeu d'essai cree : capacites Angers 10, Laval 5, Le Mans 3.
+
+
+################ OPERATEUR_COOP @c8_operateur.sql
+
+Compte OPERATEUR_COOP, service freepdb1, roles ROLE_COOP_OPERATEUR, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    commandes de tous les sites : 369745 sur 3 villes
+OK    paniers historiquement sur-reserves : 31
+OK    groupe impossible : Angers possible, Le Mans 4 places pour 3 : ORA-20107: R12 capacite depassee : panier 9000000000004 (site 4), capacite 3, deja confirmees 0, demandees par le groupe 4
+OK    rien ne subsiste du groupe refuse : -
+OK    groupe avec un panier reel deja sur-reserve : ORA-20107: R12 capacite depassee : panier 530 (site 3), capacite 72, deja confirmees 75, demandees par le groupe 1
+OK    rien ne subsiste du groupe refuse : -
+OK    groupe reserve sur trois sites : Angers 2 CONFIRMEE, Laval 2 CONFIRMEE, Le Mans 1 CONFIRMEE
+OK    apres ROLLBACK : -
+OK    ecriture directe : ORA-00942: table or view "COOP"."COMMANDE" does not exist
+OK    journal d'audit : ORA-00942: table or view "COOP"."V_AUDIT_COMMANDE" does not exist
+OK    groupe valide par COMMIT : Angers 1 CONFIRMEE, Laval 2 CONFIRMEE, Le Mans 1 CONFIRMEE
+C8 OPERATEUR_COOP : les 11 controles sont passes.
+
+################ AGENT_ANGERS @c8_agent.sql
+
+Compte AGENT_ANGERS, service freepdb1, roles ROLE_COOP_AGENT_SITE, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    commandes visibles : 169686 : Angers a Angers
+OK    paniers visibles : 10559 : Angers a Angers
+OK    groupe de l'operateur, sa part seulement : Angers 1 CONFIRMEE
+OK    table COMMANDE : ORA-00942: table or view "COOP"."COMMANDE" does not exist
+OK    coordonnees des clients : ORA-00942: table or view "COOP"."CLIENT_SOURCE" does not exist
+OK    vue de tous les sites : ORA-00942: table or view "COOP"."V_COMMANDE_OPERATEUR" does not exist
+OK    package multi-sites : ORA-06550: line 1, column 11: PLS-00201: identifier 'COOP.PKG_COMMANDE_GROUPEE' must be declared
+C8 AGENT_ANGERS : les 7 controles sont passes.
+
+################ AGENT_LAVAL @c8_agent.sql
+
+Compte AGENT_LAVAL, service freepdb1, roles ROLE_COOP_AGENT_SITE, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    commandes visibles : 81767 : Laval a Laval
+OK    paniers visibles : 5001 : Laval a Laval
+OK    groupe de l'operateur, sa part seulement : Laval 2 CONFIRMEE
+OK    table COMMANDE : ORA-00942: table or view "COOP"."COMMANDE" does not exist
+OK    coordonnees des clients : ORA-00942: table or view "COOP"."CLIENT_SOURCE" does not exist
+OK    vue de tous les sites : ORA-00942: table or view "COOP"."V_COMMANDE_OPERATEUR" does not exist
+OK    package multi-sites : ORA-06550: line 1, column 11: PLS-00201: identifier 'COOP.PKG_COMMANDE_GROUPEE' must be declared
+C8 AGENT_LAVAL : les 7 controles sont passes.
+
+################ AGENT_LE_MANS @c8_agent.sql
+
+Compte AGENT_LE_MANS, service freepdb1, roles ROLE_COOP_AGENT_SITE, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    commandes visibles : 118295 : Le Mans a Le Mans
+OK    paniers visibles : 7300 : Le Mans a Le Mans
+OK    groupe de l'operateur, sa part seulement : Le Mans 1 CONFIRMEE
+OK    table COMMANDE : ORA-00942: table or view "COOP"."COMMANDE" does not exist
+OK    coordonnees des clients : ORA-00942: table or view "COOP"."CLIENT_SOURCE" does not exist
+OK    vue de tous les sites : ORA-00942: table or view "COOP"."V_COMMANDE_OPERATEUR" does not exist
+OK    package multi-sites : ORA-06550: line 1, column 11: PLS-00201: identifier 'COOP.PKG_COMMANDE_GROUPEE' must be declared
+C8 AGENT_LE_MANS : les 7 controles sont passes.
+OK    169686 + 81767 + 118295 = 369748 : chaque commande appartient a un seul site
+
+################ COOP @c8_copies.sql
+
+OK    base centrale, COMMANDE : 369748
+OK    fragments, V_COMMANDE_GLOBALE : 369745
+OK    commandes absentes des fragments, par site : 2, 3, 4
+OK    commandes confirmees : base centrale, vue materialisee : 340717, 340714
+C8 COOP : les 4 controles sont passes.
+
+################ ANALYSTE_COOP @c8_analyste.sql
+
+Compte ANALYSTE_COOP, service freepdb1, roles ROLE_COOP_ANALYSTE, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    commandes confirmees : C3 (340714) + 3 d'essai : 340717
+OK    chiffre d'affaires C5 par site, essai compris : Angers 9231012.5, Laval 4415758, Le Mans 6391497
+OK    table des clients : ORA-00942: table or view "COOP"."CLIENT_SOURCE" does not exist
+OK    package : ORA-06550: line 1, column 11: PLS-00201: identifier 'COOP.PKG_COMMANDE_GROUPEE' must be declared
+C8 ANALYSTE_COOP : les 4 controles sont passes.
+
+################ AUDITEUR_COOP @c8_auditeur.sql
+
+Compte AUDITEUR_COOP, service freepdb1, roles ROLE_COOP_AUDITEUR, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    traces, sans celles des groupes refuses ou annules : OPERATEUR_COOP INSERT 1, OPERATEUR_COOP INSERT 2, OPERATEUR_COOP INSERT 1
+OK    modifier le journal : ORA-41900: missing DELETE privilege on "COOP"."V_AUDIT_COMMANDE"
+OK    table COMMANDE : ORA-00942: table or view "COOP"."COMMANDE" does not exist
+C8 AUDITEUR_COOP : les 3 controles sont passes.
+
+
+Droit temporaire : GRANT
+
+################ AGENT_ANGERS @c8_filtrage.sql
+
+Compte AGENT_ANGERS, service freepdb1, roles ROLE_COOP_AGENT_SITE, Oracle AI Database 26ai Free Release 23.26.4.0.0
+OK    table COMMANDE filtree par C7 : 169686
+OK    coordonnees masquees par C7 : 20539 clients, 0 courriel, 0 telephone
+C8 AGENT_ANGERS : les 2 controles sont passes.
+
+Droit temporaire : REVOKE
+
+
+Nettoyage du jeu d'essai C1-C2 : 3 panier(s), 2 client(s), 3 commande(s), 1/1
+Avant : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190 COMPTE_SITE=11/22641780020 DROITS=10 OBJETS=51
+Apres : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190 COMPTE_SITE=11/22641780020 DROITS=10 OBJETS=51
+OK    donnees, sites, droits et objets identiques
+C6 matrice : 13 droits reels, 13 attendus, aucun ecart.
+C8 metier : tout est passe.
+code de sortie : 0
+2026-12-24 16:37:13 UTC | /projet/tests/integration/executer_integration.sh panne
+################ SYSDBA @03_panne_site.sql (Amine)
+Mot de passe COOP : 
+=== 1. Panne : verrouillage de Laval ===
+Session altered.
+User altered.
+=== 2. Pendant la panne, cote siege (nouvelle session) ===
+--- Angers : 169685 attendues
+    ANGERS
+----------
+    169685
+--- Laval : erreur attendue
+SELECT COUNT(*) AS laval FROM COMMANDE@L_LAVAL
+                                       *
+ERROR at line 1:
+ORA-28000: The account is locked; login denied.
+ORA-02063: preceding line from L_LAVAL
+Help: https://docs.oracle.com/error-help/db/ora-28000/
+--- Le Mans : 118294 attendues
+    LEMANS
+----------
+    118294
+--- Vue globale : erreur attendue
+SELECT COUNT(*) AS total FROM V_COMMANDE_GLOBALE
+                              *
+ERROR at line 1:
+ORA-28000: The account is locked; login denied.
+ORA-02063: preceding line from L_LAVAL
+Help: https://docs.oracle.com/error-help/db/ora-28000/
+--- Angers par la vue globale : erreur attendue
+SELECT COUNT(*) AS angers_par_la_vue FROM V_COMMANDE_GLOBALE WHERE id_site = 2
+                                          *
+ERROR at line 1:
+ORA-28000: The account is locked; login denied.
+ORA-02063: preceding line from L_LAVAL
+Help: https://docs.oracle.com/error-help/db/ora-28000/
+=== 3. Reprise : deverrouillage de Laval ===
+Session altered.
+User altered.
+=== 4. Apres la reprise : 169685, 81766, 118294, puis 0 et 0 attendus ===
+   ID_SITE NB_COMMANDES
+---------- ------------
+	 2	 169685
+	 3	  81766
+	 4	 118294
+MANQUANTES    EN_TROP
+---------- ----------
+	 0	    0
+################ controle de cette sortie
+OK    erreurs ORA-28000 pendant la panne (Laval, vue globale, Angers par la vue) : 3
+OK    autres erreurs : 0
+OK    Angers lu pendant et apres la panne : 2
+OK    Laval lu apres la reprise seulement : 1
+OK    apres la reprise, manquantes et en trop : 0 0
+OK    SITE_LAVAL apres la demonstration : OPEN
+
+################ commandes groupees centrales pendant une nouvelle panne de Laval
+User altered.
+OK    SITE_LAVAL : LOCKED
+OK    groupe impossible : Angers possible, Le Mans 4 places pour 3 : ORA-20107: R12 capacite depassee : panier 9000000000004 (site 4), capacite 3, deja confirmees 0, demandees par le groupe 4
+OK    rien ne subsiste du groupe refuse : -
+OK    groupe avec un panier reel deja sur-reserve : ORA-20107: R12 capacite depassee : panier 530 (site 3), capacite 72, deja confirmees 75, demandees par le groupe 1
+OK    rien ne subsiste du groupe refuse : -
+OK    groupe reserve sur trois sites : Angers 2 CONFIRMEE, Laval 2 CONFIRMEE, Le Mans 1 CONFIRMEE
+OK    groupe valide par COMMIT : Angers 1 CONFIRMEE, Laval 2 CONFIRMEE, Le Mans 1 CONFIRMEE
+OK    groupe de l'operateur, sa part seulement : Angers 1 CONFIRMEE
+OK    groupe de l'operateur, sa part seulement : Laval 2 CONFIRMEE
+OK    groupe de l'operateur, sa part seulement : Le Mans 1 CONFIRMEE
+OK    traces, sans celles des groupes refuses ou annules : OPERATEUR_COOP INSERT 1, OPERATEUR_COOP INSERT 2, OPERATEUR_COOP INSERT 1
+OK    donnees, sites, droits et objets identiques
+C8 metier : tout est passe.
+User altered.
+OK    SITE_LAVAL apres la reprise : OPEN
+
+INTEGRATION panne : tout est passe.
+code de sortie : 0

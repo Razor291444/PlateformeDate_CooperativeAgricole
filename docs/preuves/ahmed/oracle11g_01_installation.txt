@@ -1,0 +1,65 @@
+Oracle :  Oracle Database 11g Express Edition Release 11.2.0.2.0 - 64bit Production 
+Execution : 2026-12-23 09:23:06 UTC
+Script : sql/06_transactions/00_installer_c1_c2.sql
+
+=== Controle des prerequis ===
+OK : 6 tables et 3 triggers existants actifs.
+
+PL/SQL procedure successfully completed.
+
+=== C1 : table, sequence et trigger d'audit ===
+Cree : AUDIT_COMMANDE
+Cree : IX_AUD_COMMANDE
+Cree : SEQ_AUDIT_COMMANDE
+
+PL/SQL procedure successfully completed.
+
+
+Trigger created.
+
+No errors.
+=== C2 : sequences ===
+Creee : SEQ_GROUPE, prochaine valeur 2516
+Creee : SEQ_COMMANDE, prochaine valeur 370100
+
+PL/SQL procedure successfully completed.
+
+=== C2 : specification du package ===
+
+Package created.
+
+No errors.
+=== C2 : corps du package ===
+
+Package body created.
+
+No errors.
+=== Verification de l'installation C1-C2 ===
+
+OBJECT_NAME              OBJECT_TYPE    STATUS
+------------------------ -------------- -------
+PKG_COMMANDE_GROUPEE     PACKAGE        VALID
+PKG_COMMANDE_GROUPEE     PACKAGE BODY   VALID
+SEQ_AUDIT_COMMANDE       SEQUENCE       VALID
+SEQ_COMMANDE             SEQUENCE       VALID
+SEQ_GROUPE               SEQUENCE       VALID
+AUDIT_COMMANDE           TABLE          VALID
+TRG_CMD_AUDIT            TRIGGER        VALID
+
+7 rows selected.
+
+
+TRIGGER_NAME         TABLE_NAME   TRIGGERING_EVENT             STATUS
+-------------------- ------------ ---------------------------- --------
+TRG_CMD_AUDIT        COMMANDE     INSERT OR UPDATE OR DELETE   ENABLED
+TRG_CMD_CAPACITE     COMMANDE     INSERT OR UPDATE             ENABLED
+TRG_CMD_R08          COMMANDE     INSERT OR UPDATE             ENABLED
+TRG_PANIER_GARDE     PANIER       UPDATE                       ENABLED
+
+4 rows selected.
+
+OK : 7 objets C1-C2 valides, 4 triggers actifs, 0 erreur de compilation.
+
+PL/SQL procedure successfully completed.
+
+exit 0

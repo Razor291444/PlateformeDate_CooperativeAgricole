@@ -1,0 +1,39 @@
+Oracle :  Oracle Database 11g Express Edition Release 11.2.0.2.0 - 64bit Production 
+Execution : 2026-12-23 09:35:00 UTC
+Script : tests/validation/c1_triggers_audit_demo.sql
+
+Jeu d'essai cree : capacites Angers 10, Laval 5, Le Mans 3.
+
+=== C1.1 INSERT accepte et trace (COMMIT) ===
+=== C1.2 UPDATE trace avec anciennes et nouvelles valeurs (COMMIT) ===
+=== C1.3 DELETE trace ; la trace survit a la commande (COMMIT) ===
+
+OPERATI AUTEUR               INSTANT                ID_COMMANDE STATUT                 PLACES   MONTANT
+------- -------------------- ------------------- -------------- ---------------------- -------- --------------
+INSERT  COOP_C1C2/demo-c1    2026-12-23 09:35:01  9000000000101 >CONFIRMEE             >1       >8
+UPDATE  COOP_C1C2/demo-c1    2026-12-23 09:35:01  9000000000101 CONFIRMEE>CONFIRMEE    1>2      8>16
+UPDATE  COOP_C1C2/demo-c1    2026-12-23 09:35:01  9000000000101 CONFIRMEE>ANNULEE      2>2      16>16
+DELETE  COOP_C1C2/demo-c1    2026-12-23 09:35:01  9000000000101 ANNULEE>               2>       16>
+OK C1.1 C1.2 C1.3 : 1 INSERT, 2 UPDATE, 1 DELETE traces.
+
+=== C1.4 Regle metier : TRG_CMD_CAPACITE et TRG_CMD_R08 (Ruben) ===
+ACCEPTE 3 places pour une capacite de 3
+REFUSE  1 place de plus : ORA-20003: R12: capacite du panier depassee
+REFUSE  commande apres le debut : ORA-20001: R08: date_commande doit etre anterieure ou egale au debut du panier
+OK C1.4 : ni commande ni trace pour les insertions refusees.
+
+=== C1.5 ROLLBACK : la commande et sa trace disparaissent ensemble ===
+Avant ROLLBACK : commandes=1 traces=2
+Apres ROLLBACK : commandes=0 traces=0
+OK C1.5
+
+=== Constat (sans critere de reussite) : annuler une commande d'un panier
+=== historique deja en sur-reservation ; tout est annule ensuite ===
+Paniers en sur-reservation : 31 ; annulation d'une commande : 22 acceptee(s), 9 refusee(s) par ORA-20003
+
+=== Nettoyage et retour a l'etat initial ===
+Nettoyage du jeu d'essai C1-C2 : 3 panier(s), 2 client(s), 0 commande(s), 0 groupe(s) retires.
+Avant : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 TRIGGERS=4
+Apres : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 TRIGGERS=4
+OK : etat initial retrouve. C1 : tous les controles sont passes.
+exit 0

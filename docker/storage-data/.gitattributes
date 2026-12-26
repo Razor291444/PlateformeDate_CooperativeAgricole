@@ -1,0 +1,3 @@
+# Executes dans des conteneurs Linux : jamais de CRLF, meme sous Windows
+*.sh text eol=lf
+outils/*.sql text eol=lf

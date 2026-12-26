@@ -1,0 +1,17 @@
+Oracle :  Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free 
+Execution : 2026-12-23 09:35:13 UTC
+Script : c1_c2_nettoyage_test.sql avec c1_c2_nettoyage.sql du commit 4b3ff77 (avant correctif)
+
+=== N1. Donnees etrangeres a identifiants eleves, puis nettoyage ===
+Cree : 1 personne, 1 client, 1 panier, 1 groupe, 1 commande et sa trace.
+Jeu d'essai cree : capacites Angers 10, Laval 5, Le Mans 3.
+Jeu d'essai C1-C2 supprime.
+Lignes etrangeres encore presentes : 0/6
+DECLARE
+*
+ERROR at line 1:
+ORA-20978: ECHEC N1 : des donnees etrangeres ont ete touchees
+ORA-06512: at line 13
+
+
+exit 1

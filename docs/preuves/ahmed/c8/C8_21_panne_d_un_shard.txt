@@ -1,0 +1,18 @@
+2026-12-24 16:24:18 UTC | cluster complet
+Commande 555 : 1 trouvee (32 ms)
+Commande 556 : 1 trouvee (4 ms)
+30000 commandes, complet exige : 29977 (135 ms)
+30000 commandes, partiel accepte : 29977 complet (47 ms)
+Catalogue des paniers : 22857 (103 ms)
+2026-12-24 16:24:20 UTC | shard3a arrete
+Commande 555 : 1 trouvee (7 ms)
+Commande 556 : ERREUR MaxTimeMSExpired (5012 ms)
+30000 commandes, complet exige : ERREUR MaxTimeMSExpired (5014 ms)
+30000 commandes, partiel accepte : 19782 INCOMPLET (4935 ms)
+Catalogue des paniers : 22857 (114 ms)
+2026-12-24 16:24:58 UTC | shard3a redemarre
+Commande 555 : 1 trouvee (7 ms)
+Commande 556 : 1 trouvee (32 ms)
+30000 commandes, complet exige : 29977 (111 ms)
+30000 commandes, partiel accepte : 29977 complet (42 ms)
+Catalogue des paniers : 22857 (60 ms)

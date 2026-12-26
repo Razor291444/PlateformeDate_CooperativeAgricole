@@ -1,0 +1,68 @@
+Service : oracle11g (gvenzl/oracle-xe:11-slim)
+Trace enregistree le : 2026-12-23 13:17:17 +0100 ; heures ci-dessous en UTC
+Contenu : demonstration c6_04_restriction_donnees, compte C6_AGENT_LAVAL
+
+
+COMPTE           SERVICE    VERSION                                                                                   
+---------------- ---------- --------------------------------------------------                                        
+C6_AGENT_LAVAL   XE         Oracle Database 11g Express Edition Release 11.2.0                                        
+
+1 row selected.
+
+12:14:31 C6_AGENT_LAVAL> @@&demo..sql
+12:14:31 C6_AGENT_LAVAL> -- C6 : agent de site, memes requetes, resultats differents
+12:14:31 C6_AGENT_LAVAL> SET FEEDBACK 6
+12:14:31 C6_AGENT_LAVAL> SELECT role FROM SESSION_ROLES;
+
+ROLE                                                                                                                  
+--------------------                                                                                                  
+ROLE_C6_AGENT_SITE                                                                                                    
+
+12:14:31 C6_AGENT_LAVAL> SELECT id_commande, ville, nom, prenom, nb_places, statut
+12:14:31   2    FROM COOP_C6.V_COMMANDE_SITE ORDER BY 1;
+
+   ID_COMMANDE VILLE    NOM                PRENOM      NB_PLACES STATUT                                               
+-------------- -------- ------------------ ---------- ---------- ---------                                            
+             2 Laval    TEST_C1C2 client 1 Camille             1 CONFIRMEE                                            
+
+12:14:31 C6_AGENT_LAVAL> SELECT ville, capacite, places_restantes FROM COOP_C6.V_PANIER_SITE;
+
+VILLE      CAPACITE PLACES_RESTANTES                                                                                  
+-------- ---------- ----------------                                                                                  
+Laval             5                4                                                                                  
+
+12:14:31 C6_AGENT_LAVAL> -- Commandes des autres sites
+12:14:31 C6_AGENT_LAVAL> SELECT COUNT(*) AS autres_sites FROM COOP_C6.V_COMMANDE_SITE
+12:14:31   2   WHERE ville <> (SELECT MIN(ville) FROM COOP_C6.V_PANIER_SITE);
+
+AUTRES_SITES                                                                                                          
+------------                                                                                                          
+           0                                                                                                          
+
+12:14:31 C6_AGENT_LAVAL> -- Se declarer sous un autre nom : sans effet sur la vue
+12:14:31 C6_AGENT_LAVAL> EXEC DBMS_SESSION.SET_IDENTIFIER('C6_AGENT_LE_MANS')
+
+PL/SQL procedure successfully completed.
+
+12:14:31 C6_AGENT_LAVAL> SELECT DISTINCT ville FROM COOP_C6.V_COMMANDE_SITE;
+
+VILLE                                                                                                                 
+--------                                                                                                              
+Laval                                                                                                                 
+
+12:14:31 C6_AGENT_LAVAL> -- Coordonnees et vue de tous les sites : inaccessibles
+12:14:31 C6_AGENT_LAVAL> SELECT email_source FROM COOP_C6.V_COMMANDE_SITE;
+SELECT email_source FROM COOP_C6.V_COMMANDE_SITE
+       *
+ERROR at line 1:
+ORA-00904: "EMAIL_SOURCE": invalid identifier 
+
+
+12:14:31 C6_AGENT_LAVAL> SELECT COUNT(*) FROM COOP_C6.V_PANIER_DISPO;
+SELECT COUNT(*) FROM COOP_C6.V_PANIER_DISPO
+                             *
+ERROR at line 1:
+ORA-00942: table or view does not exist 
+
+
+12:14:31 C6_AGENT_LAVAL> SET ECHO OFF

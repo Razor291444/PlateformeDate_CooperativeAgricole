@@ -1,0 +1,74 @@
+Service : oracle11g (gvenzl/oracle-xe:11-slim)
+Trace enregistree le : 2026-12-23 11:57:06 +0100 ; heures ci-dessous en UTC
+Contenu : demonstration c5_02_erreur_pendant_creation
+
+
+COMPTE   SERVICE    VERSION                                                                                           
+-------- ---------- -------------------------------------------------------------------------------------             
+COOP_C5  XE         Oracle Database 11g Express Edition Release 11.2.0.2.0 - 64bit Production                         
+
+1 row selected.
+
+10:56:31 COOP_C5> @@&demo..sql
+10:56:31 COOP_C5> -- C5 : erreur volontaire a la 2e insertion (compte jetable COOP_C5 seulement)
+10:56:31 COOP_C5> SELECT C5_OUTILS.COMPTE AS avant_l_appel FROM DUAL;
+
+AVANT_L_APPEL                                                                                                         
+----------------------------------------                                                                              
+groupes 0, commandes 0, traces 0                                                                                      
+
+1 row selected.
+
+10:56:31 COOP_C5> EXEC C5_ERREUR.ARMER('INSERT', 2)
+
+PL/SQL procedure successfully completed.
+
+10:56:31 COOP_C5> DECLARE
+10:56:31   2    l PKG_COMMANDE_GROUPEE.t_lignes := PKG_COMMANDE_GROUPEE.t_lignes();
+10:56:31   3  BEGIN
+10:56:31   4    l.EXTEND(2);
+10:56:31   5    l(1).id_client_source := 9000000000001; l(1).id_panier := 9000000000002; l(1).nb_places := 1;
+10:56:31   6    l(2).id_client_source := 9000000000001; l(2).id_panier := 9000000000003; l(2).nb_places := 1;
+10:56:31   7    PKG_COMMANDE_GROUPEE.passer_commande(l, :groupe);
+10:56:31   8  END;
+10:56:31   9  /
+DECLARE
+*
+ERROR at line 1:
+ORA-20930: Erreur volontaire du test C5
+ORA-06512: at "COOP_C5.C5_ERREUR", line 26
+ORA-06512: at "COOP_C5.C5_ERREUR_INSERT", line 2
+ORA-04088: error during execution of trigger 'COOP_C5.C5_ERREUR_INSERT'
+ORA-06512: at "COOP_C5.PKG_COMMANDE_GROUPEE", line 206
+ORA-06512: at line 7 
+
+
+10:56:31 COOP_C5> -- Contenu des tables juste avant l'erreur : la 1re commande etait bien ecrite
+10:56:31 COOP_C5> SELECT C5_ERREUR.CONSTAT AS au_moment_de_l_erreur FROM DUAL;
+
+AU_MOMENT_DE_L_ERREUR                                                                                                 
+----------------------------------------                                                                              
+groupes 1, commandes 1, traces 1                                                                                      
+
+1 row selected.
+
+10:56:31 COOP_C5> -- Avant tout ROLLBACK de l'appelant : tout a ete annule par le package
+10:56:31 COOP_C5> SELECT C5_OUTILS.COMPTE AS apres_l_erreur FROM DUAL;
+
+APRES_L_ERREUR                                                                                                        
+----------------------------------------                                                                              
+groupes 0, commandes 0, traces 0                                                                                      
+
+1 row selected.
+
+10:56:31 COOP_C5> SELECT * FROM C5_PLACES ORDER BY id_panier;
+
+     ID_PANIER VILLE      CAPACITE CONFIRMEES  RESTANTES                                                              
+-------------- -------- ---------- ---------- ----------                                                              
+ 9000000000002 Angers           10          0         10                                                              
+ 9000000000003 Laval             5          0          5                                                              
+ 9000000000004 Le Mans           3          0          3                                                              
+
+3 rows selected.
+
+10:56:31 COOP_C5> SET ECHO OFF

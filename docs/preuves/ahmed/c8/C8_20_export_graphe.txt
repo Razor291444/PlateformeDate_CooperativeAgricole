@@ -1,0 +1,13 @@
+2026-12-24 16:23:56 UTC | 07_export_graphe.sql (Amine), base coop-commun-b, compare au fichier a plat A5
+paniers : 22857 lignes, 0 difference(s)
+achats  : 340340 lignes, 340340 distinctes ; attendu 340340
+personnes : 20472 ; ensembles de paniers differents : 0
+colonnes personnelles (nom, courriel, telephone) : aucune
+
+Recommandation de 02_recommander.cypher, recalculee en Python, sans Neo4j :
+clients ayant le plus de paniers (37) : 1
+   Panier fromage 21083 Laval 2026-12-29T20:00:00 6
+   Panier fruits 1368 Laval 2026-12-29T19:30:00 5
+   Panier viande 3537 Laval 2026-12-31T18:30:00 5
+   Panier mixte 22609 Laval 2026-12-28T15:30:00 5
+   Panier viande 7557 Laval 2026-12-24T09:15:00 4

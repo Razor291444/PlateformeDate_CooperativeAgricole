@@ -1,0 +1,14 @@
+Service : oracle (26ai)
+Contenu : comptes etrangers crees pour l'essai ; C7 ne doit ni les remplacer ni les supprimer
+
+== 1. C7_ANALYSTE existe avant l'installation
+ORA-20955: Noms deja pris : C7_ANALYSTE. Rien n'est cree.
+OK : aucun compte COOP_C7
+OK    C7_ANALYSTE conserve, meme numero interne
+== 2. COOP_C7 etranger, sans registre
+ORA-20956: COOP_C7 ne vient pas de cette demonstration : rien n'est supprime
+OK    COOP_C7 conserve, meme numero interne
+== 3. C7_AUDITEUR remplace par un homonyme pendant la demonstration
+Supprime : compte COOP_C7
+Comptes et roles C7 restants : 1
+OK    homonyme C7_AUDITEUR conserve, meme numero interne

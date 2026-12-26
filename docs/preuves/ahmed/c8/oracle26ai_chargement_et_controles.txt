@@ -1,0 +1,35 @@
+fermes.csv : 4 Rows successfully loaded. 0 Rows not loaded due to data errors.
+clients.csv : 20537 Rows successfully loaded. 0 Rows not loaded due to data errors.
+paniers.csv : 22857 Rows successfully loaded. 0 Rows not loaded due to data errors.
+commandes.csv : 370099 Rows successfully loaded. 0 Rows not loaded due to data errors.
+
+=== Fichiers CSV et staging ===
+OK    fermes.csv                                                4
+OK    clients.csv                                               20537
+OK    paniers.csv                                               22857
+OK    commandes.csv                                             370099
+=== Tables cibles et rejets ===
+OK    SITE                                                      4
+OK    CLIENT_SOURCE                                             20537
+OK    PANIER                                                    22857
+OK    COMMANDE + rejets = commandes.csv                         370099
+OK    COMMANDE                                                  369745
+OK    Commandes non chargees = commandes_rejetees.csv           354 / 64076795
+=== Correspondance ligne a ligne avec le staging (differences) ===
+OK    SITE                                                      0
+OK    CLIENT_SOURCE : site, nom, courriel, telephone            0
+OK    CLIENT_SOURCE : personne de meme courriel normalise       0
+OK    PANIER : site, capacite, prix, debut                      0
+OK    COMMANDE : client, panier, groupe, places, montant, statut0
+=== Valeurs de controle C1 a C9 ===
+OK    C1 personnes distinctes                                   20472
+OK    C2 non valides : panier absent, montant negatif, date     354 = 260 + 30 + 64
+OK    C3 valides confirmees                                     340714
+OK    C4 jour le plus charge                                    05/12/2026 : 4405
+OK    C5 chiffre d'affaires par site                            1=0 2=9231000 3=4415718 4=6391489
+OK    C6 personnes sur au moins deux sites                      12426
+OK    C7 paniers en sur-reservation                             31
+OK    C8 groupes sur au moins deux sites                        1770
+OK    C9 places par categorie (f, fr, l, m, v)                  136050 131966 133755 132409 133507
+OK    Triggers metier reactives                                 3
+Chargement : les 25 controles sont passes.

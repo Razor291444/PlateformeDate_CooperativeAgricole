@@ -1,0 +1,51 @@
+% L5 sécurité, annexes : matrice et captures C6, C7 (Ahmed Moubarak LAHLYAL)
+% À inclure après \appendix, depuis docs/rapport/ :  \input{sections/L5_securite_annexes}
+
+\section{Preuves : sécurité (C6 et C7)}
+\label{sec:l5-annexe}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Matrice complète des droits. Chaque rôle a aussi \texttt{CREATE SESSION}, soit 13~droits en tout}
+  \label{tab:l5-matrice}
+  \smallskip
+  \begin{tabularx}{\linewidth}{@{}lll>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Rôle & Objet & Droit & Données visibles \\
+    \midrule
+    \texttt{ROLE\_COOP\_ANALYSTE} & \texttt{V\_STAT\_VENTES} & \texttt{READ} & Agrégats par site, catégorie et mois \\
+     & \texttt{V\_PANIER\_DISPO} & \texttt{READ} & Paniers de tous les sites \\
+    \texttt{ROLE\_COOP\_AGENT\_SITE} & \texttt{V\_COMMANDE\_SITE} & \texttt{READ} & Commandes de son site \\
+     & \texttt{V\_PANIER\_SITE} & \texttt{READ} & Paniers de son site \\
+    \texttt{ROLE\_COOP\_OPERATEUR} & \texttt{V\_PANIER\_DISPO} & \texttt{READ} & Paniers de tous les sites \\
+     & \texttt{V\_CLIENT\_OPERATEUR} & \texttt{READ} & Identifiant, nom, prénom, site \\
+     & \texttt{V\_COMMANDE\_OPERATEUR} & \texttt{READ} & Commandes de tous les sites, sans nom \\
+     & \texttt{PKG\_COMMANDE\_GROUPEE} & \texttt{EXECUTE} & Seule écriture autorisée \\
+    \texttt{ROLE\_COOP\_AUDITEUR} & \texttt{V\_AUDIT\_COMMANDE} & \texttt{READ} & Journal, sans nom ni coordonnées \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Captures du 23~décembre~2026, faites avec des comptes jetables dans un schéma d'essai. Les mêmes règles sont installées et contrôlées dans la base intégrée (annexe~\ref{sec:c8-annexe}).
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{width=0.9\linewidth}{../preuves/ahmed/c6/C6_01_roles_et_privileges.png}
+  \caption{C6 : droits réels comparés à la matrice, 13~attendus, aucun écart}
+  \label{fig:c6-droits}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \adjustimage{angle=90,max width=\linewidth,max height=0.86\textheight}{../preuves/ahmed/c6/C6_04_restriction_donnees.png}
+  \caption{C6 : mêmes requêtes, comptes d'Angers et de Laval, lignes différentes}
+  \label{fig:c6-restriction}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \adjustimage{angle=90,max width=\linewidth,max height=0.86\textheight}{../preuves/ahmed/c7/C7_04_effet_protection.png}
+  \caption{C7 : même compte et mêmes requêtes, avant puis après l'activation de la sécurité par ligne}
+  \label{fig:c7-effet}
+\end{figure}
+\clearpage   % garde ces figures dans leur annexe

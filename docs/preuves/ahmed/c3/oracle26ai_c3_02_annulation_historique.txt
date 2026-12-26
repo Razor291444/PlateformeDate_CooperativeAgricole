@@ -1,0 +1,66 @@
+Service : oracle (gvenzl/oracle-free:23-slim)
+Trace enregistree le : 2026-12-23 11:38:15 +0100 ; heures ci-dessous en UTC
+Contenu : demonstration c3_02_annulation_historique
+
+
+COMPTE   SERVICE    VERSION                                                                                           
+-------- ---------- -------------------------------------------------------------------------------------             
+COOP     freepdb1   Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free               
+
+1 row selected.
+
+10:37:02 COOP> @@&demo..sql
+10:37:02 COOP> -- C3 : le panier du jeu fourni le plus sur-reserve, et sa plus petite commande
+10:37:02 COOP> BEGIN
+10:37:02   2    SELECT MIN(id_panier) KEEP (DENSE_RANK LAST ORDER BY exces) INTO :panier
+10:37:02   3      FROM (SELECT p.id_panier, SUM(c.nb_places) - p.capacite AS exces
+10:37:02   4              FROM PANIER p JOIN COMMANDE c ON c.id_panier = p.id_panier
+10:37:02   5             WHERE c.statut = 'CONFIRMEE' GROUP BY p.id_panier, p.capacite);
+10:37:02   6    SELECT MIN(id_commande) KEEP (DENSE_RANK FIRST ORDER BY nb_places) INTO :commande
+10:37:02   7      FROM COMMANDE WHERE id_panier = :panier AND statut = 'CONFIRMEE';
+10:37:02   8  END;
+10:37:02   9  /
+
+PL/SQL procedure successfully completed.
+
+10:37:02 COOP> SELECT p.id_panier, p.capacite, SUM(c.nb_places) AS confirmees, SUM(c.nb_places) - p.capacite AS exces
+10:37:02   2    FROM PANIER p JOIN COMMANDE c ON c.id_panier = p.id_panier AND c.statut = 'CONFIRMEE'
+10:37:02   3   WHERE p.id_panier = :panier GROUP BY p.id_panier, p.capacite;
+
+     ID_PANIER   CAPACITE CONFIRMEES      EXCES                                                                       
+-------------- ---------- ---------- ----------                                                                       
+           530         72         75          3                                                                       
+
+1 row selected.
+
+10:37:02 COOP> -- Annulation acceptee, meme si le panier reste au-dessus de sa capacite
+10:37:02 COOP> UPDATE COMMANDE SET statut = 'ANNULEE' WHERE id_commande = :commande;
+
+1 row updated.
+
+10:37:02 COOP> SELECT p.id_panier, p.capacite, SUM(c.nb_places) AS confirmees, SUM(c.nb_places) - p.capacite AS exces
+10:37:02   2    FROM PANIER p JOIN COMMANDE c ON c.id_panier = p.id_panier AND c.statut = 'CONFIRMEE'
+10:37:02   3   WHERE p.id_panier = :panier GROUP BY p.id_panier, p.capacite;
+
+     ID_PANIER   CAPACITE CONFIRMEES      EXCES                                                                       
+-------------- ---------- ---------- ----------                                                                       
+           530         72         74          2                                                                       
+
+1 row selected.
+
+10:37:02 COOP> -- Reconfirmer serait une nouvelle reservation : refus
+10:37:02 COOP> UPDATE COMMANDE SET statut = 'CONFIRMEE' WHERE id_commande = :commande;
+UPDATE COMMANDE SET statut = 'CONFIRMEE' WHERE id_commande = :commande
+       *
+ERROR at line 1:
+ORA-20003: R12: capacite du panier depassee
+ORA-06512: at "COOP.TRG_CMD_CAPACITE", line 62
+ORA-04088: error during execution of trigger 'COOP.TRG_CMD_CAPACITE' 
+
+
+10:37:02 COOP> -- Les donnees historiques ne sont pas modifiees
+10:37:02 COOP> ROLLBACK;
+
+Rollback complete.
+
+10:37:02 COOP> SET ECHO OFF

@@ -1,0 +1,43 @@
+% L4, annexes : captures C1 à C5 (Ahmed Moubarak LAHLYAL)
+% À inclure après \appendix, depuis docs/rapport/ :  \input{sections/L4_fiabilite_annexes}
+
+\section{Preuves : fiabilité (C1 à C5)}
+\label{sec:l4-annexe}
+
+Captures du 23~décembre~2026 sur Oracle~26ai. Les mêmes essais ont été faits sur Oracle~11g. Les traces complètes sont dans \texttt{docs/preuves/ahmed}, dossiers \texttt{c1} à \texttt{c5}.
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{width=0.82\linewidth,max height=0.8\textheight,keepaspectratio}{../preuves/ahmed/c1/C1_01_audit.png}
+  \caption{C1, scénario audit : une insertion, deux modifications et une suppression laissent quatre traces}
+  \label{fig:c1-audit}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{width=0.82\linewidth,max height=0.8\textheight,keepaspectratio}{../preuves/ahmed/c3/C3_02_annulation_historique.png}
+  \caption{C3, panier 530, capacité~72 : l'annulation fait passer de 75 à 74~places ; reconfirmer est refusé}
+  \label{fig:c3-historique}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \adjustimage{angle=90,max width=\linewidth,max height=0.86\textheight}{../preuves/ahmed/c4/C4_02_avant_depassement.png}
+  \caption{C4, sans protection : deux sessions valident, 6~places confirmées pour une capacité de~5}
+  \label{fig:c4-avant}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \adjustimage{angle=90,max width=\linewidth,max height=0.86\textheight}{../preuves/ahmed/c4/C4_04_apres_refus.png}
+  \caption{C4, avec le package : la seconde session reçoit \texttt{ORA-20107}, 5~places pour~5}
+  \label{fig:c4-apres}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{width=0.82\linewidth,max height=0.8\textheight,keepaspectratio}{../preuves/ahmed/c5/C5_02_erreur_pendant_creation.png}
+  \caption{C5, erreur après la première écriture : 1~groupe, 1~commande et 1~trace, puis plus rien}
+  \label{fig:c5-erreur}
+\end{figure}
+\clearpage   % garde ces figures dans leur annexe

@@ -1,0 +1,23 @@
+2026-12-24 14:35:06 UTC
+ Container coop-commun-b-configsvr1-1 Healthy 
+ Container coop-commun-b-shard3a-1 Healthy 
+ Container coop-commun-b-shard1a-1 Healthy 
+ Container coop-commun-b-shard2a-1 Healthy 
+Initialise : cfg-rs
+Initialise : shard1-rs
+Initialise : shard2-rs
+Initialise : shard3-rs
+Shards : shard1-rs, shard2-rs, shard3-rs
+Collections shardees :
+  coop.cmd_hache  cle {"_id":"hashed"}
+  coop.cmd_site  cle {"id_site":1}
+  coop.cmd_site_commande  cle {"id_site":1,"_id":1}
+cmd_site : 369745 documents, 369745 attendus
+cmd_site_commande : 369745 documents, 369745 attendus
+cmd_hache : 369745 documents, 369745 attendus
+catalogue_paniers : 22857 documents, 22857 attendus
+Attente de la fin de la repartition (5 minutes au plus)
+Repartition terminee pour les trois collections.
+MONGODB : INSTALLATION TERMINEE.
+--- mongo-charger relance : refus attendu
+REFUS : la base coop contient deja : catalogue_paniers, cmd_hache, cmd_site, cmd_site_commande. Rien n'est modifie.

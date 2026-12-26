@@ -1,0 +1,53 @@
+== 1. installer, interrompu au bout de 20 s
+[ 1/21] Schema de Ruben                            [proprietaire]         OK    3 s
+[ 2/21] Staging de Yasmine                         [proprietaire]         OK    0 s
+code de retour : 124
+== 2. etat apres interruption (extrait)
+ 1  Schema de Ruben                            [proprietaire]         OK
+ 2  Staging de Yasmine                         [proprietaire]         OK
+ 3  Chargement des quatre CSV                  [proprietaire]         DEBUT
+ 4  Audit des rejets                           [proprietaire]         a faire
+ 5  Transformation vers les tables cibles      [proprietaire]         a faire
+== 3. reprendre, avec un mot de passe trop court
+Mot de passe de moins de 12 caracteres : MDP_AUDITEUR_COOP
+code de retour : 2
+== 4. reprendre, avec un mot de passe refuse par l'outil C6
+Reprise a l'etape 2.
+[ 2/21] Staging de Yasmine                         [proprietaire]         OK    1 s
+[ 3/21] Chargement des quatre CSV                  [proprietaire]         OK    9 s
+[ 4/21] Audit des rejets                           [proprietaire]         OK    3 s
+[ 5/21] Transformation vers les tables cibles      [proprietaire]         OK    6 s
+[ 6/21] Controles du chargement, C1 a C9           [proprietaire]         OK   12 s
+[ 7/21] C1-C2 : audit, sequences, package          [proprietaire]         OK    1 s
+[ 8/21] C3 : trigger de capacite                   [proprietaire]         OK    1 s
+[ 9/21] C6 : roles                                 [admin]                OK    0 s
+[10/21] C6 : vues et COMPTE_SITE                   [proprietaire]         OK    0 s
+[11/21] C6 : privileges                            [proprietaire]         OK    0 s
+[12/21] C7 : regles de securite                    [proprietaire]         OK    0 s
+[13/21] Compte ANALYSTE_COOP                       [admin]                OK    0 s
+[14/21] Compte AGENT_ANGERS                        [admin]                OK    1 s
+[15/21] Compte AGENT_LAVAL                         [admin]                OK    0 s
+[16/21] Compte AGENT_LE_MANS                       [admin]                OK    1 s
+[17/21] Compte OPERATEUR_COOP                      [admin]                OK    0 s
+[18/21] Compte AUDITEUR_COOP                       [admin]                ECHEC
+        REFUS : guillemet double non pris en charge. Aucun compte cree.
+Installation arretee a l'etape 18. Journal : /tmp/journal/18_Compte_AUDITEUR_COOP.log
+Corriger la cause, puis : bash installer.sh reprendre
+code de retour : 1
+== 5. reprendre, apres correction
+Reprise a l'etape 18.
+[18/21] Compte AUDITEUR_COOP                       [admin]                OK    1 s
+[19/21] Sites autorises des comptes                [proprietaire]         OK    0 s
+[20/21] C7 : activation des politiques             [admin]                OK    1 s
+[21/21] Verification finale                        [admin et proprietaire] OK    7 s
+        Chargement : les 25 controles sont passes.
+        Installation : les 13 controles sont passes.
+        C6 matrice : 13 droits reels, 13 attendus, aucun ecart.
+        C7 politiques : 4 actives, conformes, aucune en trop.
+INSTALLATION TERMINEE en 9 s. Schema COOP, journaux dans /tmp/journal.
+code de retour : 0
+== 6. reprendre encore
+DEJA INSTALLE : les 21 etapes sont terminees dans COOP. Rien n'est modifie.
+code de retour : 3
+== 7. empreinte
+CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190 COMPTE_SITE=11/22641780020 DROITS=10 OBJETS=44

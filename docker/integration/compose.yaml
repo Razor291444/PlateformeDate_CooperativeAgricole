@@ -1,0 +1,89 @@
+# integration : environnement NEUF pour installer tout le projet (C8).
+# Reprend les services de storage-data, memes images que le kit du cours, avec un
+# projet, des ports, des volumes et des mots de passe distincts.
+#   oracle              toujours
+#   profil mongodb      cluster sharde d'Amine (L6, L7), vide au depart
+#   profil neo4j        base de graphes d'Amine (L7), vide au depart
+#   profil mongo-init   deux commandes ponctuelles : mongo-init, puis mongo-charger
+# Mode d'emploi : README.md.
+
+name: coop-integration
+
+services:
+  oracle:
+    extends:
+      file: ../storage-data/compose.yaml
+      service: oracle
+    environment:
+      MDP_ANALYSTE_COOP: ${MDP_ANALYSTE_COOP:?lancer preparer_env.ps1 ou completer .env}
+      MDP_AGENT_ANGERS: ${MDP_AGENT_ANGERS:?lancer preparer_env.ps1 ou completer .env}
+      MDP_AGENT_LAVAL: ${MDP_AGENT_LAVAL:?lancer preparer_env.ps1 ou completer .env}
+      MDP_AGENT_LE_MANS: ${MDP_AGENT_LE_MANS:?lancer preparer_env.ps1 ou completer .env}
+      MDP_OPERATEUR_COOP: ${MDP_OPERATEUR_COOP:?lancer preparer_env.ps1 ou completer .env}
+      MDP_AUDITEUR_COOP: ${MDP_AUDITEUR_COOP:?lancer preparer_env.ps1 ou completer .env}
+      # Fragments de site (L6). Absents d'un ancien .env : l'installeur le signale.
+      MDP_SITE_ANGERS: ${MDP_SITE_ANGERS:-}
+      MDP_SITE_LAVAL: ${MDP_SITE_LAVAL:-}
+      MDP_SITE_LEMANS: ${MDP_SITE_LEMANS:-}
+      PERIMETRE: ${PERIMETRE:-}              # complet ou coeur, voir README.md
+    volumes:
+      - ../../scripts:/projet/scripts:ro
+      - ${JOURNAL_LOCAL:-./journal}:/journal   # un fichier par etape, ignore par Git
+      - ${ECHANGES_LOCAL:-./echanges}:/echanges   # exports Oracle pour MongoDB et Neo4j, ignores par Git
+
+  configsvr1:
+    extends: {file: ../storage-data/compose.yaml, service: configsvr1}
+  shard1a:
+    extends: {file: ../storage-data/compose.yaml, service: shard1a}
+  shard2a:
+    extends: {file: ../storage-data/compose.yaml, service: shard2a}
+  shard3a:
+    extends: {file: ../storage-data/compose.yaml, service: shard3a}
+  mongos:
+    extends: {file: ../storage-data/compose.yaml, service: mongos}
+    volumes:
+      - ../../nosql:/projet/nosql:ro
+      - ../../tests:/projet/tests:ro
+      - ${ECHANGES_LOCAL:-./echanges}:/echanges:ro
+  mongo-init:
+    extends: {file: ../storage-data/compose.yaml, service: mongo-init}
+
+  # Apres l'etape 26 de l'installeur : docker compose run --rm mongo-charger
+  mongo-charger:
+    image: mongo:8.0
+    profiles: ["mongo-init"]
+    restart: "no"
+    networks: [storage-data]
+    tmpfs: [/data/configdb, /data/db]
+    volumes:
+      - ../../nosql:/projet/nosql:ro
+      - ../../scripts:/projet/scripts:ro
+      - ${ECHANGES_LOCAL:-./echanges}:/echanges:ro
+    entrypoint: ["bash", "/projet/scripts/installation/installer_mongodb.sh"]
+
+  # Service d'Amine, avec d'autres ports. Chargement, apres l'etape 26 :
+  #   docker compose exec neo4j bash /projet/scripts/installation/installer_neo4j.sh
+  neo4j:
+    extends: {file: ../storage-data/compose.neo4j.yaml, service: neo4j}
+    profiles: ["neo4j"]
+    networks: [storage-data]
+    ports: !override
+      - "127.0.0.1:${NEO4J_HTTP_PORT:-17574}:7474"
+      - "127.0.0.1:${NEO4J_BOLT_PORT:-17787}:7687"
+    volumes:
+      - ../../nosql:/projet/nosql:ro
+      - ../../scripts:/projet/scripts:ro
+      - ../../tests:/projet/tests:ro
+      - ${ECHANGES_LOCAL:-./echanges}:/echanges:ro
+
+# Prefixes par le nom du projet : ni le reseau ni le volume de storage-data.
+networks:
+  storage-data: {}
+
+volumes:
+  oracle26ai-donnees:
+  mongo-config-donnees:
+  mongo-shard1-donnees:
+  mongo-shard2-donnees:
+  mongo-shard3-donnees:
+  neo4j-donnees:

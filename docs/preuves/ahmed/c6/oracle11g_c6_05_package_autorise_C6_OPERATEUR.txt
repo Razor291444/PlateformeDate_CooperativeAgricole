@@ -1,0 +1,54 @@
+Service : oracle11g (gvenzl/oracle-xe:11-slim)
+Trace enregistree le : 2026-12-23 13:17:19 +0100 ; heures ci-dessous en UTC
+Contenu : demonstration c6_05_package_autorise, compte C6_OPERATEUR
+
+
+COMPTE           SERVICE    VERSION                                                                                   
+---------------- ---------- --------------------------------------------------                                        
+C6_OPERATEUR     XE         Oracle Database 11g Express Edition Release 11.2.0                                        
+
+1 row selected.
+
+12:14:31 C6_OPERATEUR> @@&demo..sql
+12:14:31 C6_OPERATEUR> -- C6 : l'operateur reserve sur trois sites avec le package C2
+12:14:31 C6_OPERATEUR> SET FEEDBACK 6
+12:14:31 C6_OPERATEUR> SELECT role FROM SESSION_ROLES;
+
+ROLE                                                                                                                  
+--------------------                                                                                                  
+ROLE_C6_OPERATEUR                                                                                                     
+
+12:14:31 C6_OPERATEUR> SELECT id_client_source, nom, prenom, site_origine FROM COOP_C6.V_CLIENT_OPERATEUR;
+
+ ID_CLIENT_SOURCE NOM                PRENOM     SITE_ORIGINE                                                          
+----------------- ------------------ ---------- ------------                                                          
+    9000000000001 TEST_C1C2 client 1 Camille    Angers                                                                
+    9000000000002 TEST_C1C2 client 2 Dominique  Le Mans                                                               
+
+12:14:31 C6_OPERATEUR> DECLARE
+12:14:31   2    l COOP_C6.PKG_COMMANDE_GROUPEE.t_lignes := COOP_C6.PKG_COMMANDE_GROUPEE.t_lignes();
+12:14:31   3  BEGIN
+12:14:31   4    l.EXTEND(3);
+12:14:31   5    l(1).id_client_source := 9000000000002; l(1).id_panier := 9000000000002; l(1).nb_places := 1;
+12:14:31   6    l(2).id_client_source := 9000000000002; l(2).id_panier := 9000000000003; l(2).nb_places := 2;
+12:14:31   7    l(3).id_client_source := 9000000000001; l(3).id_panier := 9000000000004; l(3).nb_places := 1;
+12:14:31   8    COOP_C6.PKG_COMMANDE_GROUPEE.passer_commande(l, :groupe);
+12:14:31   9  END;
+12:14:31  10  /
+
+PL/SQL procedure successfully completed.
+
+12:14:31 C6_OPERATEUR> COMMIT;
+
+Commit complete.
+
+12:14:31 C6_OPERATEUR> SELECT id_groupe, id_commande, ville, id_client_source, nb_places, montant, statut
+12:14:31   2    FROM COOP_C6.V_COMMANDE_OPERATEUR WHERE id_groupe = :groupe ORDER BY id_commande;
+
+ ID_GROUPE    ID_COMMANDE VILLE     ID_CLIENT_SOURCE  NB_PLACES    MONTANT STATUT                                     
+---------- -------------- -------- ----------------- ---------- ---------- ---------                                  
+         2              4 Angers       9000000000002          1       12.5 CONFIRMEE                                  
+         2              5 Laval        9000000000002          2         40 CONFIRMEE                                  
+         2              6 Le Mans      9000000000001          1          8 CONFIRMEE                                  
+
+12:14:31 C6_OPERATEUR> SET ECHO OFF

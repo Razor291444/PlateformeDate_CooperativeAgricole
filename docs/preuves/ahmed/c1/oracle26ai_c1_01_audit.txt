@@ -1,0 +1,52 @@
+Service : oracle (gvenzl/oracle-free:23-slim)
+Trace enregistree le : 2026-12-23 11:38:07 +0100 ; heures ci-dessous en UTC
+Contenu : demonstration c1_01_audit
+
+
+COMPTE   SERVICE    VERSION                                                                                           
+-------- ---------- -------------------------------------------------------------------------------------             
+COOP     freepdb1   Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free               
+
+1 row selected.
+
+10:36:35 COOP> @@&demo..sql
+10:36:35 COOP> -- C1 : chaque INSERT, UPDATE et DELETE sur COMMANDE laisse une trace
+10:36:36 COOP> EXEC DBMS_SESSION.SET_IDENTIFIER('demo_c1')
+
+PL/SQL procedure successfully completed.
+
+10:36:36 COOP> INSERT INTO COMMANDE (id_commande, id_client_source, id_panier, date_commande, nb_places, montant, statut)
+10:36:36   2  VALUES (9000000000101, 9000000000001, 9000000000002, TIMESTAMP '2030-05-01 09:00:00', 2, 20, 'CONFIRMEE');
+
+1 row created.
+
+10:36:36 COOP> UPDATE COMMANDE SET nb_places = 3, montant = 30 WHERE id_commande = 9000000000101;
+
+1 row updated.
+
+10:36:36 COOP> UPDATE COMMANDE SET statut = 'ANNULEE' WHERE id_commande = 9000000000101;
+
+1 row updated.
+
+10:36:36 COOP> DELETE FROM COMMANDE WHERE id_commande = 9000000000101;
+
+1 row deleted.
+
+10:36:36 COOP> SELECT operation, id_commande, ancien_statut, nouveau_statut, ancien_nb_places AS avant,
+10:36:36   2         nouveau_nb_places AS apres, utilisateur_appli AS acteur, TO_CHAR(horodatage, 'HH24:MI:SS.FF3') AS heure
+10:36:36   3    FROM AUDIT_COMMANDE WHERE id_commande = 9000000000101 ORDER BY id_audit;
+
+OPERATION    ID_COMMANDE ANCIEN_STATUT NOUVEAU_STATUT      AVANT      APRES ACTEUR   HEURE                            
+--------- -------------- ------------- -------------- ---------- ---------- -------- ------------                     
+INSERT     9000000000101               CONFIRMEE                          2 demo_c1  10:36:36.003                     
+UPDATE     9000000000101 CONFIRMEE     CONFIRMEE               2          3 demo_c1  10:36:36.021                     
+UPDATE     9000000000101 CONFIRMEE     ANNULEE                 3          3 demo_c1  10:36:36.031                     
+DELETE     9000000000101 ANNULEE                               3            demo_c1  10:36:36.032                     
+
+4 rows selected.
+
+10:36:36 COOP> ROLLBACK;
+
+Rollback complete.
+
+10:36:36 COOP> SET ECHO OFF

@@ -1,0 +1,78 @@
+Service : oracle (gvenzl/oracle-free:23-slim)
+Trace enregistree le : 2026-12-23 11:59:03 +0100 ; heures ci-dessous en UTC
+Contenu : demonstration c5_05_operation_anterieure_preservee
+
+
+COMPTE   SERVICE    VERSION                                                                                           
+-------- ---------- -------------------------------------------------------------------------------------             
+COOP_C5  freepdb1   Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free               
+
+1 row selected.
+
+10:58:00 COOP_C5> @@&demo..sql
+10:58:00 COOP_C5> -- C5 : l'appelant ecrit une commande, puis son groupe est refuse
+10:58:00 COOP_C5> SET FEEDBACK 6
+10:58:00 COOP_C5> INSERT INTO COMMANDE (id_commande, id_client_source, id_panier, date_commande, nb_places, montant, statut)
+10:58:00   2  VALUES (9000000000201, 9000000000001, 9000000000002, TIMESTAMP '2030-05-01 09:00:00', 1, 12.5, 'CONFIRMEE');
+
+1 row created.
+
+10:58:00 COOP_C5> SAVEPOINT avant_groupe;
+
+Savepoint created.
+
+10:58:00 COOP_C5> DECLARE
+10:58:00   2    l PKG_COMMANDE_GROUPEE.t_lignes := PKG_COMMANDE_GROUPEE.t_lignes();
+10:58:00   3  BEGIN
+10:58:00   4    l.EXTEND(2);
+10:58:00   5    l(1).id_client_source := 9000000000001; l(1).id_panier := 9000000000002; l(1).nb_places := 1;
+10:58:00   6    l(2).id_client_source := 9000000000002; l(2).id_panier := 9000000000004; l(2).nb_places := 4;
+10:58:00   7    PKG_COMMANDE_GROUPEE.passer_commande(l, :groupe);
+10:58:00   8  END;
+10:58:00   9  /
+DECLARE
+*
+ERROR at line 1:
+ORA-20107: R12 capacite depassee : panier 9000000000004 (site 4), capacite 3, deja confirmees 0, demandees par le
+groupe 4
+ORA-06512: at "COOP_C5.PKG_COMMANDE_GROUPEE", line 206
+ORA-06512: at "COOP_C5.PKG_COMMANDE_GROUPEE", line 136
+ORA-06512: at "COOP_C5.PKG_COMMANDE_GROUPEE", line 162
+ORA-06512: at line 7 
+
+
+10:58:00 COOP_C5> -- Sans ROLLBACK : la commande anterieure et sa trace sont la, rien du groupe
+10:58:00 COOP_C5> SELECT id_commande, id_groupe, id_panier, nb_places, statut FROM COMMANDE;
+
+   ID_COMMANDE  ID_GROUPE      ID_PANIER  NB_PLACES STATUT                                                            
+-------------- ---------- -------------- ---------- ---------                                                         
+ 9000000000201             9000000000002          1 CONFIRMEE                                                         
+
+10:58:00 COOP_C5> SELECT operation, id_commande, nouveau_statut, nouveau_nb_places AS apres FROM AUDIT_COMMANDE;
+
+OPERATION    ID_COMMANDE NOUVEAU_STATUT      APRES                                                                    
+--------- -------------- -------------- ----------                                                                    
+INSERT     9000000000201 CONFIRMEE               1                                                                    
+
+10:58:00 COOP_C5> SELECT COUNT(*) AS groupes FROM GROUPE;
+
+   GROUPES                                                                                                            
+----------                                                                                                            
+         0                                                                                                            
+
+10:58:00 COOP_C5> -- Le point de sauvegarde de l'appelant existe toujours
+10:58:00 COOP_C5> ROLLBACK TO SAVEPOINT avant_groupe;
+
+Rollback complete.
+
+10:58:00 COOP_C5> SELECT COUNT(*) AS commande_anterieure FROM COMMANDE WHERE id_commande = 9000000000201;
+
+COMMANDE_ANTERIEURE                                                                                                   
+-------------------                                                                                                   
+                  1                                                                                                   
+
+10:58:00 COOP_C5> ROLLBACK;
+
+Rollback complete.
+
+10:58:00 COOP_C5> SET ECHO OFF

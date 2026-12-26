@@ -1,0 +1,21 @@
+-- AVANT : variante SANS protection. A et B veulent la derniere place.
+EXEC C4_OUTILS.IDENTITE('B')
+ALTER SESSION SET ISOLATION_LEVEL = READ COMMITTED;
+SELECT trigger_name, status FROM USER_TRIGGERS WHERE trigger_name LIKE 'TRG_CMD%' ORDER BY 1;
+-- 2. B lit aussi la derniere place, sans verrou
+SELECT * FROM C4_PLACES WHERE id_panier = 101;
+EXEC :lues := C4_SANS_PROTECTION.LIRE(101)
+EXEC C4_OUTILS.SIGNALER('B_LU')
+EXEC C4_OUTILS.ATTENDRE('A_LU')
+EXEC C4_OUTILS.PAUSE(&pause)
+-- 4. B reserve avec la valeur lue a l'etape 2
+EXEC C4_SANS_PROTECTION.RESERVER('B', 2, 101, :lues)
+EXEC C4_OUTILS.SIGNALER('B_RESERVE')
+EXEC C4_OUTILS.ATTENDRE('A_RESERVE')
+-- 6. B valide
+COMMIT;
+EXEC C4_OUTILS.SIGNALER('B_VALIDE')
+EXEC C4_OUTILS.ATTENDRE('A_VALIDE')
+-- 7. Etat final : 6 places confirmees pour une capacite de 5
+SELECT * FROM C4_RESERVATIONS ORDER BY 1;
+SELECT * FROM C4_PLACES WHERE id_panier = 101;

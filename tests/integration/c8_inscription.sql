@@ -1,0 +1,16 @@
+-- c8_inscription.sql <CREER|RETIRER> - PROPRIETAIRE : pendant le test seulement,
+-- inscrit au registre du jeu d'essai tout groupe cree, dans sa transaction.
+SET SERVEROUTPUT ON VERIFY OFF FEEDBACK OFF
+WHENEVER SQLERROR EXIT FAILURE
+BEGIN
+    IF '&1' = 'CREER' THEN
+        EXECUTE IMMEDIATE 'CREATE TRIGGER C8_INSCRIRE_GROUPE AFTER INSERT ON GROUPE FOR EACH ROW
+            BEGIN INSERT INTO ESSAI_C1C2_GROUPE (id_groupe) VALUES (:NEW.id_groupe); END;';
+    ELSE
+        FOR t IN (SELECT 1 FROM USER_TRIGGERS WHERE trigger_name = 'C8_INSCRIRE_GROUPE') LOOP
+            EXECUTE IMMEDIATE 'DROP TRIGGER C8_INSCRIRE_GROUPE';
+        END LOOP;
+    END IF;
+END;
+/
+EXIT

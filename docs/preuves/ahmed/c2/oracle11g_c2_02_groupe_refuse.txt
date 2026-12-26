@@ -1,0 +1,64 @@
+Service : oracle11g (gvenzl/oracle-xe:11-slim)
+Trace enregistree le : 2026-12-23 11:38:26 +0100 ; heures ci-dessous en UTC
+Contenu : demonstration c2_02_groupe_refuse
+
+
+COMPTE   SERVICE    VERSION                                                                                           
+-------- ---------- -------------------------------------------------------------------------------------             
+COOP     XE         Oracle Database 11g Express Edition Release 11.2.0.2.0 - 64bit Production                         
+
+1 row selected.
+
+10:36:27 COOP> @@&demo..sql
+10:36:27 COOP> -- C2 : 1 place a Angers (possible) et 6 places a Laval (capacite 5)
+10:36:27 COOP> SELECT (SELECT COUNT(*) FROM GROUPE) AS groupes, (SELECT COUNT(*) FROM COMMANDE) AS commandes,
+10:36:27   2         (SELECT COUNT(*) FROM AUDIT_COMMANDE) AS traces FROM DUAL;
+
+   GROUPES  COMMANDES     TRACES                                                                                      
+---------- ---------- ----------                                                                                      
+      2515     369745          0                                                                                      
+
+1 row selected.
+
+10:36:27 COOP> DECLARE
+10:36:27   2    l PKG_COMMANDE_GROUPEE.t_lignes := PKG_COMMANDE_GROUPEE.t_lignes();
+10:36:27   3  BEGIN
+10:36:27   4    l.EXTEND(2);
+10:36:27   5    l(1).id_client_source := 9000000000001; l(1).id_panier := 9000000000002; l(1).nb_places := 1;
+10:36:27   6    l(2).id_client_source := 9000000000001; l(2).id_panier := 9000000000003; l(2).nb_places := 6;
+10:36:27   7    PKG_COMMANDE_GROUPEE.passer_commande(l, :groupe);
+10:36:27   8  END;
+10:36:27   9  /
+DECLARE
+*
+ERROR at line 1:
+ORA-20107: R12 capacite depassee : panier 9000000000003 (site 3), capacite 5, deja confirmees 0, demandees par le
+groupe 6
+ORA-06512: at "COOP.PKG_COMMANDE_GROUPEE", line 206
+ORA-06512: at line 7 
+
+
+10:36:27 COOP> -- Ni groupe, ni commande a Angers, ni trace : memes totaux qu'avant
+10:36:27 COOP> SELECT (SELECT COUNT(*) FROM GROUPE) AS groupes, (SELECT COUNT(*) FROM COMMANDE) AS commandes,
+10:36:27   2         (SELECT COUNT(*) FROM AUDIT_COMMANDE) AS traces FROM DUAL;
+
+   GROUPES  COMMANDES     TRACES                                                                                      
+---------- ---------- ----------                                                                                      
+      2515     369745          0                                                                                      
+
+1 row selected.
+
+10:36:27 COOP> SELECT COUNT(*) AS commandes_du_jeu FROM COMMANDE
+10:36:27   2   WHERE id_panier IN (9000000000002, 9000000000003) AND id_client_source = 9000000000001;
+
+COMMANDES_DU_JEU                                                                                                      
+----------------                                                                                                      
+               0                                                                                                      
+
+1 row selected.
+
+10:36:27 COOP> ROLLBACK;
+
+Rollback complete.
+
+10:36:27 COOP> SET ECHO OFF

@@ -1,0 +1,41 @@
+% Contribution d'Ahmed Moubarak LAHLYAL au rapport : document de RELECTURE.
+% Ce n'est pas le rapport global, que Yasmine assemble. Il réunit les sections et les
+% annexes de docs/rapport/sections/ et l'ADR-02, pour les relire dans leur mise en page.
+%
+% Compiler, depuis docs/rapport/ :   tectonic contribution_ahmed.tex
+\documentclass[11pt,a4paper]{article}
+\ifdefined\Umathchar            % XeLaTeX, LuaLaTeX, Tectonic
+  \usepackage{fontspec}
+\else                           % pdfLaTeX (non essayé)
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\fi
+\usepackage[french]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage[export]{adjustbox}  % max width, max height
+\usepackage{booktabs,tabularx,enumitem}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Fiabilité, sécurité et intégration},pdfauthor={Ahmed Moubarak LAHLYAL}}
+\newcommand{\ADRdansrapport}{}  % l'ADR-02 est inclus depuis sa source, sans copie
+
+\title{Fiabilité, sécurité et intégration}
+\author{Ahmed Moubarak LAHLYAL, membre C, groupe 10}
+\date{Version de travail du 24~décembre~2026, à relire}
+\begin{document}
+\maketitle
+\input{sections/L4_fiabilite}
+\input{sections/L5_securite}
+\input{sections/C8_integration}
+
+\clearpage
+\appendix
+\input{sections/L4_fiabilite_annexes}
+\input{sections/L5_securite_annexes}
+\input{sections/C8_integration_annexes}
+
+\section{ADR-02}
+\label{sec:adr02}
+\input{../adr/ADR-02-commandes-groupees}
+\end{document}

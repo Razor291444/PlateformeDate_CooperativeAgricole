@@ -1,0 +1,28 @@
+# D7 : Neo4j, base de graphes pour la recommandation de paniers.
+# Fichier separe de compose.yaml : docker compose -f compose.neo4j.yaml up -d --wait
+# Sans mot de passe, donc usage local uniquement (ports sur 127.0.0.1).
+name: storage-data-neo4j
+
+services:
+  neo4j:
+    image: neo4j:5.26-community
+    restart: "no"
+    ports:
+      - "127.0.0.1:17474:7474"
+      - "127.0.0.1:17687:7687"
+    environment:
+      NEO4J_AUTH: none
+      NEO4J_server_memory_heap_max__size: 1G
+      NEO4J_server_memory_pagecache_size: 256M
+    volumes:
+      - neo4j-donnees:/data
+    mem_limit: 2g
+    healthcheck:
+      test: ["CMD", "cypher-shell", "RETURN 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 60s
+
+volumes:
+  neo4j-donnees:

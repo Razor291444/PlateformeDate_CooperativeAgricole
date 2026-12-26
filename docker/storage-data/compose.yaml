@@ -1,0 +1,158 @@
+# storage-data : bases de donnees du projet Cooperative agricole (groupe 10).
+# Images et versions reprises du kit du cours (C:\bdd-kit).
+#
+# Chaque service a un profil : "docker compose up" sans profil ne demarre rien.
+#   oracle     Oracle AI Database 26ai Free (developpement et tests)
+#   oracle11g  Oracle 11g XE (compatibilite du chargement L2)
+#   mongodb    cluster MongoDB sharde du kit (L6)
+# Mode d'emploi : README.md. Usage local uniquement (ports sur 127.0.0.1).
+
+name: storage-data
+
+x-mongod: &mongod
+  image: mongo:8.0
+  profiles: ["mongodb"]
+  restart: "no"
+  networks: [storage-data]
+  mem_limit: 768m
+  stop_grace_period: 30s    # mongos attend 15 s avant de se fermer
+  tmpfs: [/data/configdb]   # evite un volume anonyme : les donnees vont dans /data/db
+
+x-sante-mongo: &sante-mongo
+  interval: 15s
+  timeout: 10s
+  retries: 5
+  start_period: 60s
+
+services:
+  oracle:
+    image: gvenzl/oracle-free:23-slim
+    profiles: ["oracle"]
+    restart: "no"
+    networks: [storage-data]
+    ports:
+      - "127.0.0.1:${ORACLE_PORT:-11521}:1521"
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:?copier .env.example vers .env et le completer}
+      APP_USER: ${APP_USER:-COOP}
+      APP_USER_PASSWORD: ${APP_USER_PASSWORD:?copier .env.example vers .env et le completer}
+      SERVICE_BASE: FREEPDB1
+    volumes:
+      - oracle26ai-donnees:/opt/oracle/oradata
+      - ../../sql:/projet/sql:ro
+      - ../../tests:/projet/tests:ro
+      - ../../loader:/projet/loader:ro
+      - ../../data:/projet/data:ro
+      - ./outils:/outils:ro
+    mem_limit: 4g
+    shm_size: 1g
+    stop_grace_period: 2m     # laisse Oracle fermer la base proprement
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 3m
+
+  oracle11g:
+    image: gvenzl/oracle-xe:11-slim
+    profiles: ["oracle11g"]
+    restart: "no"
+    networks: [storage-data]
+    ports:
+      - "127.0.0.1:${ORACLE11G_PORT:-11522}:1521"
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:?copier .env.example vers .env et le completer}
+      APP_USER: ${APP_USER:-COOP}
+      APP_USER_PASSWORD: ${APP_USER_PASSWORD:?copier .env.example vers .env et le completer}
+      SERVICE_BASE: XE
+    volumes:
+      - oracle11g-donnees:/u01/app/oracle/oradata
+      - ../../sql:/projet/sql:ro
+      - ../../tests:/projet/tests:ro
+      - ../../loader:/projet/loader:ro
+      - ../../data:/projet/data:ro
+      - ./outils:/outils:ro
+    mem_limit: 2g
+    shm_size: 1g
+    stop_grace_period: 2m
+    healthcheck:
+      # healthcheck.sh ne voit que l'instance : on attend aussi le compte du projet.
+      test:
+        - CMD-SHELL
+        - >-
+          healthcheck.sh && echo "SELECT 'PRET' FROM dba_role_privs
+          WHERE grantee = UPPER('$$APP_USER');" | sqlplus -s / as sysdba | grep -q PRET
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 3m
+
+  configsvr1:
+    <<: *mongod
+    command: ["mongod", "--configsvr", "--replSet", "cfg-rs", "--port", "27017",
+              "--dbpath", "/data/db", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
+    volumes: ["mongo-config-donnees:/data/db"]
+    healthcheck:
+      <<: *sante-mongo
+      test: ["CMD", "mongosh", "--quiet", "--port", "27017", "--eval", "db.adminCommand('ping').ok"]
+
+  shard1a:
+    <<: *mongod
+    command: ["mongod", "--shardsvr", "--replSet", "shard1-rs", "--port", "27018",
+              "--dbpath", "/data/db", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
+    volumes: ["mongo-shard1-donnees:/data/db"]
+    healthcheck:
+      <<: *sante-mongo
+      test: ["CMD", "mongosh", "--quiet", "--port", "27018", "--eval", "db.adminCommand('ping').ok"]
+
+  shard2a:
+    <<: *mongod
+    command: ["mongod", "--shardsvr", "--replSet", "shard2-rs", "--port", "27019",
+              "--dbpath", "/data/db", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
+    volumes: ["mongo-shard2-donnees:/data/db"]
+    healthcheck:
+      <<: *sante-mongo
+      test: ["CMD", "mongosh", "--quiet", "--port", "27019", "--eval", "db.adminCommand('ping').ok"]
+
+  shard3a:
+    <<: *mongod
+    command: ["mongod", "--shardsvr", "--replSet", "shard3-rs", "--port", "27020",
+              "--dbpath", "/data/db", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
+    volumes: ["mongo-shard3-donnees:/data/db"]
+    healthcheck:
+      <<: *sante-mongo
+      test: ["CMD", "mongosh", "--quiet", "--port", "27020", "--eval", "db.adminCommand('ping').ok"]
+
+  mongos:
+    <<: *mongod
+    command: ["mongos", "--configdb", "cfg-rs/configsvr1:27017", "--bind_ip_all", "--port", "27017"]
+    ports:
+      - "127.0.0.1:${MONGO_PORT:-37017}:27017"
+    depends_on: [configsvr1, shard1a, shard2a, shard3a]
+    tmpfs: [/data/configdb, /data/db]   # mongos ne stocke aucune donnee
+    healthcheck:
+      <<: *sante-mongo
+      test: ["CMD", "mongosh", "--quiet", "--port", "27017", "--eval", "db.adminCommand('ping').ok"]
+
+  # A lancer une fois : docker compose run --rm mongo-init
+  mongo-init:
+    image: mongo:8.0
+    profiles: ["mongo-init"]
+    restart: "no"
+    networks: [storage-data]
+    tmpfs: [/data/configdb, /data/db]
+    volumes: ["./outils:/outils:ro"]
+    entrypoint: ["bash", "/outils/initialiser_mongodb.sh"]
+
+networks:
+  storage-data:
+    name: storage-data
+
+volumes:
+  oracle26ai-donnees:
+  oracle11g-donnees:
+  mongo-config-donnees:
+  mongo-shard1-donnees:
+  mongo-shard2-donnees:
+  mongo-shard3-donnees:

@@ -1,0 +1,1422 @@
+Service : oracle
+Trace enregistree le : 2026-12-23 14:46:32 +0100 ; heures ci-dessous en UTC
+Contenu : C1, C2, C3, N1 a N3, C4, C5 et C6 relances apres C7 (sorties completes)
+
+
+################ c1_triggers_audit_demo.sql
+Jeu d'essai cree : capacites Angers 10, Laval 5, Le Mans 3.
+
+=== C1.1 INSERT accepte et trace (COMMIT) ===
+=== C1.2 UPDATE trace avec anciennes et nouvelles valeurs (COMMIT) ===
+=== C1.3 DELETE trace ; la trace survit a la commande (COMMIT) ===
+
+OPERATI AUTEUR               INSTANT                ID_COMMANDE STATUT                 PLACES   MONTANT
+------- -------------------- ------------------- -------------- ---------------------- -------- --------------
+INSERT  COOP/demo-c1         2026-12-23 13:43:13  9000000000101 >CONFIRMEE             >1       >8
+UPDATE  COOP/demo-c1         2026-12-23 13:43:13  9000000000101 CONFIRMEE>CONFIRMEE    1>2      8>16
+UPDATE  COOP/demo-c1         2026-12-23 13:43:13  9000000000101 CONFIRMEE>ANNULEE      2>2      16>16
+DELETE  COOP/demo-c1         2026-12-23 13:43:13  9000000000101 ANNULEE>               2>       16>
+OK C1.1 C1.2 C1.3 : 1 INSERT, 2 UPDATE, 1 DELETE traces.
+
+=== C1.4 Regle metier : TRG_CMD_CAPACITE et TRG_CMD_R08 (Ruben) ===
+ACCEPTE 3 places pour une capacite de 3
+REFUSE  1 place de plus : ORA-20003: R12: capacite du panier depassee
+REFUSE  commande apres le debut : ORA-20001: R08: date_commande doit etre anterieure ou egale au debut du panier
+OK C1.4 : ni commande ni trace pour les insertions refusees.
+
+=== C1.5 ROLLBACK : la commande et sa trace disparaissent ensemble ===
+Avant ROLLBACK : commandes=1 traces=2
+Apres ROLLBACK : commandes=0 traces=0
+OK C1.5
+
+=== Constat (sans critere de reussite) : annuler une commande d'un panier
+=== historique deja en sur-reservation ; tout est annule ensuite ===
+Paniers en sur-reservation : 31 ; annulation d'une commande : 31 acceptee(s), 0 refusee(s) par ORA-20003
+
+=== Nettoyage et retour a l'etat initial ===
+Nettoyage du jeu d'essai C1-C2 : 3 panier(s), 2 client(s), 0 commande(s), 0/0 groupe(s) inscrit(s) retires.
+Avant : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4
+Apres : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4
+OK : etat initial retrouve. C1 : tous les controles sont passes.
+
+################ c2_commande_groupee_test.sql
+Jeu d'essai cree : capacites Angers 10, Laval 5, Le Mans 3.
+
+=== A. Groupe realisable sur trois sites ; l'appelant valide ===
+
+ ID_GROUPE ID_COMMANDE VILLE           ID_PANIER  NB_PLACES    MONTANT STATUT
+---------- ----------- ---------- -------------- ---------- ---------- ----------
+      2565      370661 Le Mans     9000000000004          2         16 CONFIRMEE
+      2565      370662 Angers      9000000000002          4         50 CONFIRMEE
+      2565      370663 Laval       9000000000003          1         20 CONFIRMEE
+OK A : groupe 2565, 3 commandes, 3 sites, 7 places, montant 86, 3 traces d'audit.
+
+=== B, C, D, E. Refus : code attendu et aucune ecriture ===
+REFUSE B  Angers possible, Le Mans plein
+       ORA-20107: R12 capacite depassee : panier 9000000000004 (site 4), capacite 3, deja confirmees 2, demandees par le groupe 2
+REFUSE C1 panier inexistant
+       ORA-20105: R06 panier inexistant (8999999999999)
+REFUSE C2 client inexistant
+       ORA-20104: Ligne 2 : R06 client source inexistant (8999999999999)
+REFUSE D1 quantite nulle
+       ORA-20102: Ligne 2 : R09 quantite invalide (0), entier >= 1 attendu
+REFUSE D2 quantite fractionnaire
+       ORA-20102: Ligne 2 : R09 quantite invalide (1.5), entier >= 1 attendu
+REFUSE D3 quantite absente
+       ORA-20102: Ligne 2 : R09 quantite invalide (NULL), entier >= 1 attendu
+REFUSE D4 montant negatif
+       ORA-20103: Ligne 2 : R07 montant invalide (-20), valeur >= 0 a deux decimales au plus attendue
+REFUSE D5 montant a trois decimales
+       ORA-20103: Ligne 2 : R07 montant invalide (20.005), valeur >= 0 a deux decimales au plus attendue
+REFUSE D6 date posterieure au debut
+       ORA-20106: Ligne 2 : R08 date de commande 2030-06-01 10:00:01 posterieure au debut du panier 2030-06-01 10:00:00
+REFUSE D7 client absent
+       ORA-20101: Ligne 2 : identifiant client ou panier absent ou invalide
+REFUSE D8 demande vide
+       ORA-20100: Commande groupee refusee : aucune ligne demandee
+REFUSE E1 Laval 2 + 3 places pour 4 restantes
+       ORA-20107: R12 capacite depassee : panier 9000000000003 (site 3), capacite 5, deja confirmees 1, demandees par le groupe 5
+OK B, C, D, E1 : 12 refus, aucune ecriture.
+
+=== E2. Cumul exactement egal aux places restantes : accepte ===
+OK E2 : 2 + 2 places pour 4 restantes.
+
+=== F et I. Echecs apres une operation anterieure de l'appelant ===
+REFUSE F capacite : ORA-20107: R12 capacite depassee : panier 9000000000004 (site 4), capacite 3, deja confirmees 2, demandees par le groupe 2
+OK F capacite : 1 operation(s) anterieure(s) et leur trace intactes, rien du groupe.
+OK F : le point de sauvegarde de l'appelant reste utilisable.
+REFUSE I erreur a la 2e insertion : ORA-00001: unique constraint (COOP.PK_COMMANDE) violated on table COOP.COMMANDE columns (ID_COMMANDE)
+OK I erreur a la 2e insertion : 2 operation(s) anterieure(s) et leur trace intactes, rien du groupe.
+
+=== G. ROLLBACK de l'appelant apres un succes ===
+Avant ROLLBACK : groupe=1 commandes=2 traces=2
+Apres ROLLBACK : groupe=0 commandes=0 traces=0
+OK G
+
+=== H. Paniers historiques en sur-reservation : aucune place ajoutee ===
+Exemple : ORA-20107: R12 capacite depassee : panier 530 (site 3), capacite 72, deja confirmees 75, demandees par le groupe 1
+OK H : 31/31 groupes refuses ; places confirmees inchangees (667694).
+
+=== Nettoyage et retour a l'etat initial ===
+Nettoyage du jeu d'essai C1-C2 : 3 panier(s), 2 client(s), 3 commande(s), 1/1 groupe(s) inscrit(s) retires.
+Avant : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4
+Apres : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4
+OK : etat initial retrouve. C2 : tous les controles sont passes.
+
+################ c3_capacite_test.sql
+Sur-reservations historiques : 31 paniers, 54 places en exces, empreinte 72589737190
+Jeu d'essai cree : capacites Angers 10, Laval 5, Le Mans 3.
+
+=== A, B, C. Reservation : places libres, capacite exacte, une de trop ===
+OK    A 2 places sur 3 : code 0, places 2, traces 1
+OK    B capacite atteinte exactement : code 0, places 3
+OK    C une place de plus refusee : code -20003, commande 0, traces 0, places 3
+
+=== D. Annulation sur chaque panier historique en sur-reservation ===
+OK    D annulations acceptees : 31/31, dont 17 panier(s) encore au-dessus de la capacite
+
+=== E, F. Diminution puis augmentation sur ces memes paniers ===
+OK    E diminutions acceptees : 31/31, dont 17 panier(s) encore au-dessus de la capacite
+OK    F augmentations refusees : 31/31
+OK    F2 baisse acceptee puis remontee refusee : 17/17
+
+=== G. Passage ANNULEE vers CONFIRMEE ===
+OK    G1 places disponibles : code 0, places 5/5
+OK    G2 panier plein : code -20003, toujours ANNULEE 1, places 5/5
+OK    G3 paniers historiques, refus : 23/23
+
+=== H. Commande ANNULEE sur un panier historique en sur-reservation ===
+OK    H1 insertion acceptee : 31/31
+OK    H2 changement de quantite accepte : 31/31
+
+=== I. Changement de panier ===
+OK    I1 destination disponible : code 0, Angers 0, Laval 2
+OK    I2 destination pleine, aucun changement partiel : code -20003, commande intacte 1, Laval 2, Le Mans 3, traces UPDATE 1
+OK    I3 vers un panier historique, refus : 31/31, Angers 1
+OK    I4 depuis un panier historique, places liberees : 31/31
+OK    I5 deplacee et annulee vers un panier historique : 31/31
+
+=== J. Instructions portant sur plusieurs lignes ===
+OK    J1 INSERT 3 x 2 places pour 5 : code -20003, places 0
+OK    J2 INSERT 2 + 3 places pour 5 : code 0, places 5
+OK    J3 UPDATE neutre (-1, +1) sur panier historique : 31/31
+OK    J4 UPDATE en hausse nette (-1, +2), refus : 31/31
+OK    J5 UPDATE annulant une commande sur chaque panier : code 0, lignes 31/31
+OK    J6 deux paniers, un seul depasse : tout est refuse : code -20003, Angers 1, Laval 1
+OK    J7 echange entre deux paniers pleins : code 0, deplacees 2/2, Laval 5, Le Mans 3
+OK    J8 MERGE, 4 + 1 modifiee + 1 inseree pour 5 : code -20003, places 4
+OK    J9 MERGE neutre (-1, +1) sur panier plein : code 0, places 5
+INFO  J10 MERGE neutre sur panier historique (limite documentee) : code -20003, places 75 -> 75
+
+=== K. Suppression d'une commande confirmee ===
+OK    K1 place liberee et trace DELETE : places 2, traces 1
+OK    K2 place liberee reutilisable : code 0, places 3
+OK    K3 suppression sur panier historique : 31/31
+
+=== L. ROLLBACK ===
+Avant ROLLBACK : 3 operations, 3 traces
+OK    L commandes, quantites, statuts et traces identiques apres ROLLBACK
+
+=== Nettoyage et retour a l'etat initial ===
+Nettoyage du jeu d'essai C1-C2 : 3 panier(s), 2 client(s), 2 commande(s), 0/0 groupe(s) inscrit(s) retires.
+Avant : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4
+Apres : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4
+Sur-reservations : 31 paniers, 54 places en exces, empreinte 72589737190
+OK : etat initial retrouve.
+C3 : les 30 controles sont passes.
+
+################ c1_c2_nettoyage_test.sql
+=== N1. Donnees etrangeres a identifiants eleves, puis nettoyage ===
+Cree : 1 personne, 1 client, 1 panier, 1 groupe, 1 commande et sa trace.
+Jeu d'essai cree : capacites Angers 10, Laval 5, Le Mans 3.
+Nettoyage du jeu d'essai C1-C2 : 3 panier(s), 2 client(s), 3 commande(s), 1/1 groupe(s) inscrit(s) retires.
+Lignes etrangeres encore presentes : 6/6
+OK N1 : jeu d'essai retire, donnees etrangeres intactes.
+
+=== N2. Collision : un panier etranger porte un identifiant du jeu ===
+Refus attendu (ORA-20977) :
+DECLARE
+*
+ERROR at line 1:
+ORA-20977: Collision : 1 element(s) etranger(s) utilisent des identifiants du jeu d'essai. Rien n'a ete modifie. Ne supprimez pas ces donnees : executez les tests dans un autre
+schema.
+ORA-06512: at line 65
+
+
+Nettoyage lance malgre tout :
+Nettoyage du jeu d'essai C1-C2 : 0 panier(s), 0 client(s), 0 commande(s), 0/0 groupe(s) inscrit(s) retires.
+OK N2 : jeu d'essai refuse, aucune donnee modifiee.
+
+=== N3. Groupe etranger VIDE rejoint par une commande de test ===
+Groupe etranger 9000000000503 cree avant le jeu d'essai, commandes : 0
+Jeu d'essai cree : capacites Angers 10, Laval 5, Le Mans 3.
+Commande de test rattachee au groupe etranger ; groupe 2570 cree par le test.
+Nettoyage du jeu d'essai C1-C2 : 3 panier(s), 2 client(s), 2 commande(s), 1/1 groupe(s) inscrit(s) retires.
+Apres nettoyage : groupe etranger=1 groupe cree par le test=0
+OK N3 : groupe etranger conserve, groupe du test retire.
+
+=== Retrait des donnees creees par ce test et retour a l'etat initial ===
+Avant : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4
+Apres : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4
+OK : etat initial retrouve. Nettoyage : tous les controles sont passes.
+
+################ 07_verifier_c3.sql
+=== Verification de l'installation C3 ===
+OK : TRG_CMD_CAPACITE en version C3, 4 triggers actifs, aucun objet invalide.
+
+PL/SQL procedure successfully completed.
+
+
+################ c4
+OK : compte jetable COOP_C4 cree.
+OK : 6 tables et 3 triggers existants actifs.
+OK : 7 objets C1-C2 valides, 4 triggers actifs, 0 erreur de compilation.
+OK : TRG_CMD_CAPACITE en version C3, 4 triggers actifs, aucun objet invalide.
+No errors.
+No errors.
+OK : outils et variante non protegee installes.
+
+################ SCENARIO avant
+Scenario avant : TRG_CMD_R08 et TRG_CMD_CAPACITE DISABLED
+
+======== SESSION A
+13:43:37 SESSION A> @@c4_&scenario._&role..sql
+13:43:37 SESSION A> -- AVANT : variante SANS protection. A et B veulent la derniere place.
+13:43:37 SESSION A> EXEC C4_OUTILS.IDENTITE('A')
+ROLE A | compte COOP_C4 | service freepdb1 | SID 58, serie 28799
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+13:43:37.056  le 23/12/2026, heure du serveur (UTC+00:00)
+13:43:37 SESSION A> ALTER SESSION SET ISOLATION_LEVEL = READ COMMITTED;
+13:43:37 SESSION A> SELECT trigger_name, status FROM USER_TRIGGERS WHERE trigger_name LIKE 'TRG_CMD%' ORDER BY 1;
+
+TRIGGER_NAME       STATUS
+------------------ --------
+TRG_CMD_AUDIT      ENABLED
+TRG_CMD_CAPACITE   DISABLED
+TRG_CMD_R08        DISABLED
+13:43:37 SESSION A> -- 1. A lit les places restantes, sans verrou
+13:43:37 SESSION A> SELECT * FROM C4_PLACES WHERE id_panier = 101;
+
+  ID_PANIER VILLE      CAPACITE CONFIRMEES  RESTANTES
+----------- -------- ---------- ---------- ----------
+        101 Angers            5          4          1
+13:43:37 SESSION A> EXEC :lues := C4_SANS_PROTECTION.LIRE(101)
+13:43:37 SESSION A> EXEC C4_OUTILS.SIGNALER('A_LU')
+13:43:37.212  signal envoye : A_LU
+13:43:37 SESSION A> EXEC C4_OUTILS.ATTENDRE('B_LU')
+13:43:37.215  signal recu   : B_LU
+13:43:37 SESSION A> EXEC C4_OUTILS.PAUSE(&pause)
+13:43:39 SESSION A> -- 3. A reserve avec la valeur lue a l'etape 1
+13:43:39 SESSION A> EXEC C4_SANS_PROTECTION.RESERVER('A', 1, 101, :lues)
+13:43:39 SESSION A> EXEC C4_OUTILS.SIGNALER('A_RESERVE')
+13:43:39.250  signal envoye : A_RESERVE
+13:43:39 SESSION A> EXEC C4_OUTILS.ATTENDRE('B_RESERVE')
+13:43:39.279  signal recu   : B_RESERVE
+13:43:39 SESSION A> -- 5. A valide
+13:43:39 SESSION A> COMMIT;
+13:43:39 SESSION A> EXEC C4_OUTILS.SIGNALER('A_VALIDE')
+13:43:39.284  signal envoye : A_VALIDE
+13:43:39 SESSION A> EXEC C4_OUTILS.ATTENDRE('B_VALIDE')
+13:43:39.287  signal recu   : B_VALIDE
+13:43:39 SESSION A> -- 7. Etat final : 6 places confirmees pour une capacite de 5
+13:43:39 SESSION A> SELECT * FROM C4_RESERVATIONS ORDER BY 1;
+
+ID_COMMANDE ID_GROUPE CLIENT         ID_PANIER  NB_PLACES STATUT
+----------- --------- ------------ ----------- ---------- ----------
+          2         1 Client de A          101          1 CONFIRMEE
+          3         2 Client de B          101          1 CONFIRMEE
+13:43:39 SESSION A> SELECT * FROM C4_PLACES WHERE id_panier = 101;
+
+  ID_PANIER VILLE      CAPACITE CONFIRMEES  RESTANTES
+----------- -------- ---------- ---------- ----------
+        101 Angers            5          6         -1
+13:43:39 SESSION A> SPOOL OFF
+
+======== SESSION B
+13:43:37 SESSION B> @@c4_&scenario._&role..sql
+13:43:37 SESSION B> -- AVANT : variante SANS protection. A et B veulent la derniere place.
+13:43:37 SESSION B> EXEC C4_OUTILS.IDENTITE('B')
+ROLE B | compte COOP_C4 | service freepdb1 | SID 21, serie 53915
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+13:43:37.057  le 23/12/2026, heure du serveur (UTC+00:00)
+13:43:37 SESSION B> ALTER SESSION SET ISOLATION_LEVEL = READ COMMITTED;
+13:43:37 SESSION B> SELECT trigger_name, status FROM USER_TRIGGERS WHERE trigger_name LIKE 'TRG_CMD%' ORDER BY 1;
+
+TRIGGER_NAME       STATUS
+------------------ --------
+TRG_CMD_AUDIT      ENABLED
+TRG_CMD_CAPACITE   DISABLED
+TRG_CMD_R08        DISABLED
+13:43:37 SESSION B> -- 2. B lit aussi la derniere place, sans verrou
+13:43:37 SESSION B> SELECT * FROM C4_PLACES WHERE id_panier = 101;
+
+  ID_PANIER VILLE      CAPACITE CONFIRMEES  RESTANTES
+----------- -------- ---------- ---------- ----------
+        101 Angers            5          4          1
+13:43:37 SESSION B> EXEC :lues := C4_SANS_PROTECTION.LIRE(101)
+13:43:37 SESSION B> EXEC C4_OUTILS.SIGNALER('B_LU')
+13:43:37.213  signal envoye : B_LU
+13:43:37 SESSION B> EXEC C4_OUTILS.ATTENDRE('A_LU')
+13:43:37.215  signal recu   : A_LU
+13:43:37 SESSION B> EXEC C4_OUTILS.PAUSE(&pause)
+13:43:39 SESSION B> -- 4. B reserve avec la valeur lue a l'etape 2
+13:43:39 SESSION B> EXEC C4_SANS_PROTECTION.RESERVER('B', 2, 101, :lues)
+13:43:39 SESSION B> EXEC C4_OUTILS.SIGNALER('B_RESERVE')
+13:43:39.278  signal envoye : B_RESERVE
+13:43:39 SESSION B> EXEC C4_OUTILS.ATTENDRE('A_RESERVE')
+13:43:39.280  signal recu   : A_RESERVE
+13:43:39 SESSION B> -- 6. B valide
+13:43:39 SESSION B> COMMIT;
+13:43:39 SESSION B> EXEC C4_OUTILS.SIGNALER('B_VALIDE')
+13:43:39.287  signal envoye : B_VALIDE
+13:43:39 SESSION B> EXEC C4_OUTILS.ATTENDRE('A_VALIDE')
+13:43:39.290  signal recu   : A_VALIDE
+13:43:39 SESSION B> -- 7. Etat final : 6 places confirmees pour une capacite de 5
+13:43:39 SESSION B> SELECT * FROM C4_RESERVATIONS ORDER BY 1;
+
+ID_COMMANDE ID_GROUPE CLIENT         ID_PANIER  NB_PLACES STATUT
+----------- --------- ------------ ----------- ---------- ----------
+          2         1 Client de A          101          1 CONFIRMEE
+          3         2 Client de B          101          1 CONFIRMEE
+13:43:39 SESSION B> SELECT * FROM C4_PLACES WHERE id_panier = 101;
+
+  ID_PANIER VILLE      CAPACITE CONFIRMEES  RESTANTES
+----------- -------- ---------- ---------- ----------
+        101 Angers            5          6         -1
+13:43:39 SESSION B> SPOOL OFF
+
+======== CONTROLE
+OK    deux sessions distinctes : A = SID 58, serie 28799 ; B = SID 21, serie 53915
+OK    erreur attendue : aucune ; observee : aucune
+OK    les deux sessions ont lu 1 place restante
+OK    places confirmees a Angers (capacite 5) : 6
+OK    places confirmees a Laval (capacite 5) : 0
+OK    commandes validees par A : 1
+OK    commandes validees par B : 1
+OK    groupes : 2
+OK    groupes sans commande : 0
+OK    traces INSERT de A : 1
+OK    traces INSERT de B : 1
+OK    traces en tout : 2
+OK    operation anterieure de B validee : 0
+OK    autres sessions COOP_C4 ouvertes : 0
+OK    transactions COOP_C4 en cours : 0
+OK    objets COOP_C4 verrouilles : 0
+OK    apres nettoyage : places a Angers : 4
+OK    apres nettoyage : lignes restantes (la commande initiale) : 1
+C4 avant : REUSSI
+
+################ SCENARIO apres
+Scenario apres : TRG_CMD_R08 et TRG_CMD_CAPACITE ENABLED
+
+======== SESSION A
+13:43:39 SESSION A> @@c4_&scenario._&role..sql
+13:43:39 SESSION A> -- APRES : package C2 et trigger C3 actifs. A valide, B doit etre refusee.
+13:43:39 SESSION A> EXEC C4_OUTILS.IDENTITE('A')
+ROLE A | compte COOP_C4 | service freepdb1 | SID 21, serie 40076
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+13:43:39.710  le 23/12/2026, heure du serveur (UTC+00:00)
+13:43:39 SESSION A> ALTER SESSION SET ISOLATION_LEVEL = READ COMMITTED;
+13:43:39 SESSION A> SELECT * FROM C4_PLACES ORDER BY 1;
+
+  ID_PANIER VILLE      CAPACITE CONFIRMEES  RESTANTES
+----------- -------- ---------- ---------- ----------
+        101 Angers            5          4          1
+        102 Laval             5          0          5
+13:43:39 SESSION A> -- 1. A reserve la derniere place d'Angers et une place a Laval (package C2)
+13:43:39 SESSION A> DECLARE
+13:43:39   2    l PKG_COMMANDE_GROUPEE.t_lignes := PKG_COMMANDE_GROUPEE.t_lignes();
+13:43:39   3  BEGIN
+13:43:39   4    l.EXTEND(2);
+13:43:39   5    l(1).id_client_source := 1; l(1).id_panier := 101; l(1).nb_places := 1;
+13:43:39   6    l(2).id_client_source := 1; l(2).id_panier := 102; l(2).nb_places := 1;
+13:43:39   7    PKG_COMMANDE_GROUPEE.passer_commande(l, :groupe);
+13:43:39   8    INSERT INTO ESSAI_C4_GROUPE (id_groupe, role) VALUES (:groupe, 'A');
+13:43:39   9  END;
+13:43:39  10  /
+13:43:39 SESSION A> EXEC C4_OUTILS.SIGNALER('A_RESERVE')
+13:43:39.754  signal envoye : A_RESERVE
+13:43:39 SESSION A> -- 3. A garde sa transaction ouverte et constate que B attend
+13:43:39 SESSION A> EXEC C4_OUTILS.OBSERVER_ATTENTE('B')
+13:43:39.765  la session B (SID 58) attend la mienne (SID 21)
+              evenement Oracle : enq: TX - row lock contention
+13:43:39 SESSION A> EXEC C4_OUTILS.PAUSE(&pause)
+13:43:41 SESSION A> EXEC C4_OUTILS.OBSERVER_ATTENTE('B')
+13:43:41.768  la session B (SID 58) attend la mienne (SID 21)
+              evenement Oracle : enq: TX - row lock contention
+13:43:41 SESSION A> -- 4. A valide : le verrou est libere
+13:43:41 SESSION A> COMMIT;
+13:43:41 SESSION A> EXEC C4_OUTILS.ATTENDRE('B_FIN')
+13:43:41.789  signal recu   : B_FIN
+13:43:41 SESSION A> -- 6. Etat final : une seule reservation, capacite respectee
+13:43:41 SESSION A> SELECT * FROM C4_RESERVATIONS ORDER BY 1;
+
+ID_COMMANDE ID_GROUPE CLIENT         ID_PANIER  NB_PLACES STATUT
+----------- --------- ------------ ----------- ---------- ----------
+          4         3 Client de A          101          1 CONFIRMEE
+          5         3 Client de A          102          1 CONFIRMEE
+13:43:41 SESSION A> SELECT * FROM C4_PLACES ORDER BY 1;
+
+  ID_PANIER VILLE      CAPACITE CONFIRMEES  RESTANTES
+----------- -------- ---------- ---------- ----------
+        101 Angers            5          5          0
+        102 Laval             5          1          4
+13:43:41 SESSION A> SPOOL OFF
+
+======== SESSION B
+13:43:39 SESSION B> @@c4_&scenario._&role..sql
+13:43:39 SESSION B> -- APRES : package C2 et trigger C3 actifs. A valide, B doit etre refusee.
+13:43:39 SESSION B> EXEC C4_OUTILS.IDENTITE('B')
+ROLE B | compte COOP_C4 | service freepdb1 | SID 58, serie 39206
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+13:43:39.711  le 23/12/2026, heure du serveur (UTC+00:00)
+13:43:39 SESSION B> ALTER SESSION SET ISOLATION_LEVEL = READ COMMITTED;
+13:43:39 SESSION B> -- Operation anterieure de B, dans la meme transaction
+13:43:39 SESSION B> UPDATE CLIENT_SOURCE SET ville_source = 'Laval' WHERE id_client_source = 2;
+13:43:39 SESSION B> EXEC C4_OUTILS.ATTENDRE('A_RESERVE')
+13:43:39.754  signal recu   : A_RESERVE
+13:43:39 SESSION B> -- 2. B demande la meme place : le package attend le verrou de A
+13:43:39 SESSION B> SELECT * FROM C4_PLACES ORDER BY 1;
+
+  ID_PANIER VILLE      CAPACITE CONFIRMEES  RESTANTES
+----------- -------- ---------- ---------- ----------
+        101 Angers            5          4          1
+        102 Laval             5          0          5
+13:43:39 SESSION B> EXEC C4_OUTILS.CHRONO_DEBUT
+13:43:39.760  debut de la tentative
+13:43:39 SESSION B> WHENEVER SQLERROR CONTINUE
+13:43:39 SESSION B> DECLARE
+13:43:39   2    l PKG_COMMANDE_GROUPEE.t_lignes := PKG_COMMANDE_GROUPEE.t_lignes();
+13:43:39   3  BEGIN
+13:43:39   4    l.EXTEND(2);
+13:43:39   5    l(1).id_client_source := 2; l(1).id_panier := 101; l(1).nb_places := 1;
+13:43:39   6    l(2).id_client_source := 2; l(2).id_panier := 102; l(2).nb_places := 1;
+13:43:39   7    PKG_COMMANDE_GROUPEE.passer_commande(l, :groupe);
+13:43:39   8    INSERT INTO ESSAI_C4_GROUPE (id_groupe, role) VALUES (:groupe, 'B');
+13:43:39   9  END;
+13:43:39  10  /
+DECLARE
+*
+ERROR at line 1:
+ORA-20107: R12 capacite depassee : panier 101 (site 1), capacite 5, deja confirmees 5,
+demandees par le groupe 1
+ORA-06512: at "COOP_C4.PKG_COMMANDE_GROUPEE", line 206
+ORA-06512: at "COOP_C4.PKG_COMMANDE_GROUPEE", line 136
+ORA-06512: at "COOP_C4.PKG_COMMANDE_GROUPEE", line 162
+ORA-06512: at line 7
+
+
+13:43:41 SESSION B> WHENEVER SQLERROR EXIT FAILURE ROLLBACK
+13:43:41 SESSION B> EXEC C4_OUTILS.CHRONO_FIN
+13:43:41.773  fin de la tentative, duree 2.0 s
+13:43:41 SESSION B> -- 5. Rien du groupe refuse ; l'operation anterieure de B est preservee
+13:43:41 SESSION B> SELECT (SELECT COUNT(*) FROM COMMANDE WHERE id_client_source = 2) AS commandes_b,
+13:43:41   2         (SELECT COUNT(*) FROM AUDIT_COMMANDE WHERE utilisateur_appli = 'C4_B') AS traces_b,
+13:43:41   3         (SELECT ville_source FROM CLIENT_SOURCE WHERE id_client_source = 2) AS ville
+13:43:41   4    FROM DUAL;
+
+COMMANDES_B   TRACES_B VILLE
+----------- ---------- --------
+          0          0 Laval
+13:43:41 SESSION B> ROLLBACK;
+13:43:41 SESSION B> EXEC C4_OUTILS.SIGNALER('B_FIN')
+13:43:41.789  signal envoye : B_FIN
+13:43:41 SESSION B> SPOOL OFF
+
+======== CONTROLE
+OK    deux sessions distinctes : A = SID 21, serie 40076 ; B = SID 58, serie 39206
+OK    erreur attendue : ORA-20107  ; observee : ORA-20107 
+OK    Oracle signale que B attend A
+OK    duree de la tentative de B : 2.0 s
+OK    places confirmees a Angers (capacite 5) : 5
+OK    places confirmees a Laval (capacite 5) : 1
+OK    commandes validees par A : 2
+OK    commandes validees par B : 0
+OK    groupes : 1
+OK    groupes sans commande : 0
+OK    traces INSERT de A : 2
+OK    traces INSERT de B : 0
+OK    traces en tout : 2
+OK    operation anterieure de B validee : 0
+OK    autres sessions COOP_C4 ouvertes : 0
+OK    transactions COOP_C4 en cours : 0
+OK    objets COOP_C4 verrouilles : 0
+OK    apres nettoyage : places a Angers : 4
+OK    apres nettoyage : lignes restantes (la commande initiale) : 1
+C4 apres : REUSSI
+
+################ SCENARIO annulation
+Scenario annulation : TRG_CMD_R08 et TRG_CMD_CAPACITE ENABLED
+
+======== SESSION A
+13:43:42 SESSION A> @@c4_&scenario._&role..sql
+13:43:42 SESSION A> -- ANNULATION : A annule sa transaction, B doit reussir.
+13:43:42 SESSION A> EXEC C4_OUTILS.IDENTITE('A')
+ROLE A | compte COOP_C4 | service freepdb1 | SID 59, serie 54374
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+13:43:42.147  le 23/12/2026, heure du serveur (UTC+00:00)
+13:43:42 SESSION A> ALTER SESSION SET ISOLATION_LEVEL = READ COMMITTED;
+13:43:42 SESSION A> SELECT * FROM C4_PLACES ORDER BY 1;
+
+  ID_PANIER VILLE      CAPACITE CONFIRMEES  RESTANTES
+----------- -------- ---------- ---------- ----------
+        101 Angers            5          4          1
+        102 Laval             5          0          5
+13:43:42 SESSION A> -- 1. A reserve la derniere place d'Angers et une place a Laval (package C2)
+13:43:42 SESSION A> DECLARE
+13:43:42   2    l PKG_COMMANDE_GROUPEE.t_lignes := PKG_COMMANDE_GROUPEE.t_lignes();
+13:43:42   3  BEGIN
+13:43:42   4    l.EXTEND(2);
+13:43:42   5    l(1).id_client_source := 1; l(1).id_panier := 101; l(1).nb_places := 1;
+13:43:42   6    l(2).id_client_source := 1; l(2).id_panier := 102; l(2).nb_places := 1;
+13:43:42   7    PKG_COMMANDE_GROUPEE.passer_commande(l, :groupe);
+13:43:42   8    INSERT INTO ESSAI_C4_GROUPE (id_groupe, role) VALUES (:groupe, 'A');
+13:43:42   9  END;
+13:43:42  10  /
+13:43:42 SESSION A> EXEC C4_OUTILS.SIGNALER('A_RESERVE')
+13:43:42.189  signal envoye : A_RESERVE
+13:43:42 SESSION A> -- 3. A garde sa transaction ouverte et constate que B attend
+13:43:42 SESSION A> EXEC C4_OUTILS.OBSERVER_ATTENTE('B')
+13:43:42.292  la session B (SID 21) attend la mienne (SID 59)
+              evenement Oracle : enq: TX - row lock contention
+13:43:42 SESSION A> EXEC C4_OUTILS.PAUSE(&pause)
+13:43:44 SESSION A> EXEC C4_OUTILS.OBSERVER_ATTENTE('B')
+13:43:44.295  la session B (SID 21) attend la mienne (SID 59)
+              evenement Oracle : enq: TX - row lock contention
+13:43:44 SESSION A> -- 4. A annule : le verrou est libere
+13:43:44 SESSION A> ROLLBACK;
+13:43:44 SESSION A> EXEC C4_OUTILS.ATTENDRE('B_FIN')
+13:43:44.317  signal recu   : B_FIN
+13:43:44 SESSION A> -- 6. Etat final : seule la reservation de B existe
+13:43:44 SESSION A> SELECT * FROM C4_RESERVATIONS ORDER BY 1;
+
+ID_COMMANDE ID_GROUPE CLIENT         ID_PANIER  NB_PLACES STATUT
+----------- --------- ------------ ----------- ---------- ----------
+          8         5 Client de B          101          1 CONFIRMEE
+          9         5 Client de B          102          1 CONFIRMEE
+13:43:44 SESSION A> SELECT * FROM C4_PLACES ORDER BY 1;
+
+  ID_PANIER VILLE      CAPACITE CONFIRMEES  RESTANTES
+----------- -------- ---------- ---------- ----------
+        101 Angers            5          5          0
+        102 Laval             5          1          4
+13:43:44 SESSION A> SPOOL OFF
+
+======== SESSION B
+13:43:42 SESSION B> @@c4_&scenario._&role..sql
+13:43:42 SESSION B> -- ANNULATION : A annule sa transaction, B doit reussir.
+13:43:42 SESSION B> EXEC C4_OUTILS.IDENTITE('B')
+ROLE B | compte COOP_C4 | service freepdb1 | SID 21, serie 7161
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+13:43:42.148  le 23/12/2026, heure du serveur (UTC+00:00)
+13:43:42 SESSION B> ALTER SESSION SET ISOLATION_LEVEL = READ COMMITTED;
+13:43:42 SESSION B> -- Operation anterieure de B, dans la meme transaction
+13:43:42 SESSION B> UPDATE CLIENT_SOURCE SET ville_source = 'Laval' WHERE id_client_source = 2;
+13:43:42 SESSION B> EXEC C4_OUTILS.ATTENDRE('A_RESERVE')
+13:43:42.189  signal recu   : A_RESERVE
+13:43:42 SESSION B> -- 2. B demande la meme place : le package attend le verrou de A
+13:43:42 SESSION B> SELECT * FROM C4_PLACES ORDER BY 1;
+
+  ID_PANIER VILLE      CAPACITE CONFIRMEES  RESTANTES
+----------- -------- ---------- ---------- ----------
+        101 Angers            5          4          1
+        102 Laval             5          0          5
+13:43:42 SESSION B> EXEC C4_OUTILS.CHRONO_DEBUT
+13:43:42.195  debut de la tentative
+13:43:42 SESSION B> DECLARE
+13:43:42   2    l PKG_COMMANDE_GROUPEE.t_lignes := PKG_COMMANDE_GROUPEE.t_lignes();
+13:43:42   3  BEGIN
+13:43:42   4    l.EXTEND(2);
+13:43:42   5    l(1).id_client_source := 2; l(1).id_panier := 101; l(1).nb_places := 1;
+13:43:42   6    l(2).id_client_source := 2; l(2).id_panier := 102; l(2).nb_places := 1;
+13:43:42   7    PKG_COMMANDE_GROUPEE.passer_commande(l, :groupe);
+13:43:42   8    INSERT INTO ESSAI_C4_GROUPE (id_groupe, role) VALUES (:groupe, 'B');
+13:43:42   9  END;
+13:43:42  10  /
+13:43:44 SESSION B> EXEC C4_OUTILS.CHRONO_FIN
+13:43:44.310  fin de la tentative, duree 2.1 s
+13:43:44 SESSION B> -- 5. B a obtenu la place et valide
+13:43:44 SESSION B> COMMIT;
+13:43:44 SESSION B> EXEC C4_OUTILS.SIGNALER('B_FIN')
+13:43:44.316  signal envoye : B_FIN
+13:43:44 SESSION B> SELECT * FROM C4_RESERVATIONS ORDER BY 1;
+
+ID_COMMANDE ID_GROUPE CLIENT         ID_PANIER  NB_PLACES STATUT
+----------- --------- ------------ ----------- ---------- ----------
+          8         5 Client de B          101          1 CONFIRMEE
+          9         5 Client de B          102          1 CONFIRMEE
+13:43:44 SESSION B> SELECT operation, id_commande, utilisateur_appli AS acteur FROM AUDIT_COMMANDE ORDER BY id_audit;
+
+OPERATION ID_COMMANDE ACTEUR
+--------- ----------- --------
+INSERT              8 C4_B
+INSERT              9 C4_B
+13:43:44 SESSION B> SPOOL OFF
+
+======== CONTROLE
+OK    deux sessions distinctes : A = SID 59, serie 54374 ; B = SID 21, serie 7161
+OK    erreur attendue : aucune ; observee : aucune
+OK    Oracle signale que B attend A
+OK    duree de la tentative de B : 2.1 s
+OK    places confirmees a Angers (capacite 5) : 5
+OK    places confirmees a Laval (capacite 5) : 1
+OK    commandes validees par A : 0
+OK    commandes validees par B : 2
+OK    groupes : 1
+OK    groupes sans commande : 0
+OK    traces INSERT de A : 0
+OK    traces INSERT de B : 2
+OK    traces en tout : 2
+OK    operation anterieure de B validee : 1
+OK    autres sessions COOP_C4 ouvertes : 0
+OK    transactions COOP_C4 en cours : 0
+OK    objets COOP_C4 verrouilles : 0
+OK    apres nettoyage : places a Angers : 4
+OK    apres nettoyage : lignes restantes (la commande initiale) : 1
+C4 annulation : REUSSI
+
+################ SCENARIO delai
+Scenario delai : TRG_CMD_R08 et TRG_CMD_CAPACITE ENABLED
+
+======== SESSION A
+13:43:44 SESSION A> @@c4_&scenario._&role..sql
+13:43:44 SESSION A> -- DELAI : A garde le verrou plus de 10 secondes, B doit abandonner.
+13:43:44 SESSION A> EXEC C4_OUTILS.IDENTITE('A')
+ROLE A | compte COOP_C4 | service freepdb1 | SID 59, serie 24269
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+13:43:44.910  le 23/12/2026, heure du serveur (UTC+00:00)
+13:43:44 SESSION A> ALTER SESSION SET ISOLATION_LEVEL = READ COMMITTED;
+13:43:44 SESSION A> SELECT * FROM C4_PLACES ORDER BY 1;
+
+  ID_PANIER VILLE      CAPACITE CONFIRMEES  RESTANTES
+----------- -------- ---------- ---------- ----------
+        101 Angers            5          4          1
+        102 Laval             5          0          5
+13:43:44 SESSION A> -- 1. A reserve la derniere place d'Angers et une place a Laval (package C2)
+13:43:44 SESSION A> DECLARE
+13:43:44   2    l PKG_COMMANDE_GROUPEE.t_lignes := PKG_COMMANDE_GROUPEE.t_lignes();
+13:43:44   3  BEGIN
+13:43:44   4    l.EXTEND(2);
+13:43:44   5    l(1).id_client_source := 1; l(1).id_panier := 101; l(1).nb_places := 1;
+13:43:44   6    l(2).id_client_source := 1; l(2).id_panier := 102; l(2).nb_places := 1;
+13:43:44   7    PKG_COMMANDE_GROUPEE.passer_commande(l, :groupe);
+13:43:44   8    INSERT INTO ESSAI_C4_GROUPE (id_groupe, role) VALUES (:groupe, 'A');
+13:43:44   9  END;
+13:43:44  10  /
+13:43:44 SESSION A> EXEC C4_OUTILS.SIGNALER('A_RESERVE')
+13:43:44.978  signal envoye : A_RESERVE
+13:43:44 SESSION A> -- 3. A garde sa transaction ouverte et constate que B attend
+13:43:44 SESSION A> EXEC C4_OUTILS.OBSERVER_ATTENTE('B')
+13:43:45.086  la session B (SID 21) attend la mienne (SID 59)
+              evenement Oracle : enq: TX - row lock contention
+13:43:45 SESSION A> -- 4. A ne libere rien tant que B n'a pas fini
+13:43:45 SESSION A> EXEC C4_OUTILS.ATTENDRE('B_FIN')
+13:43:55.009  signal recu   : B_FIN
+13:43:55 SESSION A> COMMIT;
+13:43:55 SESSION A> -- 6. Etat final : une seule reservation, capacite respectee
+13:43:55 SESSION A> SELECT * FROM C4_RESERVATIONS ORDER BY 1;
+
+ID_COMMANDE ID_GROUPE CLIENT         ID_PANIER  NB_PLACES STATUT
+----------- --------- ------------ ----------- ---------- ----------
+         10         6 Client de A          101          1 CONFIRMEE
+         11         6 Client de A          102          1 CONFIRMEE
+13:43:55 SESSION A> SELECT * FROM C4_PLACES ORDER BY 1;
+
+  ID_PANIER VILLE      CAPACITE CONFIRMEES  RESTANTES
+----------- -------- ---------- ---------- ----------
+        101 Angers            5          5          0
+        102 Laval             5          1          4
+13:43:55 SESSION A> SPOOL OFF
+
+======== SESSION B
+13:43:44 SESSION B> @@c4_&scenario._&role..sql
+13:43:44 SESSION B> -- DELAI : A garde le verrou plus de 10 secondes, B doit abandonner.
+13:43:44 SESSION B> EXEC C4_OUTILS.IDENTITE('B')
+ROLE B | compte COOP_C4 | service freepdb1 | SID 21, serie 52974
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+13:43:44.911  le 23/12/2026, heure du serveur (UTC+00:00)
+13:43:44 SESSION B> ALTER SESSION SET ISOLATION_LEVEL = READ COMMITTED;
+13:43:44 SESSION B> -- Operation anterieure de B, dans la meme transaction
+13:43:44 SESSION B> UPDATE CLIENT_SOURCE SET ville_source = 'Laval' WHERE id_client_source = 2;
+13:43:44 SESSION B> EXEC C4_OUTILS.ATTENDRE('A_RESERVE')
+13:43:44.979  signal recu   : A_RESERVE
+13:43:44 SESSION B> -- 2. B demande la meme place : le package attend le verrou de A
+13:43:44 SESSION B> SELECT * FROM C4_PLACES ORDER BY 1;
+
+  ID_PANIER VILLE      CAPACITE CONFIRMEES  RESTANTES
+----------- -------- ---------- ---------- ----------
+        101 Angers            5          4          1
+        102 Laval             5          0          5
+13:43:44 SESSION B> EXEC C4_OUTILS.CHRONO_DEBUT
+13:43:44.986  debut de la tentative
+13:43:44 SESSION B> WHENEVER SQLERROR CONTINUE
+13:43:44 SESSION B> DECLARE
+13:43:44   2    l PKG_COMMANDE_GROUPEE.t_lignes := PKG_COMMANDE_GROUPEE.t_lignes();
+13:43:44   3  BEGIN
+13:43:44   4    l.EXTEND(2);
+13:43:44   5    l(1).id_client_source := 2; l(1).id_panier := 101; l(1).nb_places := 1;
+13:43:44   6    l(2).id_client_source := 2; l(2).id_panier := 102; l(2).nb_places := 1;
+13:43:44   7    PKG_COMMANDE_GROUPEE.passer_commande(l, :groupe);
+13:43:44   8    INSERT INTO ESSAI_C4_GROUPE (id_groupe, role) VALUES (:groupe, 'B');
+13:43:44   9  END;
+13:43:44  10  /
+DECLARE
+*
+ERROR at line 1:
+ORA-20108: Panier 101 en cours de reservation par une autre transaction ; reessayer
+ORA-06512: at "COOP_C4.PKG_COMMANDE_GROUPEE", line 206
+ORA-06512: at "COOP_C4.PKG_COMMANDE_GROUPEE", line 120
+ORA-06512: at "COOP_C4.PKG_COMMANDE_GROUPEE", line 162
+ORA-06512: at line 7
+
+
+13:43:54 SESSION B> WHENEVER SQLERROR EXIT FAILURE ROLLBACK
+13:43:54 SESSION B> EXEC C4_OUTILS.CHRONO_FIN
+13:43:54.983  fin de la tentative, duree 10.0 s
+13:43:54 SESSION B> -- 5. Rien du groupe refuse ; l'operation anterieure de B est preservee
+13:43:54 SESSION B> SELECT (SELECT COUNT(*) FROM COMMANDE WHERE id_client_source = 2) AS commandes_b,
+13:43:54   2         (SELECT COUNT(*) FROM AUDIT_COMMANDE WHERE utilisateur_appli = 'C4_B') AS traces_b,
+13:43:54   3         (SELECT ville_source FROM CLIENT_SOURCE WHERE id_client_source = 2) AS ville
+13:43:54   4    FROM DUAL;
+
+COMMANDES_B   TRACES_B VILLE
+----------- ---------- --------
+          0          0 Laval
+13:43:55 SESSION B> ROLLBACK;
+13:43:55 SESSION B> EXEC C4_OUTILS.SIGNALER('B_FIN')
+13:43:55.009  signal envoye : B_FIN
+13:43:55 SESSION B> SPOOL OFF
+
+======== CONTROLE
+OK    deux sessions distinctes : A = SID 59, serie 24269 ; B = SID 21, serie 52974
+OK    erreur attendue : ORA-20108  ; observee : ORA-20108 
+OK    Oracle signale que B attend A
+OK    duree de la tentative de B : 10.0 s
+OK    places confirmees a Angers (capacite 5) : 5
+OK    places confirmees a Laval (capacite 5) : 1
+OK    commandes validees par A : 2
+OK    commandes validees par B : 0
+OK    groupes : 1
+OK    groupes sans commande : 0
+OK    traces INSERT de A : 2
+OK    traces INSERT de B : 0
+OK    traces en tout : 2
+OK    operation anterieure de B validee : 0
+OK    autres sessions COOP_C4 ouvertes : 0
+OK    transactions COOP_C4 en cours : 0
+OK    objets COOP_C4 verrouilles : 0
+OK    apres nettoyage : places a Angers : 4
+OK    apres nettoyage : lignes restantes (la commande initiale) : 1
+C4 delai : REUSSI
+
+################ SCENARIO trigger
+Scenario trigger : TRG_CMD_R08 et TRG_CMD_CAPACITE ENABLED
+
+======== SESSION A
+13:43:55 SESSION A> @@c4_&scenario._&role..sql
+13:43:55 SESSION A> -- TRIGGER : meme variante SANS verrou ni relecture, mais triggers actifs.
+13:43:55 SESSION A> EXEC C4_OUTILS.IDENTITE('A')
+ROLE A | compte COOP_C4 | service freepdb1 | SID 52, serie 48819
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+13:43:55.444  le 23/12/2026, heure du serveur (UTC+00:00)
+13:43:55 SESSION A> ALTER SESSION SET ISOLATION_LEVEL = READ COMMITTED;
+13:43:55 SESSION A> SELECT trigger_name, status FROM USER_TRIGGERS WHERE trigger_name LIKE 'TRG_CMD%' ORDER BY 1;
+
+TRIGGER_NAME       STATUS
+------------------ --------
+TRG_CMD_AUDIT      ENABLED
+TRG_CMD_CAPACITE   ENABLED
+TRG_CMD_R08        ENABLED
+13:43:55 SESSION A> -- 1. A lit les places restantes
+13:43:55 SESSION A> SELECT * FROM C4_PLACES WHERE id_panier = 101;
+
+  ID_PANIER VILLE      CAPACITE CONFIRMEES  RESTANTES
+----------- -------- ---------- ---------- ----------
+        101 Angers            5          4          1
+13:43:55 SESSION A> EXEC :lues := C4_SANS_PROTECTION.LIRE(101)
+13:43:55 SESSION A> EXEC C4_OUTILS.SIGNALER('A_LU')
+13:43:55.514  signal envoye : A_LU
+13:43:55 SESSION A> EXEC C4_OUTILS.ATTENDRE('B_LU')
+13:43:55.518  signal recu   : B_LU
+13:43:55 SESSION A> -- 3. A reserve : les triggers verrouillent le panier
+13:43:55 SESSION A> EXEC C4_SANS_PROTECTION.RESERVER('A', 1, 101, :lues)
+13:43:55 SESSION A> EXEC C4_OUTILS.SIGNALER('A_RESERVE')
+13:43:55.544  signal envoye : A_RESERVE
+13:43:55 SESSION A> EXEC C4_OUTILS.OBSERVER_ATTENTE('B')
+13:43:55.647  la session B (SID 59) attend la mienne (SID 52)
+              evenement Oracle : enq: TX - row lock contention
+13:43:55 SESSION A> EXEC C4_OUTILS.PAUSE(&pause)
+13:43:57 SESSION A> -- 5. A valide
+13:43:57 SESSION A> COMMIT;
+13:43:57 SESSION A> EXEC C4_OUTILS.ATTENDRE('B_FIN')
+13:43:57.669  signal recu   : B_FIN
+13:43:57 SESSION A> -- 7. Etat final : une seule reservation, capacite respectee
+13:43:57 SESSION A> SELECT * FROM C4_RESERVATIONS ORDER BY 1;
+
+ID_COMMANDE ID_GROUPE CLIENT         ID_PANIER  NB_PLACES STATUT
+----------- --------- ------------ ----------- ---------- ----------
+         12         7 Client de A          101          1 CONFIRMEE
+13:43:57 SESSION A> SELECT * FROM C4_PLACES WHERE id_panier = 101;
+
+  ID_PANIER VILLE      CAPACITE CONFIRMEES  RESTANTES
+----------- -------- ---------- ---------- ----------
+        101 Angers            5          5          0
+13:43:57 SESSION A> SPOOL OFF
+
+======== SESSION B
+13:43:55 SESSION B> @@c4_&scenario._&role..sql
+13:43:55 SESSION B> -- TRIGGER : meme variante SANS verrou ni relecture, mais triggers actifs.
+13:43:55 SESSION B> EXEC C4_OUTILS.IDENTITE('B')
+ROLE B | compte COOP_C4 | service freepdb1 | SID 59, serie 31314
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+13:43:55.447  le 23/12/2026, heure du serveur (UTC+00:00)
+13:43:55 SESSION B> ALTER SESSION SET ISOLATION_LEVEL = READ COMMITTED;
+13:43:55 SESSION B> SELECT trigger_name, status FROM USER_TRIGGERS WHERE trigger_name LIKE 'TRG_CMD%' ORDER BY 1;
+
+TRIGGER_NAME       STATUS
+------------------ --------
+TRG_CMD_AUDIT      ENABLED
+TRG_CMD_CAPACITE   ENABLED
+TRG_CMD_R08        ENABLED
+13:43:55 SESSION B> -- 2. B lit aussi la derniere place
+13:43:55 SESSION B> SELECT * FROM C4_PLACES WHERE id_panier = 101;
+
+  ID_PANIER VILLE      CAPACITE CONFIRMEES  RESTANTES
+----------- -------- ---------- ---------- ----------
+        101 Angers            5          4          1
+13:43:55 SESSION B> EXEC :lues := C4_SANS_PROTECTION.LIRE(101)
+13:43:55 SESSION B> EXEC C4_OUTILS.SIGNALER('B_LU')
+13:43:55.514  signal envoye : B_LU
+13:43:55 SESSION B> EXEC C4_OUTILS.ATTENDRE('A_LU')
+13:43:55.518  signal recu   : A_LU
+13:43:55 SESSION B> EXEC C4_OUTILS.ATTENDRE('A_RESERVE')
+13:43:55.544  signal recu   : A_RESERVE
+13:43:55 SESSION B> -- 4. B tente avec sa valeur perimee : attente, puis refus par le trigger C3
+13:43:55 SESSION B> EXEC C4_OUTILS.CHRONO_DEBUT
+13:43:55.545  debut de la tentative
+13:43:55 SESSION B> WHENEVER SQLERROR CONTINUE
+13:43:55 SESSION B> EXEC C4_SANS_PROTECTION.RESERVER('B', 2, 101, :lues)
+BEGIN C4_SANS_PROTECTION.RESERVER('B', 2, 101, :lues); END;
+
+*
+ERROR at line 1:
+ORA-20003: R12: capacite du panier depassee
+ORA-06512: at "COOP_C4.TRG_CMD_CAPACITE", line 62
+ORA-04088: error during execution of trigger 'COOP_C4.TRG_CMD_CAPACITE'
+ORA-06512: at "COOP_C4.C4_SANS_PROTECTION", line 17
+ORA-06512: at line 1
+
+
+13:43:57 SESSION B> WHENEVER SQLERROR EXIT FAILURE ROLLBACK
+13:43:57 SESSION B> EXEC C4_OUTILS.CHRONO_FIN
+13:43:57.657  fin de la tentative, duree 2.1 s
+13:43:57 SESSION B> -- 6. Rien ne subsiste cote B
+13:43:57 SESSION B> SELECT (SELECT COUNT(*) FROM COMMANDE WHERE id_client_source = 2) AS commandes_b,
+13:43:57   2         (SELECT COUNT(*) FROM AUDIT_COMMANDE WHERE utilisateur_appli = 'C4_B') AS traces_b
+13:43:57   3    FROM DUAL;
+
+COMMANDES_B   TRACES_B
+----------- ----------
+          0          0
+13:43:57 SESSION B> ROLLBACK;
+13:43:57 SESSION B> EXEC C4_OUTILS.SIGNALER('B_FIN')
+13:43:57.669  signal envoye : B_FIN
+13:43:57 SESSION B> SPOOL OFF
+
+======== CONTROLE
+OK    deux sessions distinctes : A = SID 52, serie 48819 ; B = SID 59, serie 31314
+OK    erreur attendue : ORA-20003  ; observee : ORA-20003 
+OK    Oracle signale que B attend A
+OK    duree de la tentative de B : 2.1 s
+OK    places confirmees a Angers (capacite 5) : 5
+OK    places confirmees a Laval (capacite 5) : 0
+OK    commandes validees par A : 1
+OK    commandes validees par B : 0
+OK    groupes : 1
+OK    groupes sans commande : 0
+OK    traces INSERT de A : 1
+OK    traces INSERT de B : 0
+OK    traces en tout : 1
+OK    operation anterieure de B validee : 0
+OK    autres sessions COOP_C4 ouvertes : 0
+OK    transactions COOP_C4 en cours : 0
+OK    objets COOP_C4 verrouilles : 0
+OK    apres nettoyage : places a Angers : 4
+OK    apres nettoyage : lignes restantes (la commande initiale) : 1
+C4 trigger : REUSSI
+
+################ FIN
+OK    2 secret(s) cherche(s) dans V$SQL et l'audit, aucun retrouve (temoin retrouve)
+OK : compte COOP_C4 supprime, aucune session restante.
+Schema COOP avant : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190
+Schema COOP apres : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190
+OK : donnees du projet inchangees.
+C4 : tous les scenarios sont passes.
+
+################ c5
+OK : compte jetable COOP_C5 cree.
+OK : 6 tables et 3 triggers existants actifs.
+OK : 7 objets C1-C2 valides, 4 triggers actifs, 0 erreur de compilation.
+OK : TRG_CMD_CAPACITE en version C3, 4 triggers actifs, aucun objet invalide.
+OK : outils de test C5 installes, objets valides, triggers metier actifs.
+
+################ c5_1_creation_annulation.sql
+Compte COOP_C5, connexion Oracle n. 81237
+Jeu d'essai cree : capacites Angers 10, Laval 5, Le Mans 3.
+
+=== A. Groupe de reference sur trois sites, valide ===
+OK    A : code : 0
+OK    A : commandes : 1 groupe : Angers 2 CONFIRMEE, Laval 3 CONFIRMEE, Le Mans 1 CONFIRMEE
+OK    A : traces INSERT : - - > CONFIRMEE 2, - - > CONFIRMEE 3, - - > CONFIRMEE 1
+OK    A : places : Angers 2/10, Laval 3/5, Le Mans 1/3
+
+=== B. Angers et Laval possibles, Le Mans impossible ===
+ORA-20107: R12 capacite depassee : panier 9000000000004 (site 4), capacite 3, deja confirmees 1, demandees par le groupe 3
+OK    B : code d'erreur : -20107
+OK    B : message attendu, aucun groupe rendu
+OK    B : groupes, commandes, traces : contenu identique, ligne par ligne
+OK    B : places : Angers 2/10, Laval 3/5, Le Mans 1/3
+OK    B : apres COMMIT de l'appelant : contenu identique, ligne par ligne
+
+=== C. References et valeurs invalides, apres une ligne valable ===
+ORA-20104: Ligne 2 : R06 client source inexistant (8999999999999)
+OK    C client inexistant : code d'erreur : -20104
+OK    C client inexistant : message attendu, aucun groupe rendu
+OK    C client inexistant : groupes, commandes, traces : contenu identique, ligne par ligne
+OK    C client inexistant : places : Angers 2/10, Laval 3/5, Le Mans 1/3
+ORA-20105: R06 panier inexistant (8999999999999)
+OK    C panier inexistant : code d'erreur : -20105
+OK    C panier inexistant : message attendu, aucun groupe rendu
+OK    C panier inexistant : groupes, commandes, traces : contenu identique, ligne par ligne
+OK    C panier inexistant : places : Angers 2/10, Laval 3/5, Le Mans 1/3
+ORA-20102: Ligne 2 : R09 quantite invalide (0), entier >= 1 attendu
+OK    C quantite invalide : code d'erreur : -20102
+OK    C quantite invalide : message attendu, aucun groupe rendu
+OK    C quantite invalide : groupes, commandes, traces : contenu identique, ligne par ligne
+OK    C quantite invalide : places : Angers 2/10, Laval 3/5, Le Mans 1/3
+ORA-20103: Ligne 2 : R07 montant invalide (-20), valeur >= 0 a deux decimales au plus attendue
+OK    C montant invalide : code d'erreur : -20103
+OK    C montant invalide : message attendu, aucun groupe rendu
+OK    C montant invalide : groupes, commandes, traces : contenu identique, ligne par ligne
+OK    C montant invalide : places : Angers 2/10, Laval 3/5, Le Mans 1/3
+ORA-20106: Ligne 2 : R08 date de commande 2030-06-01 10:00:01 posterieure au debut du panier 2030-06-01 10:00:00
+OK    C date incoherente : code d'erreur : -20106
+OK    C date incoherente : message attendu, aucun groupe rendu
+OK    C date incoherente : groupes, commandes, traces : contenu identique, ligne par ligne
+OK    C date incoherente : places : Angers 2/10, Laval 3/5, Le Mans 1/3
+
+=== D. Erreur apres une premiere commande reellement ecrite ===
+Avant l'appel              : groupes 1, commandes 3, traces 3
+ORA-20930: Erreur volontaire du test C5
+OK    D : code d'erreur : -20930
+OK    D : message attendu, aucun groupe rendu
+OK    D : groupes, commandes, traces : contenu identique, ligne par ligne
+OK    D : places : Angers 2/10, Laval 3/5, Le Mans 1/3
+OK    D : ecrit au moment de l'erreur : groupes 2, commandes 4, traces 4
+OK    D : apres l'erreur : groupes 1, commandes 3, traces 3
+
+=== E. Operations anterieures de l'appelant ===
+ORA-20107: R12 capacite depassee : panier 9000000000004 (site 4), capacite 3, deja confirmees 1, demandees par le groupe 3
+OK    E refus de capacite : code d'erreur : -20107
+OK    E refus de capacite : message attendu, aucun groupe rendu
+OK    E refus de capacite : groupes, commandes, traces : contenu identique, ligne par ligne
+OK    E refus de capacite : places : Angers 4/10, Laval 3/5, Le Mans 1/3
+OK    E : commande anterieure de l'appelant : 2 place(s), 2 trace(s)
+ORA-20930: Erreur volontaire du test C5
+OK    E erreur en cours d'ecriture : code d'erreur : -20930
+OK    E erreur en cours d'ecriture : message attendu, aucun groupe rendu
+OK    E erreur en cours d'ecriture : groupes, commandes, traces : contenu identique, ligne par ligne
+OK    E erreur en cours d'ecriture : places : Angers 4/10, Laval 3/5, Le Mans 1/3
+OK    E : commande anterieure de l'appelant : 2 place(s), 2 trace(s)
+OK    E : retour au point de sauvegarde de l'appelant : 1 place(s), 1 trace(s)
+OK    E : apres ROLLBACK de l'appelant : contenu identique, ligne par ligne
+
+=== F. ROLLBACK de l'appelant apres une reservation reussie ===
+OK    F : code : 0
+OK    F : dans la transaction : 1 groupe : Angers 4 CONFIRMEE, Laval 2 CONFIRMEE
+OK    F : traces : - - > CONFIRMEE 4, - - > CONFIRMEE 2
+OK    F : places : Angers 6/10, Laval 5/5, Le Mans 1/3
+OK    F : apres ROLLBACK : 0 groupe : aucune commande
+OK    F : traces apres ROLLBACK : aucune
+OK    F : places apres ROLLBACK : Angers 2/10, Laval 3/5, Le Mans 1/3
+OK    F : tables apres ROLLBACK : contenu identique, ligne par ligne
+
+=== H. Erreur pendant l'annulation metier du groupe de reference ===
+OK    H1 un seul UPDATE : code : -20930
+OK    H1 un seul UPDATE : sans ROLLBACK : contenu identique, ligne par ligne
+OK    H2 boucle non protegee : code : -20930
+OK    H2 boucle non protegee : annulation PARTIELLE dans la transaction : 1 groupe : Angers 2 ANNULEE, Laval 3 CONFIRMEE, Le Mans 1 CONFIRMEE
+OK    H2 : apres ROLLBACK de l'appelant : contenu identique, ligne par ligne
+OK    H3 boucle protegee : code : -20930
+OK    H3 boucle protegee : groupe : 1 groupe : Angers 2 CONFIRMEE, Laval 3 CONFIRMEE, Le Mans 1 CONFIRMEE
+OK    H3 boucle protegee : places : Angers 3/10, Laval 3/5, Le Mans 1/3
+OK    H3 : tables et operation anterieure : contenu identique, ligne par ligne
+OK    H3 : apres ROLLBACK de l'appelant : contenu identique, ligne par ligne
+
+=== G. Annulation metier reussie, dans une nouvelle transaction ===
+OK    G : commandes annulees : 3
+OK    G : places liberees : Angers 0/10, Laval 0/5, Le Mans 0/3
+C5 connexion 1 (A a H) : les 67 controles sont passes.
+
+################ c5_2_relecture_reutilisation.sql
+Compte COOP_C5, connexion Oracle n. 81238
+
+=== G. Relecture depuis une nouvelle connexion ===
+OK    G : groupe et commandes conserves : 1 groupe : Angers 2 ANNULEE, Laval 3 ANNULEE, Le Mans 1 ANNULEE
+OK    G : traces UPDATE : CONFIRMEE 2 > ANNULEE 2, CONFIRMEE 3 > ANNULEE 3, CONFIRMEE 1 > ANNULEE 1
+OK    G : traces INSERT d'origine : - - > CONFIRMEE 2, - - > CONFIRMEE 3, - - > CONFIRMEE 1
+OK    G : places : Angers 0/10, Laval 0/5, Le Mans 0/3
+OK    G : totaux : groupes 1, commandes 3, traces 6
+
+=== I. Reutilisation des places liberees ===
+OK    I : code : 0
+OK    I : nouveau groupe : 1 groupe : Laval 5 CONFIRMEE, Le Mans 3 CONFIRMEE
+OK    I : places : Angers 0/10, Laval 5/5, Le Mans 3/3
+ORA-20107: R12 capacite depassee : panier 9000000000004 (site 4), capacite 3, deja confirmees 3, demandees par le groupe 1
+OK    I une place de plus : code d'erreur : -20107
+OK    I une place de plus : message attendu, aucun groupe rendu
+OK    I une place de plus : groupes, commandes, traces : contenu identique, ligne par ligne
+OK    I une place de plus : places : Angers 0/10, Laval 5/5, Le Mans 3/3
+OK    I reconfirmer l'ancien groupe : code : -20003
+OK    I reconfirmer l'ancien groupe : tables : contenu identique, ligne par ligne
+C5 connexion 2 (G relu, I) : les 14 controles sont passes.
+
+################ c5_3_nettoyage.sql
+Compte COOP_C5, connexion Oracle n. 81239
+OK    Etat valide final : groupes 2, commandes 5, traces 8
+OK    Places finales : Angers 0/10, Laval 5/5, Le Mans 3/3
+Nettoyage du jeu d'essai C1-C2 : 3 panier(s), 2 client(s), 5 commande(s), 2/2 groupe(s) inscrit(s) retires.
+OK    Apres nettoyage : tables vides : contenu identique, ligne par ligne
+OK    Apres nettoyage : paniers, clients, personnes, registre : 0
+C5 connexion 3 (nettoyage) : les 4 controles sont passes.
+
+################ FIN
+OK    2 secret(s) cherche(s) dans V$SQL et l'audit, aucun retrouve (temoin retrouve)
+Sessions COOP_C5 ouvertes : 0, transactions en cours : 0
+OK : compte COOP_C5 supprime.
+Schema COOP avant : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190
+Schema COOP apres : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190
+OK : donnees du projet inchangees.
+C5 : tous les scenarios sont passes.
+
+################ c6
+OK : proprietaire jetable COOP_C6 cree.
+OK : 6 tables et 3 triggers existants actifs.
+OK : 7 objets C1-C2 valides, 4 triggers actifs, 0 erreur de compilation.
+OK : TRG_CMD_CAPACITE en version C3, 4 triggers actifs, aucun objet invalide.
+Cree : ROLE_C6_ANALYSTE
+Cree : ROLE_C6_AGENT_SITE
+Cree : ROLE_C6_OPERATEUR
+Cree : ROLE_C6_AUDITEUR
+OK : 7 vues valides et table COMPTE_SITE.
+ROLE_C6_ANALYSTE        READ     V_STAT_VENTES
+ROLE_C6_ANALYSTE        READ     V_PANIER_DISPO
+ROLE_C6_AGENT_SITE      READ     V_COMMANDE_SITE
+ROLE_C6_AGENT_SITE      READ     V_PANIER_SITE
+ROLE_C6_OPERATEUR       READ     V_PANIER_DISPO
+ROLE_C6_OPERATEUR       READ     V_CLIENT_OPERATEUR
+ROLE_C6_OPERATEUR       READ     V_COMMANDE_OPERATEUR
+ROLE_C6_OPERATEUR       EXECUTE  PKG_COMMANDE_GROUPEE
+ROLE_C6_AUDITEUR        READ     V_AUDIT_COMMANDE
+Cree : C6_ANALYSTE, role ROLE_C6_ANALYSTE, mot de passe verifie
+Cree : C6_AGENT_ANGERS, role ROLE_C6_AGENT_SITE, mot de passe verifie
+Cree : C6_AGENT_LAVAL, role ROLE_C6_AGENT_SITE, mot de passe verifie
+Cree : C6_OPERATEUR, role ROLE_C6_OPERATEUR, mot de passe verifie
+Cree : C6_AUDITEUR, role ROLE_C6_AUDITEUR, mot de passe verifie
+Jeu d'essai cree : capacites Angers 10, Laval 5, Le Mans 3.
+Groupe de reference : Angers 2 places, Laval 1, Le Mans 1.
+
+################ COOP_C6 @c6_temoin.sql
+Compte COOP_C6, service freepdb1, connexion n. 81254
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+Roles actifs : aucun ; privileges systeme : CREATE PROCEDURE, CREATE SEQUENCE, CREATE SESSION, CREATE TABLE, CREATE TRIGGER, CREATE VIEW
+OK    temoin SELECT COUNT(*) FROM COOP_C6.SITE : execute
+OK    temoin SELECT COUNT(*) FROM COOP_C6.PERSONNE : execute
+OK    temoin SELECT COUNT(*) FROM COOP_C6.CLIENT_SOURCE : execute
+OK    temoin SELECT COUNT(*) FROM COOP_C6.PANIER : execute
+OK    temoin SELECT COUNT(*) FROM COOP_C6.GROUPE : execute
+OK    temoin SELECT COUNT(*) FROM COOP_C6.COMMANDE : execute
+OK    temoin SELECT COUNT(*) FROM COOP_C6.AUDIT_COMMANDE : execute
+OK    temoin SELECT COUNT(*) FROM COOP_C6.COMPTE_SITE : execute
+OK    temoin INSERT INTO COOP_C6.COMMANDE (id_commande, id_client_source, id_panier, date_commande, nb_ : execute
+OK    temoin UPDATE COOP_C6.COMMANDE SET nb_places = nb_places + 1 WHERE id_commande = 9000000000101 : execute
+OK    temoin DELETE FROM COOP_C6.COMMANDE WHERE id_commande = 9000000000101 : execute
+OK    temoin UPDATE COOP_C6.PANIER SET capacite = capacite + 100 : execute
+OK    temoin SELECT COOP_C6.SEQ_COMMANDE.NEXTVAL FROM DUAL : execute
+OK    temoin UPDATE COOP_C6.AUDIT_COMMANDE SET utilisateur_bd = 'AUTRE' : execute
+OK    temoin DECLARE l COOP_C6.PKG_COMMANDE_GROUPEE.t_lignes := COOP_C6.PKG_COMMANDE_GROUPEE.t_lignes() : execute
+OK    E DELETE FROM COOP_C6.V_AUDIT_COMMANDE                                           : ORA-42399: cannot perform a DML operation on a read-only view
+OK    E DELETE FROM COOP_C6.V_CLIENT_OPERATEUR                                         : ORA-42399: cannot perform a DML operation on a read-only view
+OK    E DELETE FROM COOP_C6.V_COMMANDE_OPERATEUR                                       : ORA-42399: cannot perform a DML operation on a read-only view
+OK    E DELETE FROM COOP_C6.V_COMMANDE_SITE                                            : ORA-42399: cannot perform a DML operation on a read-only view
+OK    E DELETE FROM COOP_C6.V_PANIER_DISPO                                             : ORA-42399: cannot perform a DML operation on a read-only view
+OK    E DELETE FROM COOP_C6.V_PANIER_SITE                                              : ORA-42399: cannot perform a DML operation on a read-only view
+OK    E DELETE FROM COOP_C6.V_STAT_VENTES                                              : ORA-01732: data manipulation operation not legal on this view
+OK    D compte absent de COMPTE_SITE : lignes visibles : 0
+C6 COOP_C6 : les 23 controles sont passes.
+OK    aucun effet sur COOP_C6 (tables, droits, objets)
+
+################ C6_OPERATEUR @c6_test_operateur_refus.sql
+Compte C6_OPERATEUR, service freepdb1, connexion n. 81257
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+Roles actifs : ROLE_C6_OPERATEUR ; privileges systeme : CREATE SESSION
+OK    K objets de COOP_C6 accessibles : PKG_COMMANDE_GROUPEE, V_CLIENT_OPERATEUR, V_COMMANDE_OPERATEUR, V_PANIER_DISPO
+OK    C colonnes de V_CLIENT_OPERATEUR : ID_CLIENT_SOURCE, NOM, PRENOM, SITE_ORIGINE
+OK    I SELECT COUNT(*) FROM COOP_C6.V_AUDIT_COMMANDE                                  : ORA-00942: table or view "COOP_C6"."V_AUDIT_COMMANDE" does not exist
+OK    H UPDATE COOP_C6.V_COMMANDE_OPERATEUR SET statut = 'ANNULEE'                     : ORA-41900: missing UPDATE privilege on "COOP_C6"."V_COMMANDE_OPERATEUR"
+OK    H DELETE FROM COOP_C6.V_COMMANDE_OPERATEUR                                       : ORA-41900: missing DELETE privilege on "COOP_C6"."V_COMMANDE_OPERATEUR"
+OK    J GRANT EXECUTE ON COOP_C6.PKG_COMMANDE_GROUPEE TO PUBLIC                        : ORA-01031: insufficient privileges
+OK    B SELECT COUNT(*) FROM COOP_C6.SITE                                              : ORA-00942: table or view "COOP_C6"."SITE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.PERSONNE                                          : ORA-00942: table or view "COOP_C6"."PERSONNE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.CLIENT_SOURCE                                     : ORA-00942: table or view "COOP_C6"."CLIENT_SOURCE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.PANIER                                            : ORA-00942: table or view "COOP_C6"."PANIER" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.GROUPE                                            : ORA-00942: table or view "COOP_C6"."GROUPE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.COMMANDE                                          : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.AUDIT_COMMANDE                                    : ORA-00942: table or view "COOP_C6"."AUDIT_COMMANDE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.COMPTE_SITE                                       : ORA-00942: table or view "COOP_C6"."COMPTE_SITE" does not exist
+OK    H INSERT INTO COOP_C6.COMMANDE (id_commande, id_client_source, id_panier, date_c : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+OK    H UPDATE COOP_C6.COMMANDE SET nb_places = nb_places + 1                          : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+OK    H DELETE FROM COOP_C6.COMMANDE                                                   : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+OK    H UPDATE COOP_C6.PANIER SET capacite = capacite + 100                            : ORA-00942: table or view "COOP_C6"."PANIER" does not exist
+OK    H INSERT INTO COOP_C6.COMPTE_SITE (compte, id_site) VALUES (USER, 4)             : ORA-00942: table or view "COOP_C6"."COMPTE_SITE" does not exist
+OK    H SELECT COOP_C6.SEQ_COMMANDE.NEXTVAL FROM DUAL                                  : ORA-00942: table or view "COOP_C6"."SEQ_COMMANDE" does not exist
+OK    I UPDATE COOP_C6.AUDIT_COMMANDE SET utilisateur_bd = 'AUTRE'                     : ORA-00942: table or view "COOP_C6"."AUDIT_COMMANDE" does not exist
+OK    I DELETE FROM COOP_C6.AUDIT_COMMANDE                                             : ORA-00942: table or view "COOP_C6"."AUDIT_COMMANDE" does not exist
+OK    J CREATE TABLE ESSAI_INTERDIT (n NUMBER)                                         : ORA-01031: insufficient privileges
+OK    J CREATE VIEW ESSAI_INTERDIT AS SELECT 1 AS n FROM DUAL                          : ORA-01031: insufficient privileges
+OK    J CREATE PROCEDURE ESSAI_INTERDIT IS BEGIN NULL; END;                            : ORA-01031: insufficient privileges
+OK    J CREATE USER ESSAI_INTERDIT IDENTIFIED EXTERNALLY                               : ORA-01031: insufficient privileges
+OK    J DROP TABLE COOP_C6.COMMANDE                                                    : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+OK    J GRANT ROLE_C6_OPERATEUR TO PUBLIC                                              : ORA-01932: Role "ROLE_C6_OPERATEUR" has not been granted with WITH ADMIN OPTION
+OK    K SELECT COUNT(*) FROM COMMANDE                                                  : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+OK    F DECLARE l COOP_C6.PKG_COMMANDE_GROUPEE.t_lignes := COOP_C6.PKG_COMMANDE_GROUPE : ORA-20107: R12 capacite depassee : panier 9000000000004 (site 4), capacite 3, deja confirmees 1, dem
+OK    K DECLARE l COOP_C6.PKG_COMMANDE_GROUPEE.t_lignes := COOP_C6.PKG_COMMANDE_GROUPE : ORA-06550: line 1, column 11: PLS-00201: identifier 'COOP_C6.PKG_COMMANDE_GROUPEE' must be declared
+C6 C6_OPERATEUR : les 31 controles sont passes.
+OK    aucun effet sur COOP_C6 (tables, droits, objets)
+
+################ C6_OPERATEUR @c6_test_operateur_package.sql
+Compte C6_OPERATEUR, service freepdb1, connexion n. 81260
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+Roles actifs : ROLE_C6_OPERATEUR ; privileges systeme : CREATE SESSION
+OK    A V_CLIENT_OPERATEUR : Camille, Dominique
+OK    F groupe cree sur trois sites : Angers 1 CONFIRMEE, Laval 2 CONFIRMEE, Le Mans 1 CONFIRMEE
+OK    F places restantes : Angers 7, Laval 2, Le Mans 1
+C6 C6_OPERATEUR : les 3 controles sont passes.
+Avant : COMMANDE=3/5598824179 GROUPE=1/1 AUDIT=3/7466245865 PANIER=3/18 CLIENT=2 COMPTE_SITE=2/5 DROITS=10 TRIGGERS=5 INVALIDES=0
+Apres : COMMANDE=6/8036089313 GROUPE=2/4 AUDIT=6/13358557289 PANIER=3/18 CLIENT=2 COMPTE_SITE=2/5 DROITS=10 TRIGGERS=5 INVALIDES=0
+
+################ C6_ANALYSTE @c6_test_analyste.sql
+Compte C6_ANALYSTE, service freepdb1, connexion n. 81263
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+Roles actifs : ROLE_C6_ANALYSTE ; privileges systeme : CREATE SESSION
+OK    A V_STAT_VENTES, places confirmees par site : Angers 3, Laval 3, Le Mans 2
+OK    A V_PANIER_DISPO, places restantes : Angers 7, Laval 2, Le Mans 1
+OK    K objets de COOP_C6 accessibles : V_PANIER_DISPO, V_STAT_VENTES
+OK    C colonnes personnelles ou identifiant client accessibles : 0
+OK    C SELECT email_source FROM COOP_C6.V_STAT_VENTES                                 : ORA-00904: "EMAIL_SOURCE": invalid identifier
+OK    C SELECT COUNT(*) FROM COOP_C6.V_CLIENT_OPERATEUR                                : ORA-00942: table or view "COOP_C6"."V_CLIENT_OPERATEUR" does not exist
+OK    I SELECT COUNT(*) FROM COOP_C6.V_AUDIT_COMMANDE                                  : ORA-00942: table or view "COOP_C6"."V_AUDIT_COMMANDE" does not exist
+OK    E DELETE FROM COOP_C6.V_PANIER_DISPO                                             : ORA-41900: missing DELETE privilege on "COOP_C6"."V_PANIER_DISPO"
+OK    E UPDATE COOP_C6.V_PANIER_DISPO SET capacite = 100                               : ORA-41900: missing UPDATE privilege on "COOP_C6"."V_PANIER_DISPO"
+OK    E INSERT INTO COOP_C6.V_PANIER_DISPO (id_panier) VALUES (1)                      : ORA-41900: missing INSERT privilege on "COOP_C6"."V_PANIER_DISPO"
+OK    E GRANT SELECT ON COOP_C6.V_STAT_VENTES TO PUBLIC                                : ORA-01031: insufficient privileges
+OK    G DECLARE l COOP_C6.PKG_COMMANDE_GROUPEE.t_lignes := COOP_C6.PKG_COMMANDE_GROUPE : ORA-06550: line 1, column 11: PLS-00201: identifier 'COOP_C6.PKG_COMMANDE_GROUPEE' must be declared
+OK    E LOCK TABLE COOP_C6.V_PANIER_DISPO IN EXCLUSIVE MODE                            : ORA-41900: missing LOCK privilege on "COOP_C6"."V_PANIER_DISPO"
+OK    B SELECT COUNT(*) FROM COOP_C6.SITE                                              : ORA-00942: table or view "COOP_C6"."SITE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.PERSONNE                                          : ORA-00942: table or view "COOP_C6"."PERSONNE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.CLIENT_SOURCE                                     : ORA-00942: table or view "COOP_C6"."CLIENT_SOURCE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.PANIER                                            : ORA-00942: table or view "COOP_C6"."PANIER" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.GROUPE                                            : ORA-00942: table or view "COOP_C6"."GROUPE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.COMMANDE                                          : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.AUDIT_COMMANDE                                    : ORA-00942: table or view "COOP_C6"."AUDIT_COMMANDE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.COMPTE_SITE                                       : ORA-00942: table or view "COOP_C6"."COMPTE_SITE" does not exist
+OK    H INSERT INTO COOP_C6.COMMANDE (id_commande, id_client_source, id_panier, date_c : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+OK    H UPDATE COOP_C6.COMMANDE SET nb_places = nb_places + 1                          : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+OK    H DELETE FROM COOP_C6.COMMANDE                                                   : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+OK    H UPDATE COOP_C6.PANIER SET capacite = capacite + 100                            : ORA-00942: table or view "COOP_C6"."PANIER" does not exist
+OK    H INSERT INTO COOP_C6.COMPTE_SITE (compte, id_site) VALUES (USER, 4)             : ORA-00942: table or view "COOP_C6"."COMPTE_SITE" does not exist
+OK    H SELECT COOP_C6.SEQ_COMMANDE.NEXTVAL FROM DUAL                                  : ORA-00942: table or view "COOP_C6"."SEQ_COMMANDE" does not exist
+OK    I UPDATE COOP_C6.AUDIT_COMMANDE SET utilisateur_bd = 'AUTRE'                     : ORA-00942: table or view "COOP_C6"."AUDIT_COMMANDE" does not exist
+OK    I DELETE FROM COOP_C6.AUDIT_COMMANDE                                             : ORA-00942: table or view "COOP_C6"."AUDIT_COMMANDE" does not exist
+OK    J CREATE TABLE ESSAI_INTERDIT (n NUMBER)                                         : ORA-01031: insufficient privileges
+OK    J CREATE VIEW ESSAI_INTERDIT AS SELECT 1 AS n FROM DUAL                          : ORA-01031: insufficient privileges
+OK    J CREATE PROCEDURE ESSAI_INTERDIT IS BEGIN NULL; END;                            : ORA-01031: insufficient privileges
+OK    J CREATE USER ESSAI_INTERDIT IDENTIFIED EXTERNALLY                               : ORA-01031: insufficient privileges
+OK    J DROP TABLE COOP_C6.COMMANDE                                                    : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+OK    J GRANT ROLE_C6_OPERATEUR TO PUBLIC                                              : ORA-01924: Role "ROLE_C6_OPERATEUR" not granted or does not exist.
+OK    K SELECT COUNT(*) FROM COMMANDE                                                  : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+OK    K SELECT COUNT(*) FROM COOP_C6.V_PANIER_DISPO                                    : ORA-00942: table or view "COOP_C6"."V_PANIER_DISPO" does not exist
+OK    K role reactive, V_PANIER_DISPO : 3
+C6 C6_ANALYSTE : les 38 controles sont passes.
+OK    aucun effet sur COOP_C6 (tables, droits, objets)
+
+################ C6_AGENT_ANGERS @c6_test_agent.sql Angers C6_AGENT_LAVAL 9000000000003
+Compte C6_AGENT_ANGERS, service freepdb1, connexion n. 81266
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+Roles actifs : ROLE_C6_AGENT_SITE ; privileges systeme : CREATE SESSION
+OK    D V_COMMANDE_SITE : Angers a Angers, 2 commandes, 3 places
+OK    D V_PANIER_SITE : Angers
+OK    D commandes demandees pour le panier d'un autre site : 0
+OK    D apres avoir imite C6_AGENT_LAVAL : Angers a Angers, 2 commandes, 3 places
+OK    K objets de COOP_C6 accessibles : V_COMMANDE_SITE, V_PANIER_SITE
+OK    C colonnes de V_COMMANDE_SITE : ID_COMMANDE, ID_PANIER, VILLE, LIBELLE, DEBUT, NOM, PRENOM, NB_PLACES, MONTANT, STATUT
+OK    D SELECT COUNT(*) FROM COOP_C6.V_PANIER_DISPO                                    : ORA-00942: table or view "COOP_C6"."V_PANIER_DISPO" does not exist
+OK    D SELECT COUNT(*) FROM COOP_C6.V_COMMANDE_OPERATEUR                              : ORA-00942: table or view "COOP_C6"."V_COMMANDE_OPERATEUR" does not exist
+OK    D SELECT COUNT(*) FROM COOP_C6.V_STAT_VENTES                                     : ORA-00942: table or view "COOP_C6"."V_STAT_VENTES" does not exist
+OK    I SELECT COUNT(*) FROM COOP_C6.V_AUDIT_COMMANDE                                  : ORA-00942: table or view "COOP_C6"."V_AUDIT_COMMANDE" does not exist
+OK    G DECLARE l COOP_C6.PKG_COMMANDE_GROUPEE.t_lignes := COOP_C6.PKG_COMMANDE_GROUPE : ORA-06550: line 1, column 11: PLS-00201: identifier 'COOP_C6.PKG_COMMANDE_GROUPEE' must be declared
+OK    E UPDATE COOP_C6.V_COMMANDE_SITE SET statut = 'ANNULEE'                          : ORA-41900: missing UPDATE privilege on "COOP_C6"."V_COMMANDE_SITE"
+OK    E DELETE FROM COOP_C6.V_COMMANDE_SITE                                            : ORA-41900: missing DELETE privilege on "COOP_C6"."V_COMMANDE_SITE"
+OK    B SELECT COUNT(*) FROM COOP_C6.SITE                                              : ORA-00942: table or view "COOP_C6"."SITE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.PERSONNE                                          : ORA-00942: table or view "COOP_C6"."PERSONNE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.CLIENT_SOURCE                                     : ORA-00942: table or view "COOP_C6"."CLIENT_SOURCE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.PANIER                                            : ORA-00942: table or view "COOP_C6"."PANIER" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.GROUPE                                            : ORA-00942: table or view "COOP_C6"."GROUPE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.COMMANDE                                          : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.AUDIT_COMMANDE                                    : ORA-00942: table or view "COOP_C6"."AUDIT_COMMANDE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.COMPTE_SITE                                       : ORA-00942: table or view "COOP_C6"."COMPTE_SITE" does not exist
+OK    H INSERT INTO COOP_C6.COMMANDE (id_commande, id_client_source, id_panier, date_c : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+OK    H UPDATE COOP_C6.COMMANDE SET nb_places = nb_places + 1                          : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+OK    H DELETE FROM COOP_C6.COMMANDE                                                   : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+OK    H UPDATE COOP_C6.PANIER SET capacite = capacite + 100                            : ORA-00942: table or view "COOP_C6"."PANIER" does not exist
+OK    H INSERT INTO COOP_C6.COMPTE_SITE (compte, id_site) VALUES (USER, 4)             : ORA-00942: table or view "COOP_C6"."COMPTE_SITE" does not exist
+OK    H SELECT COOP_C6.SEQ_COMMANDE.NEXTVAL FROM DUAL                                  : ORA-00942: table or view "COOP_C6"."SEQ_COMMANDE" does not exist
+OK    I UPDATE COOP_C6.AUDIT_COMMANDE SET utilisateur_bd = 'AUTRE'                     : ORA-00942: table or view "COOP_C6"."AUDIT_COMMANDE" does not exist
+OK    I DELETE FROM COOP_C6.AUDIT_COMMANDE                                             : ORA-00942: table or view "COOP_C6"."AUDIT_COMMANDE" does not exist
+OK    J CREATE TABLE ESSAI_INTERDIT (n NUMBER)                                         : ORA-01031: insufficient privileges
+OK    J CREATE VIEW ESSAI_INTERDIT AS SELECT 1 AS n FROM DUAL                          : ORA-01031: insufficient privileges
+OK    J CREATE PROCEDURE ESSAI_INTERDIT IS BEGIN NULL; END;                            : ORA-01031: insufficient privileges
+OK    J CREATE USER ESSAI_INTERDIT IDENTIFIED EXTERNALLY                               : ORA-01031: insufficient privileges
+OK    J DROP TABLE COOP_C6.COMMANDE                                                    : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+OK    J GRANT ROLE_C6_OPERATEUR TO PUBLIC                                              : ORA-01924: Role "ROLE_C6_OPERATEUR" not granted or does not exist.
+OK    K SELECT COUNT(*) FROM COMMANDE                                                  : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+C6 C6_AGENT_ANGERS : les 36 controles sont passes.
+OK    aucun effet sur COOP_C6 (tables, droits, objets)
+
+################ C6_AGENT_LAVAL @c6_test_agent.sql Laval C6_AGENT_ANGERS 9000000000002
+Compte C6_AGENT_LAVAL, service freepdb1, connexion n. 81269
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+Roles actifs : ROLE_C6_AGENT_SITE ; privileges systeme : CREATE SESSION
+OK    D V_COMMANDE_SITE : Laval a Laval, 2 commandes, 3 places
+OK    D V_PANIER_SITE : Laval
+OK    D commandes demandees pour le panier d'un autre site : 0
+OK    D apres avoir imite C6_AGENT_ANGERS : Laval a Laval, 2 commandes, 3 places
+OK    K objets de COOP_C6 accessibles : V_COMMANDE_SITE, V_PANIER_SITE
+OK    C colonnes de V_COMMANDE_SITE : ID_COMMANDE, ID_PANIER, VILLE, LIBELLE, DEBUT, NOM, PRENOM, NB_PLACES, MONTANT, STATUT
+OK    D SELECT COUNT(*) FROM COOP_C6.V_PANIER_DISPO                                    : ORA-00942: table or view "COOP_C6"."V_PANIER_DISPO" does not exist
+OK    D SELECT COUNT(*) FROM COOP_C6.V_COMMANDE_OPERATEUR                              : ORA-00942: table or view "COOP_C6"."V_COMMANDE_OPERATEUR" does not exist
+OK    D SELECT COUNT(*) FROM COOP_C6.V_STAT_VENTES                                     : ORA-00942: table or view "COOP_C6"."V_STAT_VENTES" does not exist
+OK    I SELECT COUNT(*) FROM COOP_C6.V_AUDIT_COMMANDE                                  : ORA-00942: table or view "COOP_C6"."V_AUDIT_COMMANDE" does not exist
+OK    G DECLARE l COOP_C6.PKG_COMMANDE_GROUPEE.t_lignes := COOP_C6.PKG_COMMANDE_GROUPE : ORA-06550: line 1, column 11: PLS-00201: identifier 'COOP_C6.PKG_COMMANDE_GROUPEE' must be declared
+OK    E UPDATE COOP_C6.V_COMMANDE_SITE SET statut = 'ANNULEE'                          : ORA-41900: missing UPDATE privilege on "COOP_C6"."V_COMMANDE_SITE"
+OK    E DELETE FROM COOP_C6.V_COMMANDE_SITE                                            : ORA-41900: missing DELETE privilege on "COOP_C6"."V_COMMANDE_SITE"
+OK    B SELECT COUNT(*) FROM COOP_C6.SITE                                              : ORA-00942: table or view "COOP_C6"."SITE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.PERSONNE                                          : ORA-00942: table or view "COOP_C6"."PERSONNE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.CLIENT_SOURCE                                     : ORA-00942: table or view "COOP_C6"."CLIENT_SOURCE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.PANIER                                            : ORA-00942: table or view "COOP_C6"."PANIER" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.GROUPE                                            : ORA-00942: table or view "COOP_C6"."GROUPE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.COMMANDE                                          : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.AUDIT_COMMANDE                                    : ORA-00942: table or view "COOP_C6"."AUDIT_COMMANDE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.COMPTE_SITE                                       : ORA-00942: table or view "COOP_C6"."COMPTE_SITE" does not exist
+OK    H INSERT INTO COOP_C6.COMMANDE (id_commande, id_client_source, id_panier, date_c : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+OK    H UPDATE COOP_C6.COMMANDE SET nb_places = nb_places + 1                          : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+OK    H DELETE FROM COOP_C6.COMMANDE                                                   : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+OK    H UPDATE COOP_C6.PANIER SET capacite = capacite + 100                            : ORA-00942: table or view "COOP_C6"."PANIER" does not exist
+OK    H INSERT INTO COOP_C6.COMPTE_SITE (compte, id_site) VALUES (USER, 4)             : ORA-00942: table or view "COOP_C6"."COMPTE_SITE" does not exist
+OK    H SELECT COOP_C6.SEQ_COMMANDE.NEXTVAL FROM DUAL                                  : ORA-00942: table or view "COOP_C6"."SEQ_COMMANDE" does not exist
+OK    I UPDATE COOP_C6.AUDIT_COMMANDE SET utilisateur_bd = 'AUTRE'                     : ORA-00942: table or view "COOP_C6"."AUDIT_COMMANDE" does not exist
+OK    I DELETE FROM COOP_C6.AUDIT_COMMANDE                                             : ORA-00942: table or view "COOP_C6"."AUDIT_COMMANDE" does not exist
+OK    J CREATE TABLE ESSAI_INTERDIT (n NUMBER)                                         : ORA-01031: insufficient privileges
+OK    J CREATE VIEW ESSAI_INTERDIT AS SELECT 1 AS n FROM DUAL                          : ORA-01031: insufficient privileges
+OK    J CREATE PROCEDURE ESSAI_INTERDIT IS BEGIN NULL; END;                            : ORA-01031: insufficient privileges
+OK    J CREATE USER ESSAI_INTERDIT IDENTIFIED EXTERNALLY                               : ORA-01031: insufficient privileges
+OK    J DROP TABLE COOP_C6.COMMANDE                                                    : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+OK    J GRANT ROLE_C6_OPERATEUR TO PUBLIC                                              : ORA-01924: Role "ROLE_C6_OPERATEUR" not granted or does not exist.
+OK    K SELECT COUNT(*) FROM COMMANDE                                                  : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+C6 C6_AGENT_LAVAL : les 36 controles sont passes.
+OK    aucun effet sur COOP_C6 (tables, droits, objets)
+
+################ C6_AUDITEUR @c6_test_auditeur.sql
+Compte C6_AUDITEUR, service freepdb1, connexion n. 81272
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+Roles actifs : ROLE_C6_AUDITEUR ; privileges systeme : CREATE SESSION
+OK    I V_AUDIT_COMMANDE, traces par compte : C6_OPERATEUR 3, COOP_C6 3
+OK    K objets de COOP_C6 accessibles : V_AUDIT_COMMANDE
+OK    I DELETE FROM COOP_C6.V_AUDIT_COMMANDE                                           : ORA-41900: missing DELETE privilege on "COOP_C6"."V_AUDIT_COMMANDE"
+OK    I UPDATE COOP_C6.V_AUDIT_COMMANDE SET utilisateur_bd = 'AUTRE'                   : ORA-41900: missing UPDATE privilege on "COOP_C6"."V_AUDIT_COMMANDE"
+OK    C SELECT COUNT(*) FROM COOP_C6.V_CLIENT_OPERATEUR                                : ORA-00942: table or view "COOP_C6"."V_CLIENT_OPERATEUR" does not exist
+OK    G DECLARE l COOP_C6.PKG_COMMANDE_GROUPEE.t_lignes := COOP_C6.PKG_COMMANDE_GROUPE : ORA-06550: line 1, column 11: PLS-00201: identifier 'COOP_C6.PKG_COMMANDE_GROUPEE' must be declared
+OK    B SELECT COUNT(*) FROM COOP_C6.SITE                                              : ORA-00942: table or view "COOP_C6"."SITE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.PERSONNE                                          : ORA-00942: table or view "COOP_C6"."PERSONNE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.CLIENT_SOURCE                                     : ORA-00942: table or view "COOP_C6"."CLIENT_SOURCE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.PANIER                                            : ORA-00942: table or view "COOP_C6"."PANIER" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.GROUPE                                            : ORA-00942: table or view "COOP_C6"."GROUPE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.COMMANDE                                          : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.AUDIT_COMMANDE                                    : ORA-00942: table or view "COOP_C6"."AUDIT_COMMANDE" does not exist
+OK    B SELECT COUNT(*) FROM COOP_C6.COMPTE_SITE                                       : ORA-00942: table or view "COOP_C6"."COMPTE_SITE" does not exist
+OK    H INSERT INTO COOP_C6.COMMANDE (id_commande, id_client_source, id_panier, date_c : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+OK    H UPDATE COOP_C6.COMMANDE SET nb_places = nb_places + 1                          : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+OK    H DELETE FROM COOP_C6.COMMANDE                                                   : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+OK    H UPDATE COOP_C6.PANIER SET capacite = capacite + 100                            : ORA-00942: table or view "COOP_C6"."PANIER" does not exist
+OK    H INSERT INTO COOP_C6.COMPTE_SITE (compte, id_site) VALUES (USER, 4)             : ORA-00942: table or view "COOP_C6"."COMPTE_SITE" does not exist
+OK    H SELECT COOP_C6.SEQ_COMMANDE.NEXTVAL FROM DUAL                                  : ORA-00942: table or view "COOP_C6"."SEQ_COMMANDE" does not exist
+OK    I UPDATE COOP_C6.AUDIT_COMMANDE SET utilisateur_bd = 'AUTRE'                     : ORA-00942: table or view "COOP_C6"."AUDIT_COMMANDE" does not exist
+OK    I DELETE FROM COOP_C6.AUDIT_COMMANDE                                             : ORA-00942: table or view "COOP_C6"."AUDIT_COMMANDE" does not exist
+OK    J CREATE TABLE ESSAI_INTERDIT (n NUMBER)                                         : ORA-01031: insufficient privileges
+OK    J CREATE VIEW ESSAI_INTERDIT AS SELECT 1 AS n FROM DUAL                          : ORA-01031: insufficient privileges
+OK    J CREATE PROCEDURE ESSAI_INTERDIT IS BEGIN NULL; END;                            : ORA-01031: insufficient privileges
+OK    J CREATE USER ESSAI_INTERDIT IDENTIFIED EXTERNALLY                               : ORA-01031: insufficient privileges
+OK    J DROP TABLE COOP_C6.COMMANDE                                                    : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+OK    J GRANT ROLE_C6_OPERATEUR TO PUBLIC                                              : ORA-01924: Role "ROLE_C6_OPERATEUR" not granted or does not exist.
+OK    K SELECT COUNT(*) FROM COMMANDE                                                  : ORA-00942: table or view "COOP_C6"."COMMANDE" does not exist
+C6 C6_AUDITEUR : les 29 controles sont passes.
+OK    aucun effet sur COOP_C6 (tables, droits, objets)
+
+################ matrice des droits
+Compte SYS, schema controle COOP_C6
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+=== Droits reels des roles, compares a la matrice ===
+      BENEFICIAIRE             TYPE     PRIVILEGE       OBJET                  TRANSMISSIBLE
+OK    ROLE_C6_AGENT_SITE       OBJET    READ            V_COMMANDE_SITE        NO
+OK    ROLE_C6_AGENT_SITE       OBJET    READ            V_PANIER_SITE          NO
+OK    ROLE_C6_AGENT_SITE       SYSTEME  CREATE SESSION  -                      NO
+OK    ROLE_C6_ANALYSTE         OBJET    READ            V_PANIER_DISPO         NO
+OK    ROLE_C6_ANALYSTE         OBJET    READ            V_STAT_VENTES          NO
+OK    ROLE_C6_ANALYSTE         SYSTEME  CREATE SESSION  -                      NO
+OK    ROLE_C6_AUDITEUR         OBJET    READ            V_AUDIT_COMMANDE       NO
+OK    ROLE_C6_AUDITEUR         SYSTEME  CREATE SESSION  -                      NO
+OK    ROLE_C6_OPERATEUR        OBJET    EXECUTE         PKG_COMMANDE_GROUPEE   NO
+OK    ROLE_C6_OPERATEUR        OBJET    READ            V_CLIENT_OPERATEUR     NO
+OK    ROLE_C6_OPERATEUR        OBJET    READ            V_COMMANDE_OPERATEUR   NO
+OK    ROLE_C6_OPERATEUR        OBJET    READ            V_PANIER_DISPO         NO
+OK    ROLE_C6_OPERATEUR        SYSTEME  CREATE SESSION  -                      NO
+=== Comptes ayant un de ces roles ===
+OK    C6_AGENT_ANGERS          ROLE_C6_AGENT_SITE      un seul role, aucun droit direct
+OK    C6_AGENT_LAVAL           ROLE_C6_AGENT_SITE      un seul role, aucun droit direct
+OK    C6_ANALYSTE              ROLE_C6_ANALYSTE        un seul role, aucun droit direct
+OK    C6_AUDITEUR              ROLE_C6_AUDITEUR        un seul role, aucun droit direct
+OK    C6_OPERATEUR             ROLE_C6_OPERATEUR       un seul role, aucun droit direct
+C6 matrice : 13 droits reels, 13 attendus, aucun ecart.
+
+################ creation de comptes et mots de passe
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for F
+OK    apostrophe : compte C6_MDP_APOSTROPHE cree, secret absent de la sortie
+OK    apostrophe : connexion reussie, role ROLE_C6_ANALYSTE seul, vue lisible
+OK    apostrophe : autre mot de passe refuse (ORA-01017)
+OK    speciaux &;@/\$%#!?*()<>|~^ : compte C6_MDP_SPECIAUX cree, secret absent de la sortie
+OK    speciaux &;@/\$%#!?*()<>|~^ : connexion reussie, role ROLE_C6_ANALYSTE seul, vue lisible
+OK    speciaux &;@/\$%#!?*()<>|~^ : autre mot de passe refuse (ORA-01017)
+OK    espaces et -_.,:[]{}=+` : compte C6_MDP_ESPACES cree, secret absent de la sortie
+OK    espaces et -_.,:[]{}=+` : connexion reussie, role ROLE_C6_ANALYSTE seul, vue lisible
+OK    espaces et -_.,:[]{}=+` : autre mot de passe refuse (ORA-01017)
+OK    accents et symbole euro : compte C6_MDP_ACCENTS cree, secret absent de la sortie
+OK    accents et symbole euro : connexion reussie, role ROLE_C6_ANALYSTE seul, vue lisible
+OK    accents et symbole euro : autre mot de passe refuse (ORA-01017)
+OK    mot de passe vide : refus, secret absent de la sortie
+        REFUS : mot de passe vide. Aucun compte cree.
+OK    mot de passe vide : aucun compte C6_MDP_VIDE
+OK    confirmation differente : refus, secret absent de la sortie
+        REFUS : les deux saisies different. Aucun compte cree.
+OK    confirmation differente : aucun compte C6_MDP_DIFFERENT
+OK    guillemet double : refus, secret absent de la sortie
+        REFUS : guillemet double non pris en charge. Aucun compte cree.
+OK    guillemet double : aucun compte C6_MDP_GUILLEMET
+OK    connexion impossible : refus, secret absent de la sortie
+        REFUS : connexion impossible avec ce mot de passe (ORA-12154).
+OK    connexion impossible : aucun compte C6_MDP_INJOIGNABLE
+OK    guillemet double, etape SQL seule : refus, secret absent de la sortie
+        ORA-25716: The identifier contains a double quotation mark (") character
+        ORA-20937: Mot de passe refuse par Oracle, compte retire
+OK    guillemet double, etape SQL seule : aucun compte C6_MDP_ETAPE1
+OK    saisie coupee avant la confirmation : refus, secret absent de la sortie
+        REFUS : saisie interrompue. Aucun compte cree.
+OK    saisie coupee avant la confirmation : aucun compte C6_MDP_COUPE
+OK    saisie coupee pendant PASSWORD : refus, secret absent de la sortie
+        ORA-00988: missing or invalid passwords
+        ORA-20937: Mot de passe refuse par Oracle, compte retire
+OK    saisie coupee pendant PASSWORD : aucun compte C6_MDP_COUPE
+OK    signal d'arret pendant la creation : refus, secret absent de la sortie
+        INTERRUPTION
+OK    signal d'arret pendant la creation : aucun compte C6_MDP_ARRET
+OK    arret brutal de SQL*Plus pendant PASSWORD (code 137) : compte LOCKED droits 0, inutilisable
+OK    nom deja pris : ORA-20953, secret absent de la sortie
+OK    nom deja pris : compte existant et son mot de passe intacts
+OK    suppression demandee avec un autre numero interne : refusee, compte intact
+OK    role inexistant : refus, secret absent de la sortie
+        ORA-20954: Role ROLE_C6_INCONNU inexistant : lancer 01_c6_roles.sql
+OK    role inexistant : aucun compte C6_MDP_SANSROLE
+OK    outil de rotation : nouveau mot de passe accepte, ancien refuse, secret absent de la sortie
+OK    outil de rotation : format refuse, mot de passe inchange
+OK    21 secret(s) cherche(s) dans V$SQL et l'audit, aucun retrouve (temoin retrouve)
+OK    secrets de test retrouves dans les fichiers : 0 sur 14
+C6 mots de passe : les 38 controles sont passes.
+
+################ nettoyage du jeu d'essai
+Compte COOP_C6, service freepdb1, connexion n. 81290
+Oracle AI Database 26ai Free Release 23.26.4.0.0 - Develop, Learn, and Run for Free
+Roles actifs : aucun ; privileges systeme : CREATE PROCEDURE, CREATE SEQUENCE, CREATE SESSION, CREATE TABLE, CREATE TRIGGER, CREATE VIEW
+Nettoyage du jeu d'essai C1-C2 : 3 panier(s), 2 client(s), 6 commande(s), 2/2 groupe(s) inscrit(s) retires.
+OK    aucune donnee d'essai restante.
+
+################ FIN
+Sessions de demonstration ouvertes : 0, transactions en cours : 0
+Supprime : compte C6_AGENT_ANGERS
+Supprime : compte C6_AGENT_LAVAL
+Supprime : compte C6_ANALYSTE
+Supprime : compte C6_AUDITEUR
+Supprime : compte C6_MDP_ACCENTS
+Supprime : compte C6_MDP_APOSTROPHE
+Supprime : compte C6_MDP_BRUTAL
+Supprime : compte C6_MDP_ESPACES
+Supprime : compte C6_MDP_SPECIAUX
+Supprime : compte C6_OPERATEUR
+Supprime : role   ROLE_C6_AGENT_SITE
+Supprime : role   ROLE_C6_ANALYSTE
+Supprime : role   ROLE_C6_AUDITEUR
+Supprime : role   ROLE_C6_OPERATEUR
+Supprime : compte COOP_C6
+Comptes et roles C6 restants : 0
+Schema COOP avant : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190
+Schema COOP apres : CLIENT_SOURCE=20537 PERSONNE=20472 PANIER=22857/49169133799721 GROUPE=2515/3163870 COMMANDE=369745/794145736690151 AUDIT=0/0 REGISTRE=0 TRIGGERS=4 SURRES=31/54/72589737190
+OK : donnees du projet inchangees.
+C6 : tous les tests sont passes.
