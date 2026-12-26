@@ -75,9 +75,9 @@ e_csv() {
     : > "$f.csv"      # pas de copie des donnees clients laissee dans /tmp
   done
 }
-# Titres "PROMPT --- ... ---" de deux scripts de Yasmine : SQL*Plus lit le tiret final
-# comme une suite de ligne et avale le debut du SELECT. Ces tirets sont retires dans une
-# copie temporaire ; le fichier du depot n'est pas modifie.
+# Copie temporaire sans retour chariot. Elle retire aussi un tiret en fin de titre PROMPT,
+# que SQL*Plus lirait comme une suite de ligne. Yasmine a corrige ses titres (PR 83) :
+# c'est maintenant une simple precaution. Le fichier du depot n'est pas modifie.
 lecture() {   # lecture <script du depot>
   local copie; copie=$(mktemp /tmp/lecture_XXXXXX.sql) || return 1
   tr -d '\r' < "$RACINE/$1" | sed -E 's/^(PROMPT .*[^ -]) *-+$/\1/' > "$copie"
