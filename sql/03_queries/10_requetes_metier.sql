@@ -151,28 +151,38 @@ HAVING COUNT(DISTINCT p.categorie) = (
 
 -- ================================================================
 -- Q7. Pour chaque panier, le client ayant réservé le plus de places
---     (SOUS-REQUÊTE CORRÉLÉE)
+--     cumulées (SOUS-REQUÊTE CORRÉLÉE)
+-- On agrège d'abord les places par (client, panier) puis on
+-- recherche le client dont le cumul est maximal pour ce panier.
 -- ================================================================
 PROMPT
 PROMPT === Q7 — Meilleur client par panier (corrélée) ===
 
 SELECT * FROM (
-SELECT cmd.id_panier,
+SELECT agg.id_panier,
        p.libelle,
-       cmd.id_client_source,
+       agg.id_client_source,
        cs.nom_source,
-       cmd.nb_places
-  FROM COMMANDE cmd
-  JOIN PANIER p        ON p.id_panier = cmd.id_panier
-  JOIN CLIENT_SOURCE cs ON cs.id_client_source = cmd.id_client_source
- WHERE cmd.nb_places = (
-    SELECT MAX(c2.nb_places)
-      FROM COMMANDE c2
-     WHERE c2.id_panier = cmd.id_panier
-       AND c2.statut = 'CONFIRMEE'
+       agg.total_places
+  FROM (
+    SELECT id_panier, id_client_source, SUM(nb_places) AS total_places
+      FROM COMMANDE
+     WHERE statut = 'CONFIRMEE'
+     GROUP BY id_panier, id_client_source
+  ) agg
+  JOIN PANIER p         ON p.id_panier = agg.id_panier
+  JOIN CLIENT_SOURCE cs ON cs.id_client_source = agg.id_client_source
+ WHERE agg.total_places = (
+    SELECT MAX(a2.total_places)
+      FROM (
+        SELECT id_client_source, SUM(nb_places) AS total_places
+          FROM COMMANDE
+         WHERE statut = 'CONFIRMEE'
+           AND id_panier = agg.id_panier
+         GROUP BY id_client_source
+      ) a2
  )
-   AND cmd.statut = 'CONFIRMEE'
- ORDER BY cmd.id_panier
+ ORDER BY agg.id_panier
 ) WHERE ROWNUM <= 30;
 
 -- ================================================================

@@ -169,8 +169,8 @@ Les 10 requêtes couvrent toutes les techniques imposées par le sujet :
 | Commandes avec panier inexistant | 260 | Rejetées (motif : PANIER_INEXISTANT) |
 | Commandes avec montant négatif | 30 | Rejetées (motif : MONTANT_NEGATIF) |
 | Commandes avec date > début panier | 64 | Rejetées (motif : DATE_APRES_DEBUT) |
-| Clients avec email dupliqué (casse/espaces) | ~65 | Dédupliqués par LOWER(TRIM(email)) → 1 PERSONNE |
-| Clients sans email | ~65 | Chacun reçoit sa propre PERSONNE (courriel_normalise = NULL) |
+| Clients avec email dupliqué (casse/espaces) | 65 | Dédupliqués par LOWER(TRIM(email)) → 1 PERSONNE |
+| Clients sans email | 34 | Chacun reçoit sa propre PERSONNE (courriel_normalise = NULL) |
 | Paniers en sur-réservation | 31 | Chargés (données historiques nécessaires pour C7) |
 
 Conformément à la consigne : aucune donnée n'est supprimée. Les rejets sont documentés dans `data/rejected/commandes_rejetees.csv`.

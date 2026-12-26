@@ -178,40 +178,50 @@ SELECT COUNT(*) AS nb_groupes FROM GROUPE;
 -- ================================================================
 PROMPT
 PROMPT === 6. Chargement COMMANDE ===
-PROMPT     Désactivation des triggers pour le bulk load...
+PROMPT     Desactivation des triggers pour le bulk load...
 
 ALTER TRIGGER TRG_CMD_R08      DISABLE;
 ALTER TRIGGER TRG_CMD_CAPACITE DISABLE;
 
-INSERT INTO COMMANDE (
-    id_commande, id_client_source, id_panier, id_groupe,
-    date_commande, nb_places, montant, statut
-)
-SELECT c.id_commande,
-       c.id_client,
-       c.id_panier,
-       CASE WHEN TRIM(c.id_groupe) IS NOT NULL
-            THEN TO_NUMBER(REGEXP_REPLACE(TRIM(c.id_groupe), '[^0-9]', ''))
-            ELSE NULL
-       END,
-       TO_TIMESTAMP(c.date_commande, 'YYYY-MM-DD HH24:MI:SS'),
-       c.nb_places,
-       c.montant,
-       c.statut
-  FROM STG_COMMANDES c
- WHERE c.montant >= 0
-   AND EXISTS (SELECT 1 FROM PANIER p WHERE p.id_panier = c.id_panier)
-   AND NOT EXISTS (
-       SELECT 1 FROM STG_PANIERS sp
-        WHERE sp.id_panier = c.id_panier
-          AND TO_TIMESTAMP(c.date_commande, 'YYYY-MM-DD HH24:MI:SS')
-            > TO_TIMESTAMP(sp.debut,         'YYYY-MM-DD HH24:MI:SS')
-   );
+BEGIN
+    INSERT INTO COMMANDE (
+        id_commande, id_client_source, id_panier, id_groupe,
+        date_commande, nb_places, montant, statut
+    )
+    SELECT c.id_commande,
+           c.id_client,
+           c.id_panier,
+           CASE WHEN TRIM(c.id_groupe) IS NOT NULL
+                THEN TO_NUMBER(REGEXP_REPLACE(TRIM(c.id_groupe), '[^0-9]', ''))
+                ELSE NULL
+           END,
+           TO_TIMESTAMP(c.date_commande, 'YYYY-MM-DD HH24:MI:SS'),
+           c.nb_places,
+           c.montant,
+           c.statut
+      FROM STG_COMMANDES c
+     WHERE c.montant >= 0
+       AND EXISTS (SELECT 1 FROM PANIER p WHERE p.id_panier = c.id_panier)
+       AND NOT EXISTS (
+           SELECT 1 FROM STG_PANIERS sp
+            WHERE sp.id_panier = c.id_panier
+              AND TO_TIMESTAMP(c.date_commande, 'YYYY-MM-DD HH24:MI:SS')
+                > TO_TIMESTAMP(sp.debut,         'YYYY-MM-DD HH24:MI:SS')
+       );
 
-PROMPT Commandes insérées :
+    DBMS_OUTPUT.PUT_LINE('Commandes inserees : ' || SQL%ROWCOUNT);
+EXCEPTION
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('ERREUR insertion COMMANDE : ' || SQLERRM);
+        EXECUTE IMMEDIATE 'ALTER TRIGGER TRG_CMD_R08 ENABLE';
+        EXECUTE IMMEDIATE 'ALTER TRIGGER TRG_CMD_CAPACITE ENABLE';
+        RAISE;
+END;
+/
+
 SELECT COUNT(*) AS nb_commandes FROM COMMANDE;
 
-PROMPT     Réactivation des triggers...
+PROMPT     Reactivation des triggers...
 ALTER TRIGGER TRG_CMD_R08      ENABLE;
 ALTER TRIGGER TRG_CMD_CAPACITE ENABLE;
 
