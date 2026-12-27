@@ -1,0 +1,37 @@
+% L7 : NoSQL, tâche D7 (Amine, membre D)
+% Section à inclure depuis docs/rapport/ :  \input{sections/L7_nosql}
+% Annexes communes :                        \input{sections/L5_L6_L7_annexes}
+% Paquets : graphicx, adjustbox (option export), booktabs, tabularx.
+
+\section{Deux usages NoSQL}
+\label{sec:l7-nosql}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Deux besoins, deux moteurs}
+  \label{tab:l7-nosql}
+  \smallskip
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xl>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Besoin & Moteur & Modèle & Volume & Résultat \\
+    \midrule
+    Chercher un panier par catégorie, ville, prix et date & MongoDB & une fiche par panier, avec son site et ses places & 22~857 fiches & 37 paniers trouvés, comme dans Oracle \\
+    Proposer un panier pris par des clients proches & Neo4j & (Personne) $\rightarrow$ (Panier) & 20~472 personnes, 22~857 paniers, 340~340 achats & 5 paniers proposés au client le plus actif \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+
+\paragraph{Catalogue.}
+La fiche contient tout ce qu'affiche la recherche, donc aucune jointure n'est nécessaire. L'index sur la catégorie, la ville, la date et le prix fait passer les fiches lues de 22~857 à 37, pour le même résultat.
+
+\paragraph{Recommandation.}
+La requête suit un chemin~: le client, ses paniers, les autres clients de ces paniers, puis leurs autres paniers à venir. Le graphe contient moins d'achats que de commandes~: les 29~031 commandes annulées sont exclues, et 374 achats répétés sont fusionnés.
+
+\paragraph{Ce que ces moteurs n'apportent pas ici.}
+Oracle répond aux deux besoins sur ce volume, et sa recommandation prend moins d'une seconde. Nous ne prouvons donc pas de gain de vitesse. Le signal de recommandation est faible~: 4 à 6 clients en commun, sur des données générées. Un nouveau client n'a aucun achat, donc aucune recommandation~: il faudrait lui proposer les paniers populaires de sa ville.
+
+\paragraph{Fraîcheur et données personnelles.}
+Le catalogue et le graphe sont des copies, rechargées à la demande depuis Oracle, qui reste la référence. Les schémas des sites sont eux aussi des copies datées. Nous recommandons un rechargement chaque nuit, qui n'est pas programmé. Le catalogue ne contient aucune donnée client. Le graphe et les commandes MongoDB contiennent un numéro de personne, sans nom ni e-mail~: ces données sont pseudonymisées, pas anonymes. Une demande d'effacement doit donc aussi être appliquée dans ces copies.
+
+Captures : annexe~\ref{sec:l5l6l7-annexe}.

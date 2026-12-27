@@ -1,0 +1,164 @@
+% L5 performance, L6 et L7, annexes : captures (Amine, membre D)
+% À inclure après \appendix, depuis docs/rapport/ :  \input{sections/L5_L6_L7_annexes}
+
+\section{Preuves : performance, distribution et NoSQL}
+\label{sec:l5l6l7-annexe}
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{max width=\linewidth,max height=0.42\textheight}{../preuves/amine/l5_00_mesure_requetes.png}
+  \caption{L5, mesure des requêtes avant optimisation}
+  \label{fig:l5-00-mesure-requetes}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{max width=\linewidth,max height=0.42\textheight}{../preuves/amine/l5_01_rejets_avant_2_plan.png}
+  \caption{L5, résumé des rejets avant~: 95~millions de blocs}
+  \label{fig:l5-01-rejets-avant-2-plan}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{max width=\linewidth,max height=0.42\textheight}{../preuves/amine/l5_02_rejets_apres_2_plan.png}
+  \caption{L5, résumé des rejets après~: 3~087 blocs}
+  \label{fig:l5-02-rejets-apres-2-plan}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{max width=\linewidth,max height=0.42\textheight}{../preuves/amine/l5_03_q7_avant.png}
+  \caption{L5, meilleur client par panier avant~: 4~971 blocs}
+  \label{fig:l5-03-q7-avant}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{max width=\linewidth,max height=0.42\textheight}{../preuves/amine/l5_04_q7_apres.png}
+  \caption{L5, meilleur client par panier après~: 2~369 blocs, 0 différence}
+  \label{fig:l5-04-q7-apres}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{max width=\linewidth,max height=0.42\textheight}{../preuves/amine/l5_05_places_avant.png}
+  \caption{L5, quantité vendue d'un panier avant~: 2~266 blocs}
+  \label{fig:l5-05-places-avant}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{max width=\linewidth,max height=0.42\textheight}{../preuves/amine/l5_06_places_apres.png}
+  \caption{L5, quantité vendue d'un panier après~: 3 blocs}
+  \label{fig:l5-06-places-apres}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{max width=\linewidth,max height=0.42\textheight}{../preuves/amine/l5_07_vue_materialisee_avant.png}
+  \caption{L5, chiffre d'affaires par mois sans la vue~: 2~464 blocs}
+  \label{fig:l5-07-vue-materialisee-avant}
+\end{figure}
+
+\clearpage
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{max width=\linewidth,max height=0.42\textheight}{../preuves/amine/l5_08_vue_materialisee_apres.png}
+  \caption{L5, chiffre d'affaires par mois avec la vue~: 2 blocs}
+  \label{fig:l5-08-vue-materialisee-apres}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{max width=\linewidth,max height=0.42\textheight}{../preuves/amine/l6_d4_01_temoins.png}
+  \caption{L6, commandes par site dans la base de départ}
+  \label{fig:l6-d4-01-temoins}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{max width=\linewidth,max height=0.42\textheight}{../preuves/amine/l6_d4_02_contraintes.png}
+  \caption{L6, contraintes posées sur les fragments}
+  \label{fig:l6-d4-02-contraintes}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{max width=\linewidth,max height=0.42\textheight}{../preuves/amine/l6_d4_03_verification.png}
+  \caption{L6, vue globale comparée à la base de départ}
+  \label{fig:l6-d4-03-verification}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{max width=\linewidth,max height=0.42\textheight}{../preuves/amine/l6_d4_04_clients.png}
+  \caption{L6, clients répartis par site}
+  \label{fig:l6-d4-04-clients}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{max width=\linewidth,max height=0.42\textheight}{../preuves/amine/l6_d5_01_panne.png}
+  \caption{L6, panne de Laval~: la vue globale échoue}
+  \label{fig:l6-d5-01-panne}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{max width=\linewidth,max height=0.42\textheight}{../preuves/amine/l6_d5_02_reprise.png}
+  \caption{L6, reprise de Laval~: 0 différence}
+  \label{fig:l6-d5-02-reprise}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{max width=\linewidth,max height=0.42\textheight}{../preuves/amine/l6_d6_01_repartition.png}
+  \caption{L6, répartition mesurée pour les trois clés}
+  \label{fig:l6-d6-01-repartition}
+\end{figure}
+
+\clearpage
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{max width=\linewidth,max height=0.42\textheight}{../preuves/amine/l6_d6_02_requetes.png}
+  \caption{L6, serveurs interrogés selon la clé}
+  \label{fig:l6-d6-02-requetes}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{max width=\linewidth,max height=0.42\textheight}{../preuves/amine/l6_d8_01_panne_shard.png}
+  \caption{L6, serveur 3 arrêté~: erreurs et réponse incomplète}
+  \label{fig:l6-d8-01-panne-shard}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{max width=\linewidth,max height=0.42\textheight}{../preuves/amine/l6_d8_02_reprise_shard.png}
+  \caption{L6, après le redémarrage~: tout répond}
+  \label{fig:l6-d8-02-reprise-shard}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{max width=\linewidth,max height=0.42\textheight}{../preuves/amine/l7_01_catalogue.png}
+  \caption{L7, catalogue~: 22~857 fiches lues sans index, 37 avec}
+  \label{fig:l7-01-catalogue}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{max width=\linewidth,max height=0.42\textheight}{../preuves/amine/l7_02_recommandation.png}
+  \caption{L7, cinq paniers recommandés}
+  \label{fig:l7-02-recommandation}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \adjustimage{max width=\linewidth,max height=0.42\textheight}{../preuves/amine/l7_03_graphe.png}
+  \caption{L7, graphe d'un panier et de ses 17 acheteurs}
+  \label{fig:l7-03-graphe}
+\end{figure}
+

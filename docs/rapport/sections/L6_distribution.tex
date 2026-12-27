@@ -1,0 +1,117 @@
+% L6 : distribution, tâches D4, D5, D6 et D8 (Amine, membre D)
+% Section à inclure depuis docs/rapport/ :  \input{sections/L6_distribution}
+% Annexes communes :                        \input{sections/L5_L6_L7_annexes}
+% Paquets : graphicx, adjustbox (option export), booktabs, tabularx.
+
+\section{Distribution des données}
+\label{sec:l6-distribution}
+
+Les mesures sont faites sur Oracle 26ai, MongoDB 8 et Neo4j 5.26, avec 369~745 commandes et 22~857 paniers.
+
+\subsection{Fragmenter les commandes par site}
+
+Chaque site a son schéma Oracle, avec ses paniers, ses commandes et ses clients. Le siège les lit par trois liens, réunis dans la vue \texttt{V\_COMMANDE\_GLOBALE}.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Fragments par site}
+  \label{tab:l6-fragments}
+  \smallskip
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrr@{}}
+    \toprule
+    Site & Commandes & Paniers & Fiches clients complètes \\
+    \midrule
+    Angers & 169~685 & 10~558 & 9~307 \\
+    Laval & 81~766 & 5~000 & 4~630 \\
+    Le Mans & 118~294 & 7~299 & 6~600 \\
+    \textbf{Total} & \textbf{369~745} & \textbf{22~857} & \textbf{20~537} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+
+La comparaison avec la base d'origine ne trouve aucune commande manquante, en trop ou en double. Une commande est rangée sur le site de son panier.
+
+\paragraph{Clients.}
+Environ 6~\% des commandes viennent d'un client rattaché à un autre site. La fiche complète reste donc sur le site d'origine, et chaque site reçoit une copie réduite à l'identifiant et au site. Les commandes gardent une clé étrangère valide, sans recopier les noms ni les e-mails partout.
+
+\paragraph{Panne d'un site.}
+Nous avons verrouillé le compte de Laval. Angers et Le Mans répondent toujours. La vue globale échoue en entier (\texttt{ORA-28000}), même si l'on demande seulement Angers. Après déverrouillage, les 369~745 commandes sont retrouvées, avec 0 différence et sans rien recopier.
+
+\subsection{Répartir les commandes dans MongoDB}
+
+Le \emph{sharding} répartit une collection entre plusieurs serveurs, selon une clé. Nous avons comparé trois clés sur trois serveurs.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Trois clés de sharding mesurées}
+  \label{tab:l6-cles}
+  \smallskip
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrr>{\raggedleft\arraybackslash}p{2.6cm}>{\raggedleft\arraybackslash}p{2.6cm}@{}}
+    \toprule
+    Clé & Serveur 1 & Serveur 2 & Serveur 3 & Serveurs lus pour une commande & Serveurs lus pour un site \\
+    \midrule
+    Site seul & 0~\% & 100~\% & 0~\% & 1 & 1 \\
+    Site et numéro & 27,3~\% & 45,3~\% & 27,3~\% & 3 & 3 \\
+    \textbf{Numéro haché (retenue)} & 33,3~\% & 33,3~\% & 33,4~\% & 1 & 3 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+
+Nous retenons le numéro haché~: la répartition est égale et la recherche d'une commande ne lit qu'un serveur. En contrepartie, lire toutes les commandes d'un site interroge les trois serveurs. Le site seul est écarté~: avec trois valeurs, il a tout laissé sur un serveur. S'il ne lit jamais qu'un serveur, c'est parce que les deux autres sont vides. Ces pourcentages varient d'un chargement à l'autre (jusqu'à 54/46/0~\% lors des essais d'Ahmed), mais trois valeurs ne donnent jamais plus de trois morceaux~: la conclusion reste la même.
+
+\paragraph{Panne d'un serveur MongoDB.}
+Nous avons arrêté le serveur 3.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Arrêt d'un serveur MongoDB}
+  \label{tab:l6-panne}
+  \smallskip
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xl@{}}
+    \toprule
+    Demande & Pendant la panne & Après la reprise \\
+    \midrule
+    Commande 555 (serveur 2) & trouvée & trouvée \\
+    Commande 556 (serveur 3) & erreur après 5~s & trouvée \\
+    Commandes 1 à 30~000, réponse complète exigée & erreur après 5~s & 29~977 \\
+    Commandes 1 à 30~000, réponse partielle acceptée & 19~782, signalée incomplète & 29~977 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+
+\subsection{Classement CAP et PACELC}
+
+CAP demande quoi faire pendant une coupure~: refuser (cohérence, C) ou répondre quand même (disponibilité, A). PACELC ajoute le choix en temps normal~: répondre vite (L) ou attendre une réponse sûre (C). La même lecture MongoDB peut refuser ou répondre selon son réglage~: nous classons donc nos usages, pas les produits.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Classement CAP et PACELC de nos usages}
+  \label{tab:l6-cap}
+  \smallskip
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xlll>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Usage & Pendant une panne & En temps normal & Classement visé & Raison \\
+    \midrule
+    Payer une commande (Oracle) & refuser & réponse sûre & PC/EC & vendre deux fois le même panier coûte plus cher que faire patienter \\
+    Total des ventes des trois sites (vue globale) & refuser & réponse sûre & PC/EC & un total sans Laval semble juste alors qu'il est faux \\
+    Catalogue (MongoDB) & répondre & réponse rapide & PA/EL & une fiche un peu ancienne reste utile, et Oracle revérifie les places au paiement \\
+    Recommandations (Neo4j) & répondre & réponse rapide & PA/EL & une suggestion ancienne ne cause aucun dommage \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+
+\subsection{Limites}
+
+\begin{itemize}
+  \item Les trois sites sont des schémas d'une même base. Le verrou de compte simule une panne d'accès, pas une coupure réseau ni une perte de données.
+  \item Chaque serveur MongoDB n'a qu'une copie, et Neo4j n'a qu'un serveur. Si celui qui héberge le catalogue ou le graphe tombe, il ne répond plus~: le classement PA est un objectif, qui demanderait trois copies par serveur.
+  \item Le refus du paiement pendant une panne est une règle choisie, pas un scénario testé.
+  \item La taille des morceaux MongoDB est réduite à 4~Mo pour que la répartition soit visible sur ce volume.
+  \item Les règles métier (stock, montants) sont contrôlées dans la base centrale, pas dans les schémas des sites.
+\end{itemize}
+
+Captures : annexe~\ref{sec:l5l6l7-annexe}.
