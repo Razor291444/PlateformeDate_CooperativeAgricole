@@ -36,7 +36,7 @@ Mohamed-Amine, membre D : performance (L5), distribution (L6) et NoSQL (L7).
 ## 27 décembre 2026 : rapport
 
 - Lecture de l'intégration d'Ahmed : mes scripts sont dans `main` et ont été relancés dans son installation commune.
-- La requête du meilleur client par panier a été modifiée par la PR 83 : mes mesures du 23 décembre portent sur l'ancienne version. C'est précisé dans le rapport.
+- La requête du meilleur client par panier a été modifiée par la PR 83 : mes mesures du 23 décembre portaient sur l'ancienne version. Je l'ai remesurée à la demande du groupe, avec des scripts préparés par l'IA : de 1,22 million à 2 265 blocs et de 9,29 s à 0,66 s, 108 023 lignes, 0 différence. Le rapport utilise ces nouvelles mesures.
 - Préparation du passage L6/L7, de ce journal et de ma déclaration d'usage de l'IA avec l'aide de l'IA, puis relecture de tous ces textes.
 - ADR-03 sur la répartition par site, rédigé à partir de mes mesures du 24 décembre avec l'aide de l'IA. J'y ajoute une mesure : 6,3 % des commandes viennent d'un client d'un autre site.
 

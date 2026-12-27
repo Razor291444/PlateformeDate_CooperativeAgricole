@@ -18,7 +18,7 @@ Nous avons mesuré les dix requêtes métier, le résumé des rejets et le contr
     Requête & Changement & Blocs avant & Blocs après & Durée avant & Durée après & Résultat \\
     \midrule
     Résumé des rejets & Jointure externe & 95~millions & 3~087 & 4~min 02~s & 0,48~s & 354 rejets dans les deux cas \\
-    Meilleur client par panier & Fonction de fenêtrage & 4~971 & 2~369 & 8,57~s & 0,15~s & 109~349 commandes, 0 différence \\
+    Meilleur client par panier & Fonction de fenêtrage & 1,22~million & 2~265 & 9,29~s & 0,66~s & 108~023 lignes, 0 différence \\
     Quantité vendue d'un panier & Index & 2~266 & 3 & 0,20~s & 0,01~s & 43 paniers dans les deux cas \\
     Meilleur site par mois & Vue matérialisée & 2~464 & 2 & 0,44~s & 0,01~s & 78 totaux, 0 différence \\
     \bottomrule
@@ -30,7 +30,7 @@ Nous avons mesuré les dix requêtes métier, le résumé des rejets et le contr
 Pour presque chaque commande, Oracle relisait toute la table des paniers, soit environ 400~000 lectures complètes. Une jointure externe (\texttt{LEFT JOIN}) lit maintenant chaque table une seule fois.
 
 \paragraph{Meilleur client par panier.}
-La requête croisait les commandes d'un même panier entre elles et produisait 6,2~millions de lignes intermédiaires. La fonction \texttt{MAX(...) OVER (PARTITION BY id\_panier)} calcule le maximum de chaque panier en une seule lecture des commandes. Le gain vient surtout du calcul évité~: la durée baisse beaucoup plus que les blocs lus. Depuis le 25 décembre, la requête métier additionne les places d'un client dans un même panier, ce qui change le résultat de 325 paniers. Nos mesures du 23 décembre portent sur la version précédente~: elles comparent deux écritures de la même question, mais ne valident pas la nouvelle version.
+La requête additionne les places de chaque client dans un panier, puis garde le plus grand total. Pour trouver ce maximum, Oracle recalculait les totaux d'un panier environ 216~000 fois, même avec l'index créé pour la requête suivante. La réécriture les calcule une seule fois, puis la fonction \texttt{MAX(SUM(...)) OVER (PARTITION BY id\_panier)} retient le plus grand. Ces mesures du 27 décembre portent sur la version corrigée de la requête, avec toutes ses lignes mais sans les libellés. Elles remplacent celles du 23 décembre, faites sur l'ancienne version.
 
 \paragraph{Quantité vendue d'un panier.}
 Le trigger de capacité lance cette requête à chaque confirmation. Elle lisait toute la table pour trouver 21 lignes. Comme elle était déjà simple, nous ne l'avons pas réécrite~: nous avons créé l'index \texttt{IX\_CMD\_PANIER\_STATUT} sur \texttt{(id\_panier, statut, nb\_places)}. Il contient toutes les colonnes utiles, donc Oracle n'ouvre plus la table. En contrepartie, il occupe 12~Mo, pour une table de 18~Mo, et doit être mis à jour à chaque commande.
