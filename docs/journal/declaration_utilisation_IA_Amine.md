@@ -11,7 +11,7 @@
 | Scripts SQL, MongoDB et Neo4j | Proposé la plupart des scripts et les a testés sur une base séparée | Construit une partie des requêtes pas à pas, créé les fichiers, tout exécuté sur mon ordinateur |
 | Mesures et captures | Indiqué quoi mesurer et vérifié mes résultats | Lancé les mesures et pris toutes les captures |
 | Choix techniques | Présenté les options et leurs conséquences | Choisi les requêtes à optimiser, la clé de sharding et le comportement en cas de panne |
-| Rapport et journal | Rédigé les brouillons à partir de mes mesures | Fourni les mesures, les captures et les choix techniques, puis relu tous les textes ; ils restent pour l'essentiel ceux proposés par l'IA |
+| Rapport, ADR-03 et journal | Rédigé les brouillons à partir de mes mesures | Fourni les mesures, les captures et les choix techniques, puis relu tous les textes ; ils restent pour l'essentiel ceux proposés par l'IA |
 | Explications | Expliqué les notions et posé des questions de compréhension | Répondu aux questions au fil des étapes et mis en pratique les notions : index, vue matérialisée, fragmentation par site, vue globale, clé de sharding, panne d'un serveur |
 
 ## Ce que j'ai gardé et corrigé

@@ -38,6 +38,7 @@ Mohamed-Amine, membre D : performance (L5), distribution (L6) et NoSQL (L7).
 - Lecture de l'intégration d'Ahmed : mes scripts sont dans `main` et ont été relancés dans son installation commune.
 - La requête du meilleur client par panier a été modifiée par la PR 83 : mes mesures du 23 décembre portent sur l'ancienne version. C'est précisé dans le rapport.
 - Préparation du passage L6/L7, de ce journal et de ma déclaration d'usage de l'IA avec l'aide de l'IA, puis relecture de tous ces textes.
+- ADR-03 sur la répartition par site, rédigé à partir de mes mesures du 24 décembre avec l'aide de l'IA. J'y ajoute une mesure : 6,3 % des commandes viennent d'un client d'un autre site.
 
 ## Restant à faire
 
