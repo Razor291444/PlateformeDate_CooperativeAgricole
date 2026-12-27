@@ -87,8 +87,8 @@ des usages NoSQL. Livrables : **performance de L5, L6 et L7**.
 - [x] **26/12 — D5 :** Simuler la panne d’un site et sa restauration ; vérifier les données après reprise.
 - [x] **26/12 — D6 :** Créer une collection MongoDB shardée, comparer les clés candidates et justifier la clé retenue.
 - [x] **26/12 — D7 :** Réaliser deux usages métier sur les moteurs NoSQL du kit : modèles, chargements, requêtes et résultats.
-- [ ] **26/12 — D8 :** Expliquer les compromis CAP/PACELC de la configuration testée et contribuer à l’ADR distribution ou NoSQL.
-- [ ] **26/12 :** Fournir sa partie du rapport et les captures de ses expériences.
+- [x] **26/12 — D8 :** Expliquer les compromis CAP/PACELC de la configuration testée et contribuer à l’ADR distribution ou NoSQL.
+- [x] **26/12 :** Fournir sa partie du rapport et les captures de ses expériences.
 
 
 
