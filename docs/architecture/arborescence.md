@@ -24,6 +24,8 @@ Ce dépôt organise le projet de plateforme de données de la coopérative agric
 │   ├── adr/
 │   │   └── ADR-01-relationnelle.md
 │   ├── journal/
+│   │   ├── journal_de_bord.md
+│   │   └── declaration_utilisation_IA.md
 │   ├── modelisation/
 │   │   ├── 01_mcd.puml
 │   │   ├── 02_modele_relationnel.md
